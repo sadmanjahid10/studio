@@ -8,7 +8,7 @@ import {
   deleteDocumentNonBlocking,
   updateDocumentNonBlocking,
 } from "@/firebase/non-blocking-updates";
-import { collection, doc, getFirestore } from "firebase/firestore";
+import { collection, doc, serverTimestamp, getFirestore } from "firebase/firestore";
 import { getSdks, initializeFirebase } from "@/firebase";
 
 const ProductSchema = z.object({
@@ -16,7 +16,9 @@ const ProductSchema = z.object({
   oldPrice: z.coerce.number().positive("Old price must be a positive number").optional(),
   newPrice: z.coerce.number().positive("New price must be a positive number"),
   description: z.string().min(1, "Description is required"),
-  imageUrl: z.string().url("Must be a valid URL"),
+  imageUrl: z.string().min(1, "Image URL is required").refine(val => val.startsWith('http') || val.startsWith('data:image'), {
+    message: "Must be a valid URL or data URI"
+  }),
   category: z.string().min(1, "Category is required"),
 });
 
@@ -53,12 +55,17 @@ export async function addProductAction(
       success: false,
     };
   }
+  
+  const productData = {
+    ...validatedFields.data,
+    createdAt: serverTimestamp(),
+  };
 
   try {
     // This is a server action, so we need to initialize firebase admin here
     const { firestore } = getSdks(initializeFirebase().firebaseApp);
     const productsCollection = collection(firestore, "products");
-    await addDocumentNonBlocking(productsCollection, validatedFields.data);
+    await addDocumentNonBlocking(productsCollection, productData);
   } catch (e: any) {
     return {
       message: `Database Error: Failed to add product. ${e.message}`,
@@ -96,11 +103,16 @@ export async function updateProductAction(
   }
   
   const { id, ...productData } = validatedFields.data;
+  
+  const finalProductData = {
+    ...productData,
+    updatedAt: serverTimestamp(),
+  }
 
   try {
     const { firestore } = getSdks(initializeFirebase().firebaseApp);
     const productDoc = doc(firestore, "products", id);
-    updateDocumentNonBlocking(productDoc, productData);
+    updateDocumentNonBlocking(productDoc, finalProductData);
   } catch (e: any) {
     return {
       message: `Database Error: Failed to update product. ${e.message}`,
@@ -157,7 +169,10 @@ export async function addCategoryAction(
   try {
     const { firestore } = getSdks(initializeFirebase().firebaseApp);
     const categoriesCollection = collection(firestore, "categories");
-    await addDocumentNonBlocking(categoriesCollection, { name: validatedFields.data.name });
+    await addDocumentNonBlocking(categoriesCollection, { 
+      name: validatedFields.data.name,
+      createdAt: serverTimestamp(),
+     });
   } catch (e: any) {
     return {
       message: `Database Error: Failed to add category. ${e.message}`,
@@ -177,7 +192,9 @@ const BannerSchema = z.object({
   title: z.string().min(1, "Title is required"),
   subtitle: z.string().min(1, "Subtitle is required"),
   buttonText: z.string().min(1, "Button text is required"),
-  imageUrl: z.string().url("Must be a valid image URL"),
+  imageUrl: z.string().min(1, "Image URL is required").refine(val => val.startsWith('http') || val.startsWith('data:image'), {
+    message: "Must be a valid URL or data URI"
+  }),
 });
 
 export async function updateBannerAction(
