@@ -9,8 +9,10 @@ import {
   serverTimestamp,
   query,
   orderBy,
+  setDoc,
+  getDoc,
 } from "firebase/firestore";
-import type { Product, Category } from "@/lib/types";
+import type { Product, Category, Banner } from "@/lib/types";
 
 // Your web app's Firebase configuration
 // IMPORTANT: Replace with your own Firebase project configuration
@@ -30,6 +32,9 @@ const db = getFirestore(app);
 
 const PRODUCTS_COLLECTION = "products";
 const CATEGORIES_COLLECTION = "categories";
+const CONFIG_COLLECTION = "config";
+const BANNER_DOC = "banner";
+
 
 // Function to get all products from Firestore
 export async function getProducts(): Promise<Product[]> {
@@ -106,5 +111,32 @@ export async function addCategory(category: { name: string }) {
     } catch (error) {
         console.error("Error adding category: ", error);
         throw new Error("Failed to add category to the database.");
+    }
+}
+
+
+// Function to get the banner data from Firestore
+export async function getBanner(): Promise<Banner | null> {
+    try {
+        const bannerDocRef = doc(db, CONFIG_COLLECTION, BANNER_DOC);
+        const bannerSnapshot = await getDoc(bannerDocRef);
+        if (bannerSnapshot.exists()) {
+            return bannerSnapshot.data() as Banner;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching banner: ", error);
+        throw new Error("Failed to fetch banner from the database.");
+    }
+}
+
+// Function to update the banner data in Firestore
+export async function updateBanner(banner: Omit<Banner, 'id'>) {
+    try {
+        const bannerDocRef = doc(db, CONFIG_COLLECTION, BANNER_DOC);
+        await setDoc(bannerDocRef, banner, { merge: true });
+    } catch (error) {
+        console.error("Error updating banner: ", error);
+        throw new Error("Failed to update banner in the database.");
     }
 }

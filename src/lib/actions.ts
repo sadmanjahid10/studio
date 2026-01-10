@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { addProduct, deleteProduct, addCategory } from "@/lib/firebase";
+import { addProduct, deleteProduct, addCategory, updateBanner } from "@/lib/firebase";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -15,12 +15,7 @@ const ProductSchema = z.object({
 
 export type State = {
   errors?: {
-    name?: string[];
-    oldPrice?: string[];
-    newPrice?: string[];
-    description?: string[];
-    imageUrl?: string[];
-    category?: string[];
+    [key: string]: string[] | undefined;
   };
   message?: string | null;
   success?: boolean;
@@ -111,6 +106,49 @@ export async function addCategoryAction(
   revalidatePath("/");
   return {
     message: "Category added successfully!",
+    success: true,
+  };
+}
+
+
+const BannerSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  subtitle: z.string().min(1, "Subtitle is required"),
+  buttonText: z.string().min(1, "Button text is required"),
+  imageUrl: z.string().url("Must be a valid image URL"),
+});
+
+export async function updateBannerAction(
+  prevState: State,
+  formData: FormData
+): Promise<State> {
+  const validatedFields = BannerSchema.safeParse({
+    title: formData.get("title"),
+    subtitle: formData.get("subtitle"),
+    buttonText: formData.get("buttonText"),
+    imageUrl: formData.get("imageUrl"),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Failed to update banner. Please check the fields.",
+      success: false,
+    };
+  }
+
+  try {
+    await updateBanner(validatedFields.data);
+  } catch (e) {
+    return {
+      message: "Database Error: Failed to update banner.",
+      success: false,
+    };
+  }
+
+  revalidatePath("/");
+  return {
+    message: "Banner updated successfully!",
     success: true,
   };
 }

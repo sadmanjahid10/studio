@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import AddCategoryForm from "@/components/AddCategoryForm";
 import { Separator } from "@/components/ui/separator";
 import Banner from "@/components/Banner";
+import AddBannerForm from "@/components/AddBannerForm";
 
 export default function Home() {
   return (
@@ -13,6 +14,13 @@ export default function Home() {
       <main className="flex-1 w-full max-w-screen-xl mx-auto grid md:grid-cols-12 gap-8 p-4 md:p-8">
         <aside className="md:col-span-4 lg:col-span-3">
           <div className="sticky top-8 space-y-6">
+            <div>
+              <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
+                Update Banner
+              </h2>
+              <AddBannerForm />
+            </div>
+            <Separator />
             <div>
               <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
                 Add New Product

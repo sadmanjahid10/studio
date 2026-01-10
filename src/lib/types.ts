@@ -14,3 +14,10 @@ export type Category = {
   id: string;
   name: string;
 };
+
+export type Banner = {
+  title: string;
+  subtitle: string;
+  buttonText: string;
+  imageUrl: string;
+};
