@@ -52,7 +52,8 @@ export async function getProducts(): Promise<Product[]> {
 // Function to add a new product to Firestore
 export async function addProduct(product: {
   name: string;
-  price: number;
+  newPrice: number;
+  oldPrice?: number;
   description: string;
   imageUrl: string;
   category: string;

@@ -51,8 +51,15 @@ export default function ProductCard({ product }: { product: Product }) {
                 {product.category}
             </Badge>
         </div>
-        <CardDescription className="text-primary font-bold text-lg">
-          {formatPrice(product.price)}
+        <CardDescription className="flex items-baseline gap-2">
+            {product.oldPrice && (
+                <span className="text-muted-foreground line-through text-base">
+                    {formatPrice(product.oldPrice)}
+                </span>
+            )}
+            <span className="text-primary font-bold text-lg">
+                {formatPrice(product.newPrice)}
+            </span>
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-grow">

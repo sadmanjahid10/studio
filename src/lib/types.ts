@@ -3,7 +3,8 @@ export type ProductCategory = "Gadgets" | "Vape" | "Electronics" | "Accessories"
 export type Product = {
   id: string;
   name: string;
-  price: number;
+  oldPrice?: number;
+  newPrice: number;
   description: string;
   imageUrl: string;
   category: string;

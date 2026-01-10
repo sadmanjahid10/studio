@@ -37,7 +37,8 @@ import { Category } from "@/lib/types";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  price: z.coerce.number().positive("Price must be a positive number"),
+  oldPrice: z.coerce.number().positive("Old price must be a positive number").optional(),
+  newPrice: z.coerce.number().positive("New price must be a positive number"),
   description: z.string().min(1, "Description is required"),
   imageUrl: z.string().url("Must be a valid image URL"),
   category: z.string().min(1, "Category is required"),
@@ -68,7 +69,8 @@ export default function AddProductForm() {
     resolver: zodResolver(ProductSchema),
     defaultValues: {
       name: "",
-      price: undefined,
+      oldPrice: undefined,
+      newPrice: undefined,
       description: "",
       imageUrl: "",
       category: "",
@@ -163,19 +165,35 @@ export default function AddProductForm() {
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="price"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Price</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="e.g. 29.99" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex gap-4">
+              <FormField
+                control={form.control}
+                name="oldPrice"
+                render={({ field }) => (
+                  <FormItem className="w-1/2">
+                    <FormLabel>Old Price</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g. 39.99" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="newPrice"
+                render={({ field }) => (
+                  <FormItem className="w-1/2">
+                    <FormLabel>New Price</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g. 29.99" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
 
             <FormField
               control={form.control}

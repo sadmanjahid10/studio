@@ -6,7 +6,8 @@ import { addProduct, deleteProduct, addCategory } from "@/lib/firebase";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  price: z.coerce.number().positive("Price must be a positive number"),
+  oldPrice: z.coerce.number().positive("Old price must be a positive number").optional(),
+  newPrice: z.coerce.number().positive("New price must be a positive number"),
   description: z.string().min(1, "Description is required"),
   imageUrl: z.string().url("Must be a valid URL"),
   category: z.string().min(1, "Category is required"),
@@ -15,7 +16,8 @@ const ProductSchema = z.object({
 export type State = {
   errors?: {
     name?: string[];
-    price?: string[];
+    oldPrice?: string[];
+    newPrice?: string[];
     description?: string[];
     imageUrl?: string[];
     category?: string[];
@@ -30,7 +32,8 @@ export async function addProductAction(
 ): Promise<State> {
   const validatedFields = ProductSchema.safeParse({
     name: formData.get("name"),
-    price: formData.get("price"),
+    oldPrice: formData.get("oldPrice") ? Number(formData.get("oldPrice")) : undefined,
+    newPrice: formData.get("newPrice"),
     description: formData.get("description"),
     imageUrl: formData.get("imageUrl"),
     category: formData.get("category"),
