@@ -2,16 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { addProduct, deleteProduct } from "@/lib/firebase";
+import { addProduct, deleteProduct, addCategory } from "@/lib/firebase";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
   price: z.coerce.number().positive("Price must be a positive number"),
   description: z.string().min(1, "Description is required"),
   imageUrl: z.string().url("Must be a valid URL"),
-  category: z.enum(["Gadgets", "Vape", "Electronics", "Accessories"], {
-    errorMap: () => ({ message: "Category is required" }),
-  }),
+  category: z.string().min(1, "Category is required"),
 });
 
 export type State = {
@@ -76,4 +74,40 @@ export async function deleteProductAction(formData: FormData) {
     // In a real app you would handle this error more gracefully
     console.error(e);
   }
+}
+
+const CategorySchema = z.object({
+  name: z.string().min(1, "Category name is required"),
+});
+
+export async function addCategoryAction(
+  prevState: State,
+  formData: FormData
+): Promise<State> {
+  const validatedFields = CategorySchema.safeParse({
+    name: formData.get("name"),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Failed to add category.",
+      success: false,
+    };
+  }
+
+  try {
+    await addCategory({ name: validatedFields.data.name });
+  } catch (e) {
+    return {
+      message: "Database Error: Failed to add category.",
+      success: false,
+    };
+  }
+
+  revalidatePath("/");
+  return {
+    message: "Category added successfully!",
+    success: true,
+  };
 }

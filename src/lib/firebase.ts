@@ -10,7 +10,7 @@ import {
   query,
   orderBy,
 } from "firebase/firestore";
-import type { Product, ProductCategory } from "@/lib/types";
+import type { Product, Category } from "@/lib/types";
 
 // Your web app's Firebase configuration
 // IMPORTANT: Replace with your own Firebase project configuration
@@ -29,6 +29,7 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const db = getFirestore(app);
 
 const PRODUCTS_COLLECTION = "products";
+const CATEGORIES_COLLECTION = "categories";
 
 // Function to get all products from Firestore
 export async function getProducts(): Promise<Product[]> {
@@ -54,7 +55,7 @@ export async function addProduct(product: {
   price: number;
   description: string;
   imageUrl: string;
-  category: ProductCategory;
+  category: string;
 }) {
   try {
     const productsCollection = collection(db, PRODUCTS_COLLECTION);
@@ -77,4 +78,32 @@ export async function deleteProduct(id: string) {
     console.error("Error deleting product: ", error);
     throw new Error("Failed to delete product from the database.");
   }
+}
+
+// Function to get all categories from Firestore
+export async function getCategories(): Promise<Category[]> {
+    try {
+        const categoriesCollection = collection(db, CATEGORIES_COLLECTION);
+        const q = query(categoriesCollection, orderBy("name"));
+        const categorySnapshot = await getDocs(q);
+        const categoryList = categorySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+        })) as Category[];
+        return categoryList;
+    } catch (error) {
+        console.error("Error fetching categories: ", error);
+        return [];
+    }
+}
+
+// Function to add a new category to Firestore
+export async function addCategory(category: { name: string }) {
+    try {
+        const categoriesCollection = collection(db, CATEGORIES_COLLECTION);
+        await addDoc(categoriesCollection, category);
+    } catch (error) {
+        console.error("Error adding category: ", error);
+        throw new Error("Failed to add category to the database.");
+    }
 }

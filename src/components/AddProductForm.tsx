@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { useFormState } from "react-dom";
 import { z } from "zod";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle, AlertCircle, Upload } from "lucide-react";
+import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +31,8 @@ import { useToast } from "@/hooks/use-toast";
 import { addProductAction, type State } from "@/lib/actions";
 import { validateImageUrl } from "@/ai/flows/validate-image-url";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+import { getCategories } from "@/lib/firebase";
+import { Category } from "@/lib/types";
 
 
 const ProductSchema = z.object({
@@ -38,9 +40,7 @@ const ProductSchema = z.object({
   price: z.coerce.number().positive("Price must be a positive number"),
   description: z.string().min(1, "Description is required"),
   imageUrl: z.string().url("Must be a valid image URL"),
-  category: z.enum(["Gadgets", "Vape", "Electronics", "Accessories"], {
-    errorMap: () => ({ message: "Category is required" }),
-  }),
+  category: z.string().min(1, "Category is required"),
 });
 
 type ValidationState = 'idle' | 'loading' | 'valid' | 'invalid';
@@ -54,6 +54,15 @@ export default function AddProductForm() {
   const [isPending, startTransition] = useTransition();
   const [validationState, setValidationState] = useState<ValidationState>('idle');
   const [validationReason, setValidationReason] = useState<string | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    async function fetchCategories() {
+      const fetchedCategories = await getCategories();
+      setCategories(fetchedCategories);
+    }
+    fetchCategories();
+  }, []);
 
   const form = useForm<z.infer<typeof ProductSchema>>({
     resolver: zodResolver(ProductSchema),
@@ -62,6 +71,7 @@ export default function AddProductForm() {
       price: undefined,
       description: "",
       imageUrl: "",
+      category: "",
     },
   });
   
@@ -176,6 +186,7 @@ export default function AddProductForm() {
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
+                    value={field.value}
                   >
                     <FormControl>
                       <SelectTrigger>
@@ -183,10 +194,11 @@ export default function AddProductForm() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Gadgets">Gadgets</SelectItem>
-                      <SelectItem value="Vape">Vape</SelectItem>
-                      <SelectItem value="Electronics">Electronics</SelectItem>
-                      <SelectItem value="Accessories">Accessories</SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.name}>
+                          {cat.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />

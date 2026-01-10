@@ -6,5 +6,10 @@ export type Product = {
   price: number;
   description: string;
   imageUrl: string;
-  category: ProductCategory;
+  category: string;
+};
+
+export type Category = {
+  id: string;
+  name: string;
 };
