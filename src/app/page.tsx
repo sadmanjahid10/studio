@@ -1,3 +1,27 @@
+import AddProductForm from "@/components/AddProductForm";
+import ProductList from "@/components/ProductList";
+import Header from "@/components/Header";
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      <Header />
+      <main className="flex-1 w-full max-w-screen-xl mx-auto grid md:grid-cols-12 gap-8 p-4 md:p-8">
+        <aside className="md:col-span-4 lg:col-span-3">
+          <div className="sticky top-8">
+            <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
+              Add New Product
+            </h2>
+            <AddProductForm />
+          </div>
+        </aside>
+        <section className="md:col-span-8 lg:col-span-9">
+          <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
+            Inventory
+          </h2>
+          <ProductList />
+        </section>
+      </main>
+    </div>
+  );
 }

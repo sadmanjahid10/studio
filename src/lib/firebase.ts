@@ -1,0 +1,80 @@
+import { initializeApp, getApps, getApp } from "firebase/app";
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  addDoc,
+  deleteDoc,
+  doc,
+  serverTimestamp,
+  query,
+  orderBy,
+} from "firebase/firestore";
+import type { Product, ProductCategory } from "@/lib/types";
+
+// Your web app's Firebase configuration
+// IMPORTANT: Replace with your own Firebase project configuration
+// It's recommended to use environment variables for this
+const firebaseConfig = {
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+};
+
+// Initialize Firebase
+const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+const db = getFirestore(app);
+
+const PRODUCTS_COLLECTION = "products";
+
+// Function to get all products from Firestore
+export async function getProducts(): Promise<Product[]> {
+  try {
+    const productsCollection = collection(db, PRODUCTS_COLLECTION);
+    const q = query(productsCollection, orderBy("createdAt", "desc"));
+    const productSnapshot = await getDocs(q);
+    const productList = productSnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as Product[];
+    return productList;
+  } catch (error) {
+    console.error("Error fetching products: ", error);
+    // In a real app, you'd want to handle this error more gracefully
+    return [];
+  }
+}
+
+// Function to add a new product to Firestore
+export async function addProduct(product: {
+  name: string;
+  price: number;
+  description: string;
+  imageUrl: string;
+  category: ProductCategory;
+}) {
+  try {
+    const productsCollection = collection(db, PRODUCTS_COLLECTION);
+    await addDoc(productsCollection, {
+      ...product,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    console.error("Error adding product: ", error);
+    throw new Error("Failed to add product to the database.");
+  }
+}
+
+// Function to delete a product from Firestore
+export async function deleteProduct(id: string) {
+  try {
+    const productDoc = doc(db, PRODUCTS_COLLECTION, id);
+    await deleteDoc(productDoc);
+  } catch (error) {
+    console.error("Error deleting product: ", error);
+    throw new Error("Failed to delete product from the database.");
+  }
+}

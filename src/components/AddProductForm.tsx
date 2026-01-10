@@ -1,0 +1,241 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { useFormState } from "react-dom";
+import { z } from "zod";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle, AlertCircle } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { addProductAction, type State } from "@/lib/actions";
+import { validateImageUrl } from "@/ai/flows/validate-image-url";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+
+
+const ProductSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  price: z.coerce.number().positive("Price must be a positive number"),
+  description: z.string().min(1, "Description is required"),
+  imageUrl: z.string().url("Must be a valid image URL"),
+  category: z.enum(["Gadgets", "Vape"], {
+    errorMap: () => ({ message: "Category is required" }),
+  }),
+});
+
+type ValidationState = 'idle' | 'loading' | 'valid' | 'invalid';
+
+export default function AddProductForm() {
+  const { toast } = useToast();
+  const initialState: State = { message: null, errors: {} };
+  const [state, dispatch] = useFormState(addProductAction, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [isPending, startTransition] = useTransition();
+  const [validationState, setValidationState] = useState<ValidationState>('idle');
+  const [validationReason, setValidationReason] = useState<string | null>(null);
+
+  const form = useForm<z.infer<typeof ProductSchema>>({
+    resolver: zodResolver(ProductSchema),
+    defaultValues: {
+      name: "",
+      price: undefined,
+      description: "",
+      imageUrl: "",
+    },
+  });
+  
+  const imageUrlValue = form.watch('imageUrl');
+
+  useEffect(() => {
+    if (state.success) {
+      toast({
+        title: "Success",
+        description: state.message,
+      });
+      form.reset();
+      formRef.current?.reset();
+      setValidationState('idle');
+    } else if (state.message && !state.success) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: state.message,
+      });
+    }
+  }, [state, toast, form]);
+
+  const handleValidateUrl = async () => {
+    const url = form.getValues("imageUrl");
+    if (!url || !z.string().url().safeParse(url).success) {
+        form.setError("imageUrl", { type: "manual", message: "Please enter a valid URL to check." });
+        return;
+    }
+    setValidationState('loading');
+    setValidationReason(null);
+    try {
+        const result = await validateImageUrl({ imageUrl: url });
+        if (result.isValid) {
+            setValidationState('valid');
+        } else {
+            setValidationState('invalid');
+            setValidationReason(result.reason || "This image URL is not valid.");
+        }
+    } catch (error) {
+        setValidationState('invalid');
+        setValidationReason("An error occurred during validation.");
+        console.error(error);
+    }
+  }
+
+  useEffect(() => {
+    setValidationState('idle');
+  }, [imageUrlValue]);
+
+  return (
+    <Card>
+      <CardContent className="pt-6">
+        <Form {...form}>
+          <form
+            ref={formRef}
+            action={(formData) => {
+              startTransition(() => {
+                dispatch(formData);
+              });
+            }}
+            className="space-y-6"
+          >
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Product Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Premium Vape Pen" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Price</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g. 29.99" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Category</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a category" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="Gadgets">Gadgets</SelectItem>
+                      <SelectItem value="Vape">Vape</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Describe the product"
+                      className="resize-none"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="imageUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Image URL</FormLabel>
+                  <div className="flex gap-2">
+                    <FormControl>
+                        <Input placeholder="https://..." {...field} />
+                    </FormControl>
+                    <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
+                        {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
+                        <span className="sr-only">Check Image URL</span>
+                    </Button>
+                  </div>
+                  <FormMessage />
+                  {validationState !== 'idle' && (
+                    <Alert variant={validationState === 'valid' ? 'default' : 'destructive'} className="mt-2">
+                        {validationState === 'loading' && <CircleDashed className="h-4 w-4 animate-spin"/>}
+                        {validationState === 'valid' && <CheckCircle className="h-4 w-4" />}
+                        {validationState === 'invalid' && <XCircle className="h-4 w-4" />}
+                        <AlertTitle className="font-semibold">
+                            {validationState === 'loading' && 'Validating...'}
+                            {validationState === 'valid' && 'Image URL is valid!'}
+                            {validationState === 'invalid' && 'Invalid Image URL'}
+                        </AlertTitle>
+                        {validationReason && <AlertDescription>{validationReason}</AlertDescription>}
+                    </Alert>
+                  )}
+                </FormItem>
+              )}
+            />
+
+
+            <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={isPending}>
+              {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Add Product
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+}

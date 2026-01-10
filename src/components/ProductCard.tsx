@@ -1,0 +1,74 @@
+import Image from "next/image";
+import type { Product } from "@/lib/types";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { deleteProductAction } from "@/lib/actions";
+import { Trash2 } from "lucide-react";
+import placeholderImages from "@/lib/placeholder-images.json"
+
+export default function ProductCard({ product }: { product: Product }) {
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    }).format(price);
+  };
+
+  const getPlaceholderImage = (category: string) => {
+    if (category === "Gadgets") {
+        return placeholderImages.placeholderImages.find(p => p.id === "gadget_placeholder")?.imageUrl || "https://picsum.photos/seed/placeholder/600/400"
+    }
+    if (category === "Vape") {
+        return placeholderImages.placeholderImages.find(p => p.id === "vape_placeholder")?.imageUrl || "https://picsum.photos/seed/placeholder/600/400"
+    }
+    return "https://picsum.photos/seed/placeholder/600/400";
+  }
+
+  return (
+    <Card className="flex flex-col overflow-hidden">
+      <div className="relative w-full aspect-[3/2] bg-muted">
+        <Image
+          src={product.imageUrl}
+          alt={product.name}
+          fill
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          onError={(e) => { e.currentTarget.src = getPlaceholderImage(product.category); e.currentTarget.onerror = null; }}
+        />
+      </div>
+      <CardHeader>
+        <div className="flex justify-between items-start">
+            <CardTitle className="font-headline text-xl mb-1">{product.name}</CardTitle>
+            <Badge variant={product.category === 'Vape' ? 'secondary' : 'default'} className="whitespace-nowrap">
+                {product.category}
+            </Badge>
+        </div>
+        <CardDescription className="text-primary font-bold text-lg">
+          {formatPrice(product.price)}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex-grow">
+        <p className="text-sm text-muted-foreground line-clamp-3">
+          {product.description}
+        </p>
+      </CardContent>
+      <CardFooter className="bg-secondary/50 p-4">
+        <form action={deleteProductAction} className="w-full">
+          <input type="hidden" name="id" value={product.id} />
+          <Button variant="destructive" className="w-full" size="sm">
+            <Trash2 className="mr-2 h-4 w-4" />
+            Delete
+          </Button>
+        </form>
+      </CardFooter>
+    </Card>
+  );
+}
