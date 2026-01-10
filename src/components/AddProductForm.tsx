@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -68,8 +69,8 @@ export default function AddProductForm() {
     resolver: zodResolver(ProductSchema),
     defaultValues: {
       name: "",
-      oldPrice: undefined,
-      newPrice: undefined,
+      oldPrice: "" as any,
+      newPrice: "" as any,
       description: "",
       imageUrl: "",
       category: "",

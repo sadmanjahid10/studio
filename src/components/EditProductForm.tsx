@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -73,8 +74,8 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
     defaultValues: {
       id: product.id,
       name: product.name || "",
-      oldPrice: product.oldPrice || undefined,
-      newPrice: product.newPrice || undefined,
+      oldPrice: product.oldPrice || ("" as any),
+      newPrice: product.newPrice || ("" as any),
       description: product.description || "",
       imageUrl: product.imageUrl || "",
       category: product.category || "",
