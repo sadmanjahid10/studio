@@ -22,7 +22,9 @@ import { useToast } from "@/hooks/use-toast";
 import { updateBannerAction, type State } from "@/lib/actions";
 import { validateImageUrl } from "@/ai/flows/validate-image-url";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { getBanner } from "@/lib/firebase";
+import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { Banner } from "@/lib/types";
+import { doc } from "firebase/firestore";
 
 const BannerSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -43,6 +45,13 @@ export default function AddBannerForm() {
   const [validationState, setValidationState] = useState<ValidationState>('idle');
   const [validationReason, setValidationReason] = useState<string | null>(null);
 
+  const firestore = useFirestore();
+  const bannerDocRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, "config", "banner");
+  }, [firestore]);
+  const { data: bannerData } = useDoc<Banner>(bannerDocRef);
+
   const form = useForm<z.infer<typeof BannerSchema>>({
     resolver: zodResolver(BannerSchema),
     defaultValues: {
@@ -54,15 +63,13 @@ export default function AddBannerForm() {
   });
 
   useEffect(() => {
-    async function fetchBanner() {
-      const bannerData = await getBanner();
-      if (bannerData) {
-        form.reset(bannerData);
+    if (bannerData) {
+      form.reset(bannerData);
+      if (bannerData.imageUrl) {
         setValidationState('valid');
       }
     }
-    fetchBanner();
-  }, [form]);
+  }, [bannerData, form]);
   
   const imageUrlValue = form.watch('imageUrl');
 
@@ -120,8 +127,12 @@ export default function AddBannerForm() {
   };
 
   useEffect(() => {
-    setValidationState('idle');
-  }, [imageUrlValue]);
+    // If the imageUrl value changes, and it's not from the initial data load, reset validation.
+    if (form.formState.isDirty) {
+        setValidationState('idle');
+    }
+  }, [imageUrlValue, form.formState.isDirty]);
+
 
   return (
     <Card>

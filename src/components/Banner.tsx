@@ -1,11 +1,22 @@
+"use client";
+
 import Image from "next/image";
 import placeholderImages from "@/lib/placeholder-images.json";
 import { Button } from "./ui/button";
-import { getBanner } from "@/lib/firebase";
+import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { Banner as BannerType } from "@/lib/types";
+import { doc } from "firebase/firestore";
+import { Loader2 } from "lucide-react";
 
-export default async function Banner() {
-  const banner = await getBanner();
+export default function Banner() {
+  const firestore = useFirestore();
+
+  const bannerDocRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, "config", "banner");
+  }, [firestore]);
+
+  const { data: banner, isLoading, error } = useDoc<BannerType>(bannerDocRef);
 
   const defaultBanner = {
     title: "Dhaka Window",
@@ -15,6 +26,19 @@ export default async function Banner() {
   };
 
   const bannerData = banner || defaultBanner;
+
+  if (isLoading) {
+    return (
+      <div className="relative w-full h-64 md:h-80 bg-muted flex items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+  
+  if (error) {
+    console.error("Failed to load banner", error);
+  }
+
 
   return (
     <div className="relative w-full h-64 md:h-80 bg-muted">

@@ -31,8 +31,9 @@ import { useToast } from "@/hooks/use-toast";
 import { addProductAction, type State } from "@/lib/actions";
 import { validateImageUrl } from "@/ai/flows/validate-image-url";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { getCategories } from "@/lib/firebase";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { Category } from "@/lib/types";
+import { collection } from "firebase/firestore";
 
 
 const ProductSchema = z.object({
@@ -55,15 +56,13 @@ export default function AddProductForm() {
   const [isPending, startTransition] = useTransition();
   const [validationState, setValidationState] = useState<ValidationState>('idle');
   const [validationReason, setValidationReason] = useState<string | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
-
-  useEffect(() => {
-    async function fetchCategories() {
-      const fetchedCategories = await getCategories();
-      setCategories(fetchedCategories);
-    }
-    fetchCategories();
-  }, []);
+  
+  const firestore = useFirestore();
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "categories");
+  }, [firestore]);
+  const { data: categories, isLoading: categoriesLoading } = useCollection<Category>(categoriesQuery);
 
   const form = useForm<z.infer<typeof ProductSchema>>({
     resolver: zodResolver(ProductSchema),
@@ -173,7 +172,7 @@ export default function AddProductForm() {
                   <FormItem className="w-1/2">
                     <FormLabel>Old Price</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g. 39.99" {...field} />
+                      <Input type="number" placeholder="e.g. 39.99" {...field} value={field.value ?? ""} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -186,7 +185,7 @@ export default function AddProductForm() {
                   <FormItem className="w-1/2">
                     <FormLabel>New Price</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g. 29.99" {...field} />
+                      <Input type="number" placeholder="e.g. 29.99" {...field} value={field.value ?? ""} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -207,12 +206,12 @@ export default function AddProductForm() {
                     value={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a category" />
+                      <SelectTrigger disabled={categoriesLoading}>
+                        <SelectValue placeholder={categoriesLoading ? "Loading..." : "Select a category"} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {categories.map((cat) => (
+                      {categories?.map((cat) => (
                         <SelectItem key={cat.id} value={cat.name}>
                           {cat.name}
                         </SelectItem>
