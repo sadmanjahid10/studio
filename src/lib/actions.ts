@@ -1,8 +1,15 @@
+
 "use server";
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { addProduct, deleteProduct, addCategory, updateBanner, updateProduct } from "@/lib/firebase";
+import {
+  addDocumentNonBlocking,
+  deleteDocumentNonBlocking,
+  updateDocumentNonBlocking,
+} from "@/firebase/non-blocking-updates";
+import { collection, doc, getFirestore } from "firebase/firestore";
+import { getSdks, initializeFirebase } from "@/firebase";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -48,10 +55,13 @@ export async function addProductAction(
   }
 
   try {
-    await addProduct(validatedFields.data);
-  } catch (e) {
+    // This is a server action, so we need to initialize firebase admin here
+    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const productsCollection = collection(firestore, "products");
+    await addDocumentNonBlocking(productsCollection, validatedFields.data);
+  } catch (e: any) {
     return {
-      message: "Database Error: Failed to add product.",
+      message: `Database Error: Failed to add product. ${e.message}`,
       success: false,
     };
   }
@@ -88,10 +98,12 @@ export async function updateProductAction(
   const { id, ...productData } = validatedFields.data;
 
   try {
-    await updateProduct(id, productData);
-  } catch (e) {
+    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const productDoc = doc(firestore, "products", id);
+    updateDocumentNonBlocking(productDoc, productData);
+  } catch (e: any) {
     return {
-      message: "Database Error: Failed to update product.",
+      message: `Database Error: Failed to update product. ${e.message}`,
       success: false,
     };
   }
@@ -112,7 +124,9 @@ export async function deleteProductAction(formData: FormData) {
   }
 
   try {
-    await deleteProduct(id);
+    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const productDoc = doc(firestore, "products", id);
+    deleteDocumentNonBlocking(productDoc);
     revalidatePath("/");
   } catch (e) {
     // In a real app you would handle this error more gracefully
@@ -141,10 +155,12 @@ export async function addCategoryAction(
   }
 
   try {
-    await addCategory({ name: validatedFields.data.name });
-  } catch (e) {
+    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const categoriesCollection = collection(firestore, "categories");
+    await addDocumentNonBlocking(categoriesCollection, { name: validatedFields.data.name });
+  } catch (e: any) {
     return {
-      message: "Database Error: Failed to add category.",
+      message: `Database Error: Failed to add category. ${e.message}`,
       success: false,
     };
   }
@@ -184,10 +200,12 @@ export async function updateBannerAction(
   }
 
   try {
-    await updateBanner(validatedFields.data);
-  } catch (e) {
+    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const bannerDoc = doc(firestore, "config", "banner");
+    updateDocumentNonBlocking(bannerDoc, validatedFields.data);
+  } catch (e: any) {
     return {
-      message: "Database Error: Failed to update banner.",
+      message: `Database Error: Failed to update banner. ${e.message}`,
       success: false,
     };
   }
