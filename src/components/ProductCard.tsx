@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -27,6 +28,7 @@ import {
 
 export default function ProductCard({ product }: { product: Product }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [imageSrc, setImageSrc] = useState(product.imageUrl);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("en-US", {
@@ -37,24 +39,26 @@ export default function ProductCard({ product }: { product: Product }) {
 
   const getPlaceholderImage = (category: string) => {
     if (category === "Gadgets") {
-        return placeholderImages.placeholderImages.find(p => p.id === "gadget_placeholder")?.imageUrl || "https://picsum.photos/seed/placeholder/600/400"
+        return placeholderImages.placeholderImages.find(p => p.id === "gadget_placeholder")?.imageUrl
     }
     if (category === "Vape") {
-        return placeholderImages.placeholderImages.find(p => p.id === "vape_placeholder")?.imageUrl || "https://picsum.photos/seed/placeholder/600/400"
+        return placeholderImages.placeholderImages.find(p => p.id === "vape_placeholder")?.imageUrl
     }
     return "https://picsum.photos/seed/placeholder/600/400";
   }
+
+  const defaultPlaceholder = getPlaceholderImage(product.category) || "https://picsum.photos/seed/default/600/400";
 
   return (
     <Card className="flex flex-col overflow-hidden">
       <div className="relative w-full aspect-[3/2] bg-muted">
         <Image
-          src={product.imageUrl}
+          src={imageSrc || defaultPlaceholder}
           alt={product.name}
           fill
           className="object-cover"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          onError={(e) => { e.currentTarget.src = getPlaceholderImage(product.category); e.currentTarget.onerror = null; }}
+          onError={() => { setImageSrc(defaultPlaceholder) }}
         />
       </div>
       <CardHeader>
@@ -106,3 +110,4 @@ export default function ProductCard({ product }: { product: Product }) {
     </Card>
   );
 }
+
