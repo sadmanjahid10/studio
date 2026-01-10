@@ -15,6 +15,7 @@ export type Product = {
 export type Category = {
   id: string;
   name: string;
+  createdAt: any;
 };
 
 export type Banner = {

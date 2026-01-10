@@ -99,7 +99,7 @@ export async function deleteProduct(id: string) {
 export async function getCategories(): Promise<Category[]> {
     try {
         const categoriesCollection = collection(db, CATEGORIES_COLLECTION);
-        const q = query(categoriesCollection, orderBy("name"));
+        const q = query(categoriesCollection, orderBy("createdAt", "desc"));
         const categorySnapshot = await getDocs(q);
         const categoryList = categorySnapshot.docs.map((doc) => ({
         id: doc.id,
@@ -116,7 +116,10 @@ export async function getCategories(): Promise<Category[]> {
 export async function addCategory(category: { name: string }) {
     try {
         const categoriesCollection = collection(db, CATEGORIES_COLLECTION);
-        await addDoc(categoriesCollection, category);
+        await addDoc(categoriesCollection, {
+            ...category,
+            createdAt: serverTimestamp(),
+        });
     } catch (error) {
         console.error("Error adding category: ", error);
         throw new Error("Failed to add category to the database.");
