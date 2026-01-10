@@ -5,12 +5,7 @@ import { getBanner } from "@/lib/firebase";
 import { Banner as BannerType } from "@/lib/types";
 
 export default async function Banner() {
-  let banner: BannerType | null = null;
-  try {
-    banner = await getBanner();
-  } catch (error) {
-    console.error("Failed to fetch banner:", error);
-  }
+  const banner = await getBanner();
 
   const defaultBanner = {
     title: "Dhaka Window",

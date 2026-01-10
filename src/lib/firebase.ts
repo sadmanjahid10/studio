@@ -135,7 +135,9 @@ export async function getBanner(): Promise<Banner | null> {
         return null;
     } catch (error) {
         console.error("Error fetching banner: ", error);
-        throw new Error("Failed to fetch banner from the database.");
+        // Don't throw an error, just return null or an empty object.
+        // This prevents the app from crashing if the banner doc doesn't exist or there's a permission issue.
+        return null;
     }
 }
 
