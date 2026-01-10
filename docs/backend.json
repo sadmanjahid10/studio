@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product in the Dhaka Inventory app.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the product."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the product image.",
+          "format": "uri"
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the product (e.g., Gadgets, Vape)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price",
+        "description",
+        "imageUrl",
+        "category"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product data for a specific user. Only the user with the corresponding userId can access these products. Path-based ownership ensures authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user who owns the product."
+            },
+            {
+              "name": "productId",
+              "description": "The unique ID of the product."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The data structure is designed to store product information for the Dhaka Inventory app.  It uses a simple path-based ownership model where each user can manage their own products. This structure prioritizes ease of implementation and security. Authorization Independence is achieved implicitly through path-based ownership: only the authenticated user (`request.auth.uid`) can access products stored under their `/users/{userId}/products` path. This avoids any `get()` calls in security rules. Because all products are private to the user, QAPs are automatically supported via secure list operations within each user's product collection. Data clarity is achieved through the explicit schema for the Product entity."
+  }
+}
