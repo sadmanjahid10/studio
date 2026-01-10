@@ -1,106 +1,24 @@
-/**
- * # Core Philosophy
- * This ruleset enforces a strict, path-based user ownership model. All application
- * data is nested within a user-specific data tree, ensuring that users can only
- * ever access or modify their own information. This approach is highly secure
- * and performant as it avoids complex queries or lookups for authorization checks.
- *
- * # Data Structure
- * The data is organized hierarchically under the `/users` collection:
- * - /users/{userId}/products/{productId}
- *
- * All authorization decisions are derived directly from the `{userId}` wildcard
- * in the document path, making the security model simple and clear.
- *
- * # Key Security Decisions
- * - **Deny-All by Default**: Access is explicitly denied unless a specific rule
- *   grants it. There are no public or globally readable collections.
- * - **Path-Based Ownership**: All rules rely on matching the authenticated user's
- *   ID (`request.auth.uid`) with the `{userId}` segment of the document path.
- * - **No User Listing**: There is no rule for the `/users` collection, which
- *   prevents clients from listing all users in the application.
- * - **Denormalization for Authorization**: This model is inherently optimized for
- *   authorization. The user ID required for a security decision is part of the
- *   document's path, eliminating the need for slow and costly `get()` calls to
- *   other documents.
- *
- * # Prototyping Mode
- * These rules are designed for rapid development. They strictly enforce *who* can
- * access data but are flexible on the *shape* of that data. Only fields critical
- * for establishing ownership or relational integrity (like a document's own ID)
- * are validated.
- */
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // =====================================================================
-    // Helper Functions
-    // =====================================================================
-
-    /**
-     * Returns true if the user is authenticated.
-     */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * Returns true if the requesting user's UID matches the provided userId.
-     * This is the core of the path-based ownership model.
-     */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+    match /products/{productId} {
+      allow read, list: if true;
+      allow create, update, delete: if isSignedIn();
     }
 
-    /**
-     * Returns true if the document exists and the user is the owner.
-     * CRITICAL: Used for all state-changing operations (update, delete) to
-     * prevent writes on non-existent documents.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+    match /categories/{categoryId} {
+      allow read, list: if true;
+      allow create, update, delete: if isSignedIn();
     }
-
-    /**
-     * Validates required data for creating a new Product.
-     * In prototyping mode, we only validate fields critical for relational
-     * integrity, ensuring the document's internal `id` matches its path.
-     */
-    function hasValidProductDataForCreate(productId) {
-      return request.resource.data.id == productId;
-    }
-
-    /**
-     * Enforces immutability for critical relational fields on update.
-     * The product's internal `id` cannot be changed after creation.
-     */
-    function isProductDataImmutable() {
-      return request.resource.data.id == resource.data.id;
-    }
-
-    // =====================================================================
-    // Collection Rules
-    // =====================================================================
-
-    /**
-     * @description Rules for a user's private product documents. All operations
-     *              are restricted to the user who owns the data tree.
-     * @path /users/{userId}/products/{productId}
-     * @allow A signed-in user (get, list, create, update, delete) can perform any
-     *        operation on a product document under their own user ID path.
-     * @deny A signed-in user (get, create) cannot access or create a product
-     *       document under another user's ID path.
-     * @principle Restricts all access to the document owner based on the {userId}
-     *            in the path, enforcing a strict user data silo.
-     */
-    match /users/{userId}/products/{productId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && hasValidProductDataForCreate(productId);
-      allow update: if isExistingOwner(userId) && isProductDataImmutable();
-      allow delete: if isExistingOwner(userId);
+    
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isSignedIn();
     }
   }
 }

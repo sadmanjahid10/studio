@@ -15,10 +15,22 @@ import {
 } from "firebase/firestore";
 import type { Product, Category, Banner } from "@/lib/types";
 import { firebaseConfig } from "@/firebase/config";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
 
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const db = getFirestore(app);
+const auth = getAuth(app);
+
+// Ensure user is signed in anonymously
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    signInAnonymously(auth).catch((error) => {
+      console.error("Anonymous sign-in failed:", error);
+    });
+  }
+});
+
 
 const PRODUCTS_COLLECTION = "products";
 const CATEGORIES_COLLECTION = "categories";
