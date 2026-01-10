@@ -9,7 +9,7 @@ const ProductSchema = z.object({
   price: z.coerce.number().positive("Price must be a positive number"),
   description: z.string().min(1, "Description is required"),
   imageUrl: z.string().url("Must be a valid URL"),
-  category: z.enum(["Gadgets", "Vape"], {
+  category: z.enum(["Gadgets", "Vape", "Electronics", "Accessories"], {
     errorMap: () => ({ message: "Category is required" }),
   }),
 });

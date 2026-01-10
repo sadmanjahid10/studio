@@ -1,4 +1,4 @@
-export type ProductCategory = "Gadgets" | "Vape";
+export type ProductCategory = "Gadgets" | "Vape" | "Electronics" | "Accessories";
 
 export type Product = {
   id: string;

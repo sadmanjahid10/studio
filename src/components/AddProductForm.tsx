@@ -38,7 +38,7 @@ const ProductSchema = z.object({
   price: z.coerce.number().positive("Price must be a positive number"),
   description: z.string().min(1, "Description is required"),
   imageUrl: z.string().url("Must be a valid image URL"),
-  category: z.enum(["Gadgets", "Vape"], {
+  category: z.enum(["Gadgets", "Vape", "Electronics", "Accessories"], {
     errorMap: () => ({ message: "Category is required" }),
   }),
 });
@@ -185,6 +185,8 @@ export default function AddProductForm() {
                     <SelectContent>
                       <SelectItem value="Gadgets">Gadgets</SelectItem>
                       <SelectItem value="Vape">Vape</SelectItem>
+                      <SelectItem value="Electronics">Electronics</SelectItem>
+                      <SelectItem value="Accessories">Accessories</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
