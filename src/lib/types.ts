@@ -8,6 +8,8 @@ export type Product = {
   description: string;
   imageUrl: string;
   category: string;
+  createdAt: any;
+  updatedAt?: any;
 };
 
 export type Category = {

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { addProduct, deleteProduct, addCategory, updateBanner } from "@/lib/firebase";
+import { addProduct, deleteProduct, addCategory, updateBanner, updateProduct } from "@/lib/firebase";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -12,6 +12,11 @@ const ProductSchema = z.object({
   imageUrl: z.string().url("Must be a valid URL"),
   category: z.string().min(1, "Category is required"),
 });
+
+const UpdateProductSchema = ProductSchema.extend({
+    id: z.string().min(1, "Product ID is required"),
+});
+
 
 export type State = {
   errors?: {
@@ -57,6 +62,47 @@ export async function addProductAction(
     success: true,
   };
 }
+
+export async function updateProductAction(
+  prevState: State,
+  formData: FormData
+): Promise<State> {
+  const validatedFields = UpdateProductSchema.safeParse({
+    id: formData.get("id"),
+    name: formData.get("name"),
+    oldPrice: formData.get("oldPrice") ? Number(formData.get("oldPrice")) : undefined,
+    newPrice: formData.get("newPrice"),
+    description: formData.get("description"),
+    imageUrl: formData.get("imageUrl"),
+    category: formData.get("category"),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Failed to update product. Please check the fields.",
+      success: false,
+    };
+  }
+  
+  const { id, ...productData } = validatedFields.data;
+
+  try {
+    await updateProduct(id, productData);
+  } catch (e) {
+    return {
+      message: "Database Error: Failed to update product.",
+      success: false,
+    };
+  }
+
+  revalidatePath("/");
+  return {
+    message: "Product updated successfully!",
+    success: true,
+  };
+}
+
 
 export async function deleteProductAction(formData: FormData) {
   const id = formData.get("id") as string;

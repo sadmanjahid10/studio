@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import type { Product } from "@/lib/types";
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -11,10 +14,20 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { deleteProductAction } from "@/lib/actions";
-import { Trash2 } from "lucide-react";
+import { Trash2, Edit } from "lucide-react";
 import placeholderImages from "@/lib/placeholder-images.json"
+import EditProductForm from "./EditProductForm";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export default function ProductCard({ product }: { product: Product }) {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -67,7 +80,21 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.description}
         </p>
       </CardContent>
-      <CardFooter className="bg-secondary/50 p-4">
+      <CardFooter className="bg-secondary/50 p-4 grid grid-cols-2 gap-2">
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button variant="outline" size="sm" className="w-full bg-background">
+              <Edit className="mr-2 h-4 w-4" />
+              Edit
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Edit Product</DialogTitle>
+            </DialogHeader>
+            <EditProductForm product={product} onFinished={() => setIsDialogOpen(false)} />
+          </DialogContent>
+        </Dialog>
         <form action={deleteProductAction} className="w-full">
           <input type="hidden" name="id" value={product.id} />
           <Button variant="destructive" className="w-full" size="sm">

@@ -11,6 +11,7 @@ import {
   orderBy,
   setDoc,
   getDoc,
+  updateDoc,
 } from "firebase/firestore";
 import type { Product, Category, Banner } from "@/lib/types";
 
@@ -55,14 +56,7 @@ export async function getProducts(): Promise<Product[]> {
 }
 
 // Function to add a new product to Firestore
-export async function addProduct(product: {
-  name: string;
-  newPrice: number;
-  oldPrice?: number;
-  description: string;
-  imageUrl: string;
-  category: string;
-}) {
+export async function addProduct(product: Omit<Product, 'id' | 'createdAt'>) {
   try {
     const productsCollection = collection(db, PRODUCTS_COLLECTION);
     await addDoc(productsCollection, {
@@ -74,6 +68,21 @@ export async function addProduct(product: {
     throw new Error("Failed to add product to the database.");
   }
 }
+
+// Function to update an existing product in Firestore
+export async function updateProduct(id: string, product: Omit<Product, 'id' | 'createdAt'>) {
+    try {
+        const productDoc = doc(db, PRODUCTS_COLLECTION, id);
+        await updateDoc(productDoc, {
+            ...product,
+            updatedAt: serverTimestamp(),
+        });
+    } catch (error) {
+        console.error("Error updating product: ", error);
+        throw new Error("Failed to update product in the database.");
+    }
+}
+
 
 // Function to delete a product from Firestore
 export async function deleteProduct(id: string) {
