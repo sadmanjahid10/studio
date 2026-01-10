@@ -2,9 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useFormState } from "react-dom";
 import { z } from "zod";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -49,7 +48,7 @@ type ValidationState = 'idle' | 'loading' | 'valid' | 'invalid';
 export default function AddProductForm() {
   const { toast } = useToast();
   const initialState: State = { message: null, errors: {} };
-  const [state, dispatch] = useFormState(addProductAction, initialState);
+  const [state, dispatch] = useActionState(addProductAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();

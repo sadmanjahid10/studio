@@ -2,9 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useFormState } from "react-dom";
 import { z } from "zod";
-import { useEffect, useRef, useTransition } from "react";
+import { useActionState, useEffect, useRef, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -28,7 +27,7 @@ const CategorySchema = z.object({
 export default function AddCategoryForm() {
   const { toast } = useToast();
   const initialState: State = { message: null, errors: {} };
-  const [state, dispatch] = useFormState(addCategoryAction, initialState);
+  const [state, dispatch] = useActionState(addCategoryAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const [isPending, startTransition] = useTransition();
 
