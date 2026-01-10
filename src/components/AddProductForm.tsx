@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { useFormState } from "react-dom";
 import { z } from "zod";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle, AlertCircle } from "lucide-react";
+import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle, AlertCircle, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -50,6 +50,7 @@ export default function AddProductForm() {
   const initialState: State = { message: null, errors: {} };
   const [state, dispatch] = useFormState(addProductAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
   const [validationState, setValidationState] = useState<ValidationState>('idle');
   const [validationReason, setValidationReason] = useState<string | null>(null);
@@ -106,6 +107,20 @@ export default function AddProductForm() {
         console.error(error);
     }
   }
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string;
+        form.setValue("imageUrl", dataUrl, { shouldValidate: true });
+        setValidationState('valid');
+        setValidationReason(null);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   useEffect(() => {
     setValidationState('idle');
@@ -200,11 +215,22 @@ export default function AddProductForm() {
               name="imageUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Image URL</FormLabel>
+                  <FormLabel>Image</FormLabel>
                   <div className="flex gap-2">
                     <FormControl>
-                        <Input placeholder="https://..." {...field} />
+                        <Input placeholder="https://... or upload" {...field} />
                     </FormControl>
+                    <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} >
+                      <Upload className="h-4 w-4"/>
+                      <span className="sr-only">Upload Image</span>
+                    </Button>
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      className="hidden"
+                      onChange={handleFileChange}
+                      accept="image/*"
+                    />
                     <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
                         {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
                         <span className="sr-only">Check Image URL</span>
@@ -218,8 +244,8 @@ export default function AddProductForm() {
                         {validationState === 'invalid' && <XCircle className="h-4 w-4" />}
                         <AlertTitle className="font-semibold">
                             {validationState === 'loading' && 'Validating...'}
-                            {validationState === 'valid' && 'Image URL is valid!'}
-                            {validationState === 'invalid' && 'Invalid Image URL'}
+                            {validationState === 'valid' && 'Image is valid!'}
+                            {validationState === 'invalid' && 'Invalid Image'}
                         </AlertTitle>
                         {validationReason && <AlertDescription>{validationReason}</AlertDescription>}
                     </Alert>
