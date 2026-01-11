@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,29 +19,27 @@ import {
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { updateBannerAction, type State } from "@/lib/actions";
 import { validateImageUrl } from "@/ai/flows/validate-image-url";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { Banner } from "@/lib/types";
-import { doc } from "firebase/firestore";
+import { doc, updateDoc } from "firebase/firestore";
 
 const BannerSchema = z.object({
   title: z.string().min(1, "Title is required"),
   subtitle: z.string().min(1, "Subtitle is required"),
   buttonText: z.string().min(1, "Button text is required"),
-  imageUrl: z.string().url("Must be a valid image URL"),
+  imageUrl: z.string().min(1, "Image URL is required").refine(val => val.startsWith('http') || val.startsWith('data:image'), {
+    message: "Must be a valid URL or data URI"
+  }),
 });
 
 type ValidationState = 'idle' | 'loading' | 'valid' | 'invalid';
 
 export default function AddBannerForm() {
   const { toast } = useToast();
-  const initialState: State = { message: null, errors: {} };
-  const [state, dispatch] = useActionState(updateBannerAction, initialState);
-  const formRef = useRef<HTMLFormElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [validationState, setValidationState] = useState<ValidationState>('idle');
   const [validationReason, setValidationReason] = useState<string | null>(null);
 
@@ -73,21 +71,31 @@ export default function AddBannerForm() {
   
   const imageUrlValue = form.watch('imageUrl');
 
-  useEffect(() => {
-    if (state.success) {
-      toast({
-        title: "Success",
-        description: state.message,
-      });
-      // Don't reset form on success, keep showing current banner data
-    } else if (state.message && !state.success) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: state.message,
-      });
+  const onSubmit = (values: z.infer<typeof BannerSchema>) => {
+    if (!firestore || !bannerDocRef) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Firestore is not initialized.",
+        });
+        return;
     }
-  }, [state, toast, form]);
+    startTransition(async () => {
+        try {
+            await updateDoc(bannerDocRef, values);
+            toast({
+                title: "Success",
+                description: "Banner updated successfully!",
+            });
+        } catch (e: any) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: `Database Error: Failed to update banner. ${e.message}`,
+            });
+        }
+    });
+  };
 
   const handleValidateUrl = async () => {
     const url = form.getValues("imageUrl");
@@ -127,7 +135,6 @@ export default function AddBannerForm() {
   };
 
   useEffect(() => {
-    // If the imageUrl value changes, and it's not from the initial data load, reset validation.
     if (form.formState.isDirty) {
         setValidationState('idle');
     }
@@ -139,12 +146,7 @@ export default function AddBannerForm() {
       <CardContent className="pt-6">
         <Form {...form}>
           <form
-            ref={formRef}
-            action={(formData) => {
-              startTransition(() => {
-                dispatch(formData);
-              });
-            }}
+            onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-6"
           >
             <FormField
