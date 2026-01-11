@@ -4,8 +4,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle } from "lucide-react";
+import { useActionState, useEffect, useRef, useTransition } from "react";
+import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -27,8 +27,6 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { updateProductAction, type State } from "@/lib/actions";
-import { validateImageUrl } from "@/ai/flows/validate-image-url";
-import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { Category, Product } from "@/lib/types";
 import { collection } from "firebase/firestore";
@@ -40,11 +38,9 @@ const UpdateProductSchema = z.object({
   oldPrice: z.coerce.number().positive("Old price must be a positive number").optional(),
   newPrice: z.coerce.number().positive("New price must be a positive number"),
   description: z.string().min(1, "Description is required"),
-  imageUrl: z.string().url("Please enter a valid URL"),
+  imageUrl: z.string().min(1, "Image URL is required"),
   category: z.string().min(1, "Category is required"),
 });
-
-type ValidationState = 'idle' | 'loading' | 'valid' | 'invalid';
 
 interface EditProductFormProps {
     product: Product;
@@ -57,8 +53,6 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
   const [state, dispatch] = useActionState(updateProductAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const [isPending, startTransition] = useTransition();
-  const [validationState, setValidationState] = useState<ValidationState>('valid');
-  const [validationReason, setValidationReason] = useState<string | null>(null);
   
   const firestore = useFirestore();
   const categoriesQuery = useMemoFirebase(() => {
@@ -79,8 +73,6 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
       category: product.category || "",
     },
   });
-  
-  const imageUrlValue = form.watch('imageUrl');
 
   useEffect(() => {
     if (state.success) {
@@ -97,36 +89,6 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
       });
     }
   }, [state, toast, onFinished]);
-
-  const handleValidateUrl = async () => {
-    const url = form.getValues("imageUrl");
-    if (!url) {
-        form.setError("imageUrl", { type: "manual", message: "Please enter a URL to check." });
-        return;
-    }
-    setValidationState('loading');
-    setValidationReason(null);
-    try {
-        const result = await validateImageUrl({ imageUrl: url });
-        if (result.isValid) {
-            setValidationState('valid');
-        } else {
-            setValidationState('invalid');
-            setValidationReason(result.reason || "This image URL is not valid.");
-        }
-    } catch (error) {
-        setValidationState('invalid');
-        setValidationReason("An error occurred during validation.");
-        console.error(error);
-    }
-  }
-
-  useEffect(() => {
-    if (form.formState.dirtyFields.imageUrl) {
-        setValidationState('idle');
-    }
-  }, [imageUrlValue, form.formState.dirtyFields.imageUrl]);
-
 
   return (
     <Form {...form}>
@@ -241,25 +203,8 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
                 <FormControl>
                     <Input placeholder="https://example.com/image.png" {...field} />
                 </FormControl>
-                <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
-                    {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
-                    <span className="sr-only">Check Image URL</span>
-                </Button>
               </div>
               <FormMessage />
-              {validationState !== 'idle' && (
-                <Alert variant={validationState === 'valid' ? 'default' : 'destructive'} className="mt-2">
-                    {validationState === 'loading' && <CircleDashed className="h-4 w-4 animate-spin"/>}
-                    {validationState === 'valid' && <CheckCircle className="h-4 w-4" />}
-                    {validationState === 'invalid' && <XCircle className="h-4 w-4" />}
-                    <AlertTitle className="font-semibold">
-                        {validationState === 'loading' && 'Validating...'}
-                        {validationState === 'valid' && 'Image is valid!'}
-                        {validationState === 'invalid' && 'Invalid Image'}
-                    </AlertTitle>
-                    {validationReason && <AlertDescription>{validationReason}</AlertDescription>}
-                </Alert>
-              )}
             </FormItem>
           )}
         />

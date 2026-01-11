@@ -4,8 +4,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useEffect, useState, useTransition } from "react";
-import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle } from "lucide-react";
+import { useEffect, useTransition } from "react";
+import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,8 +19,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { validateImageUrl } from "@/ai/flows/validate-image-url";
-import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { Banner } from "@/lib/types";
 import { doc, setDoc } from "firebase/firestore";
@@ -29,16 +27,12 @@ const BannerSchema = z.object({
   title: z.string().min(1, "Title is required"),
   subtitle: z.string().min(1, "Subtitle is required"),
   buttonText: z.string().min(1, "Button text is required"),
-  imageUrl: z.string().url("Please enter a valid URL"),
+  imageUrl: z.string().min(1, "Image URL is required"),
 });
-
-type ValidationState = 'idle' | 'loading' | 'valid' | 'invalid';
 
 export default function AddBannerForm() {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
-  const [validationState, setValidationState] = useState<ValidationState>('idle');
-  const [validationReason, setValidationReason] = useState<string | null>(null);
 
   const firestore = useFirestore();
   const bannerDocRef = useMemoFirebase(() => {
@@ -60,13 +54,8 @@ export default function AddBannerForm() {
   useEffect(() => {
     if (bannerData) {
       form.reset(bannerData);
-      if (bannerData.imageUrl) {
-        setValidationState('valid');
-      }
     }
   }, [bannerData, form]);
-  
-  const imageUrlValue = form.watch('imageUrl');
 
   const onSubmit = (values: z.infer<typeof BannerSchema>) => {
     if (!firestore || !bannerDocRef) {
@@ -93,36 +82,6 @@ export default function AddBannerForm() {
         }
     });
   };
-
-  const handleValidateUrl = async () => {
-    const url = form.getValues("imageUrl");
-    if (!url) {
-        form.setError("imageUrl", { type: "manual", message: "Please enter a URL to check." });
-        return;
-    }
-    setValidationState('loading');
-    setValidationReason(null);
-    try {
-        const result = await validateImageUrl({ imageUrl: url });
-        if (result.isValid) {
-            setValidationState('valid');
-        } else {
-            setValidationState('invalid');
-            setValidationReason(result.reason || "This image URL is not valid.");
-        }
-    } catch (error) {
-        setValidationState('invalid');
-        setValidationReason("An error occurred during validation.");
-        console.error(error);
-    }
-  }
-
-  useEffect(() => {
-    if (form.formState.dirtyFields.imageUrl) {
-        setValidationState('idle');
-    }
-  }, [imageUrlValue, form.formState.dirtyFields.imageUrl]);
-
 
   return (
     <Card>
@@ -182,25 +141,8 @@ export default function AddBannerForm() {
                     <FormControl>
                         <Input placeholder="https://example.com/image.png" {...field} />
                     </FormControl>
-                    <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
-                        {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
-                        <span className="sr-only">Check Image URL</span>
-                    </Button>
                   </div>
                   <FormMessage />
-                  {validationState !== 'idle' && (
-                    <Alert variant={validationState === 'valid' ? 'default' : 'destructive'} className="mt-2">
-                        {validationState === 'loading' && <CircleDashed className="h-4 w-4 animate-spin"/>}
-                        {validationState === 'valid' && <CheckCircle className="h-4 w-4" />}
-                        {validationState === 'invalid' && <XCircle className="h-4 w-4" />}
-                        <AlertTitle className="font-semibold">
-                            {validationState === 'loading' && 'Validating...'}
-                            {validationState === 'valid' && 'Image is valid!'}
-                            {validationState === 'invalid' && 'Invalid Image'}
-                        </AlertTitle>
-                        {validationReason && <AlertDescription>{validationReason}</AlertDescription>}
-                    </Alert>
-                  )}
                 </FormItem>
               )}
             />
