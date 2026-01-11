@@ -3,14 +3,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  serverTimestamp,
-} from "firebase/firestore";
+import { FieldValue } from "firebase-admin/firestore";
 import { initializeFirebase } from "@/lib/firebase-admin";
-import { addDoc, updateDoc } from "firebase/firestore";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -57,15 +51,21 @@ export async function addProductAction(
   
   const productData = {
     ...validatedFields.data,
-    oldPrice: validatedFields.data.oldPrice ? parseFloat(validatedFields.data.oldPrice) : undefined,
+    oldPrice: validatedFields.data.oldPrice ? parseFloat(validatedFields.data.oldPrice) : null,
     newPrice: parseFloat(validatedFields.data.newPrice),
-    createdAt: serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
   };
+  
+  // Remove empty optional fields
+  if (!productData.oldPrice) {
+    delete productData.oldPrice;
+  }
+
 
   try {
     const { firestore } = await initializeFirebase();
-    const productsCollection = collection(firestore, "products");
-    await addDoc(productsCollection, productData);
+    const productsCollection = firestore.collection("products");
+    await productsCollection.add(productData);
   } catch (e: any) {
     return {
       message: `Database Error: Failed to add product. ${e.message}`,
@@ -104,17 +104,22 @@ export async function updateProductAction(
   
   const { id, ...productData } = validatedFields.data;
   
-  const finalProductData = {
+  const finalProductData: {[key: string]: any} = {
     ...productData,
-    oldPrice: productData.oldPrice ? parseFloat(productData.oldPrice) : undefined,
+    oldPrice: productData.oldPrice ? parseFloat(productData.oldPrice) : null,
     newPrice: parseFloat(productData.newPrice),
-    updatedAt: serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   }
+
+  if (!finalProductData.oldPrice) {
+    delete finalProductData.oldPrice;
+  }
+
 
   try {
     const { firestore } = await initializeFirebase();
-    const productDoc = doc(firestore, "products", id);
-    await updateDoc(productDoc, finalProductData);
+    const productDoc = firestore.collection("products").doc(id);
+    await productDoc.update(finalProductData);
   } catch (e: any) {
     return {
       message: `Database Error: Failed to update product. ${e.message}`,
@@ -138,11 +143,12 @@ export async function deleteProductAction(formData: FormData) {
 
   try {
     const { firestore } = await initializeFirebase();
-    const productDoc = doc(firestore, "products", id);
-    await deleteDoc(productDoc);
+    const productDoc = firestore.collection("products").doc(id);
+    await productDoc.delete();
     revalidatePath("/");
   } catch (e) {
     console.error(e);
+    // This is a simple example, in a real app you might want to return an error state
   }
 }
 
@@ -168,10 +174,10 @@ export async function addCategoryAction(
 
   try {
     const { firestore } = await initializeFirebase();
-    const categoriesCollection = collection(firestore, "categories");
-    await addDoc(categoriesCollection, { 
+    const categoriesCollection = firestore.collection("categories");
+    await categoriesCollection.add({ 
       name: validatedFields.data.name,
-      createdAt: serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
      });
   } catch (e: any) {
     return {
