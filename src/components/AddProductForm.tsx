@@ -5,13 +5,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle, Upload } from "lucide-react";
+import { CheckCircle, CircleDashed, Image as ImageIcon, Loader2, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -31,10 +30,9 @@ import { useToast } from "@/hooks/use-toast";
 import { addProductAction, type State } from "@/lib/actions";
 import { validateImageUrl } from "@/ai/flows/validate-image-url";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { useCollection, useFirestore, useMemoFirebase, useStorage } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { Category } from "@/lib/types";
 import { collection } from "firebase/firestore";
-import { uploadFile } from "@/lib/storage";
 
 
 const ProductSchema = z.object({
@@ -42,7 +40,7 @@ const ProductSchema = z.object({
   oldPrice: z.coerce.number().positive("Old price must be a positive number").optional(),
   newPrice: z.coerce.number().positive("New price must be a positive number"),
   description: z.string().min(1, "Description is required"),
-  imageUrl: z.string().min(1, "Image is required"),
+  imageUrl: z.string().url("Please enter a valid URL"),
   category: z.string().min(1, "Category is required"),
 });
 
@@ -53,14 +51,11 @@ export default function AddProductForm() {
   const initialState: State = { message: null, errors: {} };
   const [state, dispatch] = useActionState(addProductAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
   const [validationState, setValidationState] = useState<ValidationState>('idle');
   const [validationReason, setValidationReason] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
   
   const firestore = useFirestore();
-  const storage = useStorage();
   const categoriesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "categories");
@@ -101,8 +96,8 @@ export default function AddProductForm() {
 
   const handleValidateUrl = async () => {
     const url = form.getValues("imageUrl");
-    if (!url || !z.string().url().safeParse(url).success) {
-        form.setError("imageUrl", { type: "manual", message: "Please enter a valid URL to check." });
+    if (!url) {
+        form.setError("imageUrl", { type: "manual", message: "Please enter a URL to check." });
         return;
     }
     setValidationState('loading');
@@ -121,31 +116,6 @@ export default function AddProductForm() {
         console.error(error);
     }
   }
-
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file && storage) {
-      setIsUploading(true);
-      setValidationState('loading');
-      try {
-        const downloadUrl = await uploadFile(storage, file, `products/${Date.now()}_${file.name}`);
-        form.setValue("imageUrl", downloadUrl, { shouldValidate: true });
-        setValidationState('valid');
-        setValidationReason(null);
-      } catch (error) {
-        console.error("Upload failed", error);
-        setValidationState('invalid');
-        setValidationReason("Image upload failed.");
-        toast({
-          variant: "destructive",
-          title: "Upload Failed",
-          description: "Could not upload the image. Please try again.",
-        });
-      } finally {
-        setIsUploading(false);
-      }
-    }
-  };
 
   useEffect(() => {
     // only reset if the field is dirty
@@ -263,29 +233,15 @@ export default function AddProductForm() {
               name="imageUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Image</FormLabel>
+                  <FormLabel>Image URL</FormLabel>
                    <div className="flex items-center gap-2">
                     <FormControl>
-                       <Input placeholder="https://... or upload" {...field} readOnly={isUploading}/>
+                       <Input placeholder="https://example.com/image.png" {...field} />
                     </FormControl>
-                    <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
-                      {isUploading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Upload className="h-4 w-4"/>}
-                      <span className="sr-only">Upload Image</span>
+                    <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
+                        {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
+                        <span className="sr-only">Check Image URL</span>
                     </Button>
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      className="hidden"
-                      onChange={handleFileChange}
-                      accept="image/*"
-                      disabled={isUploading}
-                    />
-                     { field.value && field.value.startsWith('http') && (
-                        <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
-                            {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
-                            <span className="sr-only">Check Image URL</span>
-                        </Button>
-                      )}
                   </div>
                   <FormMessage />
                   {validationState !== 'idle' && (
@@ -306,9 +262,9 @@ export default function AddProductForm() {
             />
 
 
-            <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={isPending || isUploading}>
-              {isPending || isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {isUploading ? 'Uploading Image...' : (isPending ? 'Adding Product...' : 'Add Product')}
+            <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={isPending}>
+              {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {isPending ? 'Adding Product...' : 'Add Product'}
             </Button>
           </form>
         </Form>
