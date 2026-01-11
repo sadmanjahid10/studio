@@ -4,12 +4,14 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
-  addDocumentNonBlocking,
-  deleteDocumentNonBlocking,
-  updateDocumentNonBlocking,
-} from "@/firebase/non-blocking-updates";
-import { collection, doc, serverTimestamp, getFirestore } from "firebase/firestore";
-import { getSdks, initializeFirebase } from "@/firebase";
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  serverTimestamp,
+  updateDoc,
+} from "firebase/firestore";
+import { initializeFirebase } from "@/lib/firebase-admin";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -62,10 +64,9 @@ export async function addProductAction(
   };
 
   try {
-    // This is a server action, so we need to initialize firebase admin here
-    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const { firestore } = await initializeFirebase();
     const productsCollection = collection(firestore, "products");
-    await addDocumentNonBlocking(productsCollection, productData);
+    await addDoc(productsCollection, productData);
   } catch (e: any) {
     return {
       message: `Database Error: Failed to add product. ${e.message}`,
@@ -110,9 +111,9 @@ export async function updateProductAction(
   }
 
   try {
-    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const { firestore } = await initializeFirebase();
     const productDoc = doc(firestore, "products", id);
-    updateDocumentNonBlocking(productDoc, finalProductData);
+    await updateDoc(productDoc, finalProductData);
   } catch (e: any) {
     return {
       message: `Database Error: Failed to update product. ${e.message}`,
@@ -131,17 +132,15 @@ export async function updateProductAction(
 export async function deleteProductAction(formData: FormData) {
   const id = formData.get("id") as string;
   if (!id) {
-    // In a real app you would handle this error more gracefully
     throw new Error("Product ID not found");
   }
 
   try {
-    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const { firestore } = await initializeFirebase();
     const productDoc = doc(firestore, "products", id);
-    deleteDocumentNonBlocking(productDoc);
+    await deleteDoc(productDoc);
     revalidatePath("/");
   } catch (e) {
-    // In a real app you would handle this error more gracefully
     console.error(e);
   }
 }
@@ -167,9 +166,9 @@ export async function addCategoryAction(
   }
 
   try {
-    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const { firestore } = await initializeFirebase();
     const categoriesCollection = collection(firestore, "categories");
-    await addDocumentNonBlocking(categoriesCollection, { 
+    await addDoc(categoriesCollection, { 
       name: validatedFields.data.name,
       createdAt: serverTimestamp(),
      });
@@ -217,9 +216,9 @@ export async function updateBannerAction(
   }
 
   try {
-    const { firestore } = getSdks(initializeFirebase().firebaseApp);
+    const { firestore } = await initializeFirebase();
     const bannerDoc = doc(firestore, "config", "banner");
-    updateDocumentNonBlocking(bannerDoc, validatedFields.data);
+    await updateDoc(bannerDoc, validatedFields.data);
   } catch (e: any) {
     return {
       message: `Database Error: Failed to update banner. ${e.message}`,
