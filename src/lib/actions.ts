@@ -10,15 +10,14 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { initializeFirebase } from "@/lib/firebase-admin";
-import { addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { getFirestore } from "firebase-admin/firestore";
+import { addDoc, updateDoc } from "firebase/firestore";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
   oldPrice: z.coerce.number().positive("Old price must be a positive number").optional(),
   newPrice: z.coerce.number().positive("New price must be a positive number"),
   description: z.string().min(1, "Description is required"),
-  imageUrl: z.string().url("Must be a valid URL"),
+  imageUrl: z.string().url("Please enter a valid URL"),
   category: z.string().min(1, "Category is required"),
 });
 
@@ -64,7 +63,7 @@ export async function addProductAction(
   try {
     const { firestore } = await initializeFirebase();
     const productsCollection = collection(firestore, "products");
-    addDocumentNonBlocking(productsCollection, productData);
+    await addDoc(productsCollection, productData);
   } catch (e: any) {
     return {
       message: `Database Error: Failed to add product. ${e.message}`,
@@ -111,7 +110,7 @@ export async function updateProductAction(
   try {
     const { firestore } = await initializeFirebase();
     const productDoc = doc(firestore, "products", id);
-    updateDocumentNonBlocking(productDoc, finalProductData);
+    await updateDoc(productDoc, finalProductData);
   } catch (e: any) {
     return {
       message: `Database Error: Failed to update product. ${e.message}`,
@@ -166,7 +165,7 @@ export async function addCategoryAction(
   try {
     const { firestore } = await initializeFirebase();
     const categoriesCollection = collection(firestore, "categories");
-    addDocumentNonBlocking(categoriesCollection, { 
+    await addDoc(categoriesCollection, { 
       name: validatedFields.data.name,
       createdAt: serverTimestamp(),
      });
