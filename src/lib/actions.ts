@@ -14,8 +14,8 @@ import { addDoc, updateDoc } from "firebase/firestore";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  oldPrice: z.coerce.number().positive("Old price must be a positive number").optional(),
-  newPrice: z.coerce.number().positive("New price must be a positive number"),
+  oldPrice: z.any().optional(),
+  newPrice: z.any(),
   description: z.string().min(1, "Description is required"),
   imageUrl: z.string().min(1, "Image URL is required"),
   category: z.string().min(1, "Category is required"),
@@ -40,7 +40,7 @@ export async function addProductAction(
 ): Promise<State> {
   const validatedFields = ProductSchema.safeParse({
     name: formData.get("name"),
-    oldPrice: formData.get("oldPrice") ? Number(formData.get("oldPrice")) : undefined,
+    oldPrice: formData.get("oldPrice"),
     newPrice: formData.get("newPrice"),
     description: formData.get("description"),
     imageUrl: formData.get("imageUrl"),
@@ -57,6 +57,8 @@ export async function addProductAction(
   
   const productData = {
     ...validatedFields.data,
+    oldPrice: validatedFields.data.oldPrice ? parseFloat(validatedFields.data.oldPrice) : undefined,
+    newPrice: parseFloat(validatedFields.data.newPrice),
     createdAt: serverTimestamp(),
   };
 
@@ -85,7 +87,7 @@ export async function updateProductAction(
   const validatedFields = UpdateProductSchema.safeParse({
     id: formData.get("id"),
     name: formData.get("name"),
-    oldPrice: formData.get("oldPrice") ? Number(formData.get("oldPrice")) : undefined,
+    oldPrice: formData.get("oldPrice"),
     newPrice: formData.get("newPrice"),
     description: formData.get("description"),
     imageUrl: formData.get("imageUrl"),
@@ -104,6 +106,8 @@ export async function updateProductAction(
   
   const finalProductData = {
     ...productData,
+    oldPrice: productData.oldPrice ? parseFloat(productData.oldPrice) : undefined,
+    newPrice: parseFloat(productData.newPrice),
     updatedAt: serverTimestamp(),
   }
 

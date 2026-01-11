@@ -35,7 +35,7 @@ import { collection } from "firebase/firestore";
 const UpdateProductSchema = z.object({
   id: z.string(),
   name: z.string().min(1, "Name is required"),
-  oldPrice: z.coerce.number().positive("Old price must be a positive number").optional(),
+  oldPrice: z.coerce.number().positive("Old price must be a positive number").optional().or(z.literal("")),
   newPrice: z.coerce.number().positive("New price must be a positive number"),
   description: z.string().min(1, "Description is required"),
   imageUrl: z.string().min(1, "Image URL is required"),
@@ -89,22 +89,6 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
       });
     }
   }, [state, toast, onFinished]);
-
-  const handleUrlPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
-    const pastedText = event.clipboardData.getData('text');
-    // Basic correction for common imgBB link issues
-    let correctedUrl = pastedText;
-    if (correctedUrl.startsWith('://')) {
-        correctedUrl = `https${correctedUrl}`;
-    }
-    if (correctedUrl.includes('i.ibb.co.com')) {
-        correctedUrl = correctedUrl.replace('i.ibb.co.com', 'i.ibb.co');
-    }
-    if (correctedUrl !== pastedText) {
-        event.preventDefault();
-        form.setValue('imageUrl', correctedUrl, { shouldValidate: true });
-    }
-  };
 
   return (
     <Form {...form}>
@@ -217,7 +201,7 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
               <FormLabel>Image URL</FormLabel>
               <div className="flex items-center gap-2">
                 <FormControl>
-                    <Input placeholder="https://example.com/image.png" {...field} onPaste={handleUrlPaste} />
+                    <Input placeholder="https://example.com/image.png" {...field} />
                 </FormControl>
               </div>
               <FormMessage />
