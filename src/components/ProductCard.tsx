@@ -28,14 +28,6 @@ import {
 
 export default function ProductCard({ product }: { product: Product }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [imageSrc, setImageSrc] = useState(product.imageUrl);
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format(price);
-  };
 
   const getPlaceholderImage = (category: string) => {
     if (category === "Gadgets") {
@@ -48,12 +40,20 @@ export default function ProductCard({ product }: { product: Product }) {
   }
 
   const defaultPlaceholder = getPlaceholderImage(product.category) || "https://picsum.photos/seed/default/600/400";
+  const [imageSrc, setImageSrc] = useState(product.imageUrl || defaultPlaceholder);
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    }).format(price);
+  };
 
   return (
     <Card className="flex flex-col overflow-hidden">
       <div className="relative w-full aspect-[3/2] bg-muted">
         <Image
-          src={imageSrc || defaultPlaceholder}
+          src={imageSrc}
           alt={product.name}
           fill
           className="object-cover"
@@ -110,4 +110,5 @@ export default function ProductCard({ product }: { product: Product }) {
     </Card>
   );
 }
+
 
