@@ -85,6 +85,23 @@ export default function AddProductForm() {
     }
   }, [state, toast, form]);
 
+  const handleUrlPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const pastedText = event.clipboardData.getData('text');
+    // Basic correction for common imgBB link issues
+    let correctedUrl = pastedText;
+    if (correctedUrl.startsWith('://')) {
+        correctedUrl = `https${correctedUrl}`;
+    }
+    if (correctedUrl.includes('i.ibb.co.com')) {
+        correctedUrl = correctedUrl.replace('i.ibb.co.com', 'i.ibb.co');
+    }
+    if (correctedUrl !== pastedText) {
+        event.preventDefault();
+        form.setValue('imageUrl', correctedUrl, { shouldValidate: true });
+    }
+  };
+
+
   return (
     <Card>
       <CardContent className="pt-6">
@@ -197,7 +214,7 @@ export default function AddProductForm() {
                   <FormLabel>Image URL</FormLabel>
                    <div className="flex items-center gap-2">
                     <FormControl>
-                       <Input placeholder="https://example.com/image.png" {...field} />
+                       <Input placeholder="https://example.com/image.png" {...field} onPaste={handleUrlPaste} />
                     </FormControl>
                   </div>
                   <FormMessage />
