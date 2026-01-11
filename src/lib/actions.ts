@@ -4,7 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
-import { firestore } from "@/lib/firebase-admin";
+import { getFirestoreAdmin } from "@/lib/firebase-admin";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -63,6 +63,7 @@ export async function addProductAction(
 
 
   try {
+    const firestore = getFirestoreAdmin();
     const productsCollection = firestore.collection("products");
     await productsCollection.add(productData);
   } catch (e: any) {
@@ -116,6 +117,7 @@ export async function updateProductAction(
 
 
   try {
+    const firestore = getFirestoreAdmin();
     const productDoc = firestore.collection("products").doc(id);
     await productDoc.update(finalProductData);
   } catch (e: any) {
@@ -140,6 +142,7 @@ export async function deleteProductAction(formData: FormData) {
   }
 
   try {
+    const firestore = getFirestoreAdmin();
     const productDoc = firestore.collection("products").doc(id);
     await productDoc.delete();
     revalidatePath("/");
@@ -170,7 +173,16 @@ export async function addCategoryAction(
   }
 
   try {
+    const firestore = getFirestoreAdmin();
     const categoriesCollection = firestore.collection("categories");
+    // Check if category already exists
+    const snapshot = await categoriesCollection.where('name', '==', validatedFields.data.name).get();
+    if (!snapshot.empty) {
+      return {
+        message: `Database Error: Category '${validatedFields.data.name}' already exists.`,
+        success: false,
+      }
+    }
     await categoriesCollection.add({ 
       name: validatedFields.data.name,
       createdAt: FieldValue.serverTimestamp(),
