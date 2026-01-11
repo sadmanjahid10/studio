@@ -23,7 +23,7 @@ import { validateImageUrl } from "@/ai/flows/validate-image-url";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { Banner } from "@/lib/types";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 
 const BannerSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -82,7 +82,7 @@ export default function AddBannerForm() {
     }
     startTransition(async () => {
         try {
-            await updateDoc(bannerDocRef, values);
+            await setDoc(bannerDocRef, values, { merge: true });
             toast({
                 title: "Success",
                 description: "Banner updated successfully!",
