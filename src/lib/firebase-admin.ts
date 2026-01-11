@@ -1,25 +1,33 @@
 
-import { initializeApp, getApps, App, cert, applicationDefault } from 'firebase-admin/app';
+import { initializeApp, getApps, App, applicationDefault } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 
 let app: App;
+let firestore: ReturnType<typeof getFirestore>;
+let auth: ReturnType<typeof getAuth>;
 
 if (getApps().length === 0) {
-  // In a serverless environment (like Next.js on Vercel or Firebase App Hosting),
-  // GOOGLE_APPLICATION_CREDENTIALS might not be set as an env var.
-  // applicationDefault() automatically finds the credentials in such environments.
-  app = initializeApp({
-    credential: applicationDefault(),
-  });
+  try {
+    app = initializeApp({
+      credential: applicationDefault(),
+    });
+  } catch (e) {
+    console.error("Firebase Admin initialization error:", e);
+    // In a serverless environment, sometimes the default credential isn't found
+    // immediately. We might need a fallback or better error handling.
+    // For now, we'll let it fail, but the error log will be more descriptive.
+    throw new Error("Failed to initialize Firebase Admin SDK. Check server logs for details.");
+  }
 } else {
   app = getApps()[0];
 }
 
-const firestore = getFirestore(app);
-const auth = getAuth(app);
+firestore = getFirestore(app);
+auth = getAuth(app);
 
 export async function initializeFirebase() {
+  // The services are already initialized, so we just return them.
   return {
     firestore,
     auth,
