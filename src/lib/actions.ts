@@ -4,7 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
-import { initializeFirebase } from "@/lib/firebase-admin";
+import { firestore } from "@/lib/firebase-admin";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -63,7 +63,6 @@ export async function addProductAction(
 
 
   try {
-    const { firestore } = await initializeFirebase();
     const productsCollection = firestore.collection("products");
     await productsCollection.add(productData);
   } catch (e: any) {
@@ -117,7 +116,6 @@ export async function updateProductAction(
 
 
   try {
-    const { firestore } = await initializeFirebase();
     const productDoc = firestore.collection("products").doc(id);
     await productDoc.update(finalProductData);
   } catch (e: any) {
@@ -142,7 +140,6 @@ export async function deleteProductAction(formData: FormData) {
   }
 
   try {
-    const { firestore } = await initializeFirebase();
     const productDoc = firestore.collection("products").doc(id);
     await productDoc.delete();
     revalidatePath("/");
@@ -173,7 +170,6 @@ export async function addCategoryAction(
   }
 
   try {
-    const { firestore } = await initializeFirebase();
     const categoriesCollection = firestore.collection("categories");
     await categoriesCollection.add({ 
       name: validatedFields.data.name,
