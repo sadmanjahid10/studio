@@ -21,17 +21,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { validateImageUrl } from "@/ai/flows/validate-image-url";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { useDoc, useFirestore, useMemoFirebase, useStorage } from "@/firebase";
 import { Banner } from "@/lib/types";
 import { doc, setDoc } from "firebase/firestore";
+import { uploadFile } from "@/lib/storage";
 
 const BannerSchema = z.object({
   title: z.string().min(1, "Title is required"),
   subtitle: z.string().min(1, "Subtitle is required"),
   buttonText: z.string().min(1, "Button text is required"),
-  imageUrl: z.string().min(1, "Image URL is required").refine(val => val.startsWith('http') || val.startsWith('data:image'), {
-    message: "Must be a valid URL or data URI"
-  }),
+  imageUrl: z.string().min(1, "Image is required"),
 });
 
 type ValidationState = 'idle' | 'loading' | 'valid' | 'invalid';
@@ -42,8 +41,10 @@ export default function AddBannerForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [validationState, setValidationState] = useState<ValidationState>('idle');
   const [validationReason, setValidationReason] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const firestore = useFirestore();
+  const storage = useStorage();
   const bannerDocRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, "config", "banner");
@@ -120,25 +121,35 @@ export default function AddBannerForm() {
     }
   }
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        form.setValue("imageUrl", dataUrl, { shouldValidate: true });
+    if (file && storage) {
+      setIsUploading(true);
+      setValidationState('loading');
+      try {
+        const downloadUrl = await uploadFile(storage, file, `config/banner/${Date.now()}_${file.name}`);
+        form.setValue("imageUrl", downloadUrl, { shouldValidate: true, shouldDirty: true });
         setValidationState('valid');
-        setValidationReason(null);
-      };
-      reader.readAsDataURL(file);
+      } catch (error) {
+        console.error("Upload failed", error);
+        setValidationState('invalid');
+        setValidationReason("Image upload failed.");
+        toast({
+          variant: "destructive",
+          title: "Upload Failed",
+          description: "Could not upload the image. Please try again.",
+        });
+      } finally {
+        setIsUploading(false);
+      }
     }
   };
 
   useEffect(() => {
-    if (form.formState.isDirty) {
+    if (form.formState.dirtyFields.imageUrl) {
         setValidationState('idle');
     }
-  }, [imageUrlValue, form.formState.isDirty]);
+  }, [imageUrlValue, form.formState.dirtyFields.imageUrl]);
 
 
   return (
@@ -195,12 +206,12 @@ export default function AddBannerForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Image</FormLabel>
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2">
                     <FormControl>
-                        <Input placeholder="https://... or upload" {...field} />
+                        <Input placeholder="https://... or upload" {...field} readOnly={isUploading} />
                     </FormControl>
-                    <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} >
-                      <Upload className="h-4 w-4"/>
+                    <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                       {isUploading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Upload className="h-4 w-4"/>}
                       <span className="sr-only">Upload Image</span>
                     </Button>
                     <input
@@ -209,11 +220,14 @@ export default function AddBannerForm() {
                       className="hidden"
                       onChange={handleFileChange}
                       accept="image/*"
+                      disabled={isUploading}
                     />
-                    <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
-                        {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
-                        <span className="sr-only">Check Image URL</span>
-                    </Button>
+                    { field.value && field.value.startsWith('http') && (
+                        <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
+                            {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
+                            <span className="sr-only">Check Image URL</span>
+                        </Button>
+                    )}
                   </div>
                   <FormMessage />
                   {validationState !== 'idle' && (
@@ -233,9 +247,9 @@ export default function AddBannerForm() {
               )}
             />
 
-            <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={isPending}>
-              {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Update Banner
+            <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={isPending || isUploading}>
+              {isPending || isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {isUploading ? 'Uploading...' : (isPending ? 'Updating...' : 'Update Banner')}
             </Button>
           </form>
         </Form>

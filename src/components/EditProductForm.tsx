@@ -29,9 +29,10 @@ import { useToast } from "@/hooks/use-toast";
 import { updateProductAction, type State } from "@/lib/actions";
 import { validateImageUrl } from "@/ai/flows/validate-image-url";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase, useStorage } from "@/firebase";
 import { Category, Product } from "@/lib/types";
 import { collection } from "firebase/firestore";
+import { uploadFile } from "@/lib/storage";
 
 
 const UpdateProductSchema = z.object({
@@ -40,7 +41,7 @@ const UpdateProductSchema = z.object({
   oldPrice: z.coerce.number().positive("Old price must be a positive number").optional(),
   newPrice: z.coerce.number().positive("New price must be a positive number"),
   description: z.string().min(1, "Description is required"),
-  imageUrl: z.string().url("Must be a valid image URL"),
+  imageUrl: z.string().min(1, "Image is required"),
   category: z.string().min(1, "Category is required"),
 });
 
@@ -60,8 +61,10 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
   const [isPending, startTransition] = useTransition();
   const [validationState, setValidationState] = useState<ValidationState>('valid');
   const [validationReason, setValidationReason] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   
   const firestore = useFirestore();
+  const storage = useStorage();
   const categoriesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "categories");
@@ -122,26 +125,36 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
     }
   }
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        form.setValue("imageUrl", dataUrl, { shouldValidate: true });
+    if (file && storage) {
+      setIsUploading(true);
+      setValidationState('loading');
+      try {
+        const downloadUrl = await uploadFile(storage, file, `products/${product.id}/${Date.now()}_${file.name}`);
+        form.setValue("imageUrl", downloadUrl, { shouldValidate: true, shouldDirty: true });
         setValidationState('valid');
-        setValidationReason(null);
-      };
-      reader.readAsDataURL(file);
+      } catch (error) {
+        console.error("Upload failed", error);
+        setValidationState('invalid');
+        setValidationReason("Image upload failed.");
+        toast({
+          variant: "destructive",
+          title: "Upload Failed",
+          description: "Could not upload the image. Please try again.",
+        });
+      } finally {
+        setIsUploading(false);
+      }
     }
   };
 
   useEffect(() => {
     // If the imageUrl value changes, and it's not from the initial data load, reset validation.
-    if (form.formState.isDirty) {
+    if (form.formState.dirtyFields.imageUrl) {
         setValidationState('idle');
     }
-  }, [imageUrlValue, form.formState.isDirty]);
+  }, [imageUrlValue, form.formState.dirtyFields.imageUrl]);
 
 
   return (
@@ -253,13 +266,13 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
           render={({ field }) => (
             <FormItem>
               <FormLabel>Image</FormLabel>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 <FormControl>
-                    <Input placeholder="https://... or upload" {...field} />
+                    <Input placeholder="https://... or upload" {...field} readOnly={isUploading} />
                 </FormControl>
-                <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} >
-                  <Upload className="h-4 w-4"/>
-                  <span className="sr-only">Upload Image</span>
+                <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Upload className="h-4 w-4"/>}
+                    <span className="sr-only">Upload Image</span>
                 </Button>
                 <input
                   type="file"
@@ -267,11 +280,14 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
                   className="hidden"
                   onChange={handleFileChange}
                   accept="image/*"
+                  disabled={isUploading}
                 />
-                <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
-                    {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
-                    <span className="sr-only">Check Image URL</span>
-                </Button>
+                { field.value && field.value.startsWith('http') && (
+                    <Button type="button" variant="outline" size="icon" onClick={handleValidateUrl} disabled={validationState === 'loading'}>
+                        {validationState === 'loading' ? <Loader2 className="h-4 w-4 animate-spin"/> : <ImageIcon className="h-4 w-4"/>}
+                        <span className="sr-only">Check Image URL</span>
+                    </Button>
+                )}
               </div>
               <FormMessage />
               {validationState !== 'idle' && (
@@ -292,9 +308,9 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
         />
 
 
-        <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={isPending}>
-          {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          Update Product
+        <Button type="submit" className="w-full bg-accent hover:bg-accent/90" disabled={isPending || isUploading}>
+          {isPending || isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {isUploading ? 'Uploading...' : (isPending ? 'Updating...' : 'Update Product')}
         </Button>
       </form>
     </Form>
