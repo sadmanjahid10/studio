@@ -4,8 +4,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useActionState, useEffect, useRef, useTransition } from "react";
-import { Loader2 } from "lucide-react";
+import { useActionState, useEffect, useRef, useTransition, useState } from "react";
+import { Loader2, PlusCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +30,8 @@ import { updateProductAction, type State } from "@/lib/actions";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { Category, Product } from "@/lib/types";
 import { collection } from "firebase/firestore";
+import { Separator } from "./ui/separator";
+import AddCategoryDialog from "./AddCategoryDialog";
 
 
 const UpdateProductSchema = z.object({
@@ -53,6 +55,7 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
   const [state, dispatch] = useActionState(updateProductAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const [isPending, startTransition] = useTransition();
+  const [isAddCategoryOpen, setAddCategoryOpen] = useState(false);
   
   const firestore = useFirestore();
   const categoriesQuery = useMemoFirebase(() => {
@@ -90,7 +93,21 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
     }
   }, [state, toast, onFinished]);
 
+  const handleCategoryChange = (value: string) => {
+    if (value === "add-new") {
+      setAddCategoryOpen(true);
+    } else {
+      form.setValue("category", value);
+    }
+  };
+
+  const handleCategoryAdded = (newCategoryName: string) => {
+    form.setValue("category", newCategoryName);
+    setAddCategoryOpen(false);
+  };
+
   return (
+    <>
     <Form {...form}>
       <form
         ref={formRef}
@@ -153,8 +170,7 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
             <FormItem>
               <FormLabel>Category</FormLabel>
               <Select
-                onValueChange={field.onChange}
-                defaultValue={field.value}
+                onValueChange={handleCategoryChange}
                 value={field.value}
               >
                 <FormControl>
@@ -168,6 +184,13 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
                       {cat.name}
                     </SelectItem>
                   ))}
+                  <Separator className="my-1" />
+                    <SelectItem value="add-new" className="text-primary focus:text-primary">
+                        <div className="flex items-center gap-2">
+                           <PlusCircle className="h-4 w-4" />
+                           Add New Category
+                        </div>
+                      </SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -216,5 +239,11 @@ export default function EditProductForm({ product, onFinished }: EditProductForm
         </Button>
       </form>
     </Form>
+    <AddCategoryDialog 
+        isOpen={isAddCategoryOpen}
+        onOpenChange={setAddCategoryOpen}
+        onCategoryAdded={handleCategoryAdded}
+    />
+    </>
   );
 }
