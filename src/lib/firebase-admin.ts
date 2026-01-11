@@ -1,19 +1,16 @@
 
-import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
+import { initializeApp, getApps, App, cert, applicationDefault } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-
-// It's okay to check for GOOGLE_APPLICATION_CREDENTIALS in development
-// as some developers may be using a service account file.
-const serviceAccount = process.env.GOOGLE_APPLICATION_CREDENTIALS 
-  ? JSON.parse(Buffer.from(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'base64').toString('ascii'))
-  : undefined;
 
 let app: App;
 
 if (getApps().length === 0) {
+  // In a serverless environment (like Next.js on Vercel or Firebase App Hosting),
+  // GOOGLE_APPLICATION_CREDENTIALS might not be set as an env var.
+  // applicationDefault() automatically finds the credentials in such environments.
   app = initializeApp({
-    credential: serviceAccount ? cert(serviceAccount) : undefined,
+    credential: applicationDefault(),
   });
 } else {
   app = getApps()[0];
