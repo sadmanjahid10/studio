@@ -1,3 +1,4 @@
+
 import AddProductForm from "@/components/AddProductForm";
 import ProductList from "@/components/ProductList";
 import Header from "@/components/Header";
@@ -11,44 +12,55 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
-      <main className="flex-1 w-full max-w-screen-xl mx-auto grid md:grid-cols-12 gap-8 p-4 md:p-8">
-        <aside className="md:col-span-4 lg:col-span-3">
-          <div className="sticky top-8 space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
-                Update Banner
-              </h2>
-              <AddBannerForm />
-            </div>
-            <Separator />
-            <div>
-              <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
-                Add New Product
-              </h2>
-              <AddProductForm />
-            </div>
-            <Separator />
-            <div>
-              <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
-                Add New Category
-              </h2>
-              <AddCategoryForm />
+      <main className="flex-1 w-full max-w-screen-2xl mx-auto p-4 md:p-8">
+        <div className="flex flex-col md:flex-row gap-8">
+          {/* Left Column (Editor Panel) */}
+          <div className="w-full md:w-1/3 lg:w-1/4 md:border-r md:pr-6 space-y-8">
+            <div className="sticky top-8 space-y-6">
+              <div>
+                <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
+                  Update Banner
+                </h2>
+                <AddBannerForm />
+              </div>
+              <Separator />
+              <div>
+                <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
+                  Add New Product
+                </h2>
+                <AddProductForm />
+              </div>
+              <Separator />
+              <div>
+                <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
+                  Add New Category
+                </h2>
+                <AddCategoryForm />
+              </div>
             </div>
           </div>
-        </aside>
-        <section className="md:col-span-8 lg:col-span-9">
-          <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
-            Site Banner Preview
-          </h2>
-          <div className="mb-8">
-            <Banner />
+
+          {/* Right Column (Live Preview) */}
+          <div className="w-full md:w-2/3 lg:w-3/4">
+            <div className="space-y-8">
+              <div>
+                <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
+                  Site Banner Preview
+                </h2>
+                <div className="mb-8">
+                  <Banner />
+                </div>
+              </div>
+              <Separator className="mb-8" />
+              <div>
+                <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
+                  Inventory
+                </h2>
+                <ProductList />
+              </div>
+            </div>
           </div>
-          <Separator className="mb-8" />
-          <h2 className="text-2xl font-bold mb-4 font-headline text-foreground">
-            Inventory
-          </h2>
-          <ProductList />
-        </section>
+        </div>
       </main>
     </div>
   );
