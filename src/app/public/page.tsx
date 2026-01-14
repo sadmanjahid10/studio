@@ -1,7 +1,6 @@
 import ProductList from "@/components/ProductList";
-import Banner from "@/components/Banner";
 import PublicHeader from "@/components/PublicHeader";
-
+import Banner from "@/components/Banner";
 
 export default function PublicPage() {
   return (
