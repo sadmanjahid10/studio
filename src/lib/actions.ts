@@ -3,15 +3,15 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { FieldValue } from "firebase-admin/firestore";
 import { getFirestoreAdmin } from "@/lib/firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
 
 const ProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
   oldPrice: z.any().optional(),
   newPrice: z.any(),
   description: z.string().min(1, "Description is required"),
-  imageUrl: z.string().min(1, "Image URL is required"),
+  imageUrl: z.string(),
   category: z.string().min(1, "Category is required"),
 });
 
@@ -145,11 +145,20 @@ export async function deleteProductAction(formData: FormData) {
     const firestore = getFirestoreAdmin();
     const productDoc = firestore.collection("products").doc(id);
     await productDoc.delete();
-    revalidatePath("/");
   } catch (e) {
-    console.error(e);
-    // This is a simple example, in a real app you might want to return an error state
+    console.error("Failed to delete product:", e);
+    // In a real app, you might want to return a state object with the error
+    return {
+        message: `Database Error: Failed to delete product.`,
+        success: false,
+    };
   }
+
+  revalidatePath("/");
+  return {
+    message: "Product deleted successfully!",
+    success: true,
+  };
 }
 
 const CategorySchema = z.object({

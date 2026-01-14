@@ -1,5 +1,5 @@
 
-import { initializeApp, getApps, App, applicationDefault, deleteApp } from 'firebase-admin/app';
+import { initializeApp, getApps, App, applicationDefault } from 'firebase-admin/app';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
 import { getAuth, Auth } from 'firebase-admin/auth';
 
@@ -13,16 +13,12 @@ function getAdminApp(): App {
     return foundApp;
   }
 
-  try {
-    return initializeApp({
-      credential: applicationDefault(),
-    }, APP_NAME);
-  } catch (e) {
-    console.error("Firebase Admin initialization error:", e);
-    throw new Error("Failed to initialize Firebase Admin SDK. Check server logs for details.");
-  }
+  // In a serverless environment, you might need to re-initialize.
+  // Ensure that credentials are available in the environment.
+  return initializeApp({
+    credential: applicationDefault(),
+  }, APP_NAME);
 }
-
 
 export function getFirestoreAdmin(): Firestore {
     const app = getAdminApp();
@@ -32,9 +28,4 @@ export function getFirestoreAdmin(): Firestore {
 export function getAuthAdmin(): Auth {
     const app = getAdminApp();
     return getAuth(app);
-}
-
-// Export a getter for the app if needed elsewhere, though direct service usage is preferred.
-export function getAppAdmin(): App {
-    return getAdminApp();
 }
