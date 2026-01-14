@@ -1,10 +1,34 @@
+'use client';
+
+import { useState } from 'react';
+import Header from '@/components/Header';
+import HeroBanner from '@/components/HeroBanner';
+import ProductGrid from '@/components/ProductGrid';
+import AdminDashboard from '@/components/AdminDashboard';
+import AgeVerificationModal from '@/components/AgeVerificationModal';
+
 export default function Home() {
+  const [isAdminView, setIsAdminView] = useState(false);
+  const [isAgeVerified, setIsAgeVerified] = useState(false);
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24">
-      <h1 className="text-4xl font-bold">Shob Dilet Hoye Geche. Notun Kore Shuru Korun.</h1>
-      <p className="mt-4 text-lg text-muted-foreground">
-        Your project has been reset. Start building something new!
-      </p>
-    </main>
+    <div className="flex flex-col min-h-screen">
+      {!isAgeVerified && <AgeVerificationModal onVerify={() => setIsAgeVerified(true)} />}
+      {isAgeVerified && (
+        <>
+          <Header isAdminView={isAdminView} setIsAdminView={setIsAdminView} />
+          <main className="flex-grow">
+            {isAdminView ? (
+              <AdminDashboard />
+            ) : (
+              <>
+                <HeroBanner />
+                <ProductGrid />
+              </>
+            )}
+          </main>
+        </>
+      )}
+    </div>
   );
 }
