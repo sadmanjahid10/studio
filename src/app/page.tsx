@@ -1,34 +1,25 @@
-'use client';
+import React from 'react';
 
-import { useState } from 'react';
-import Header from '@/components/Header';
-import HeroBanner from '@/components/HeroBanner';
-import ProductGrid from '@/components/ProductGrid';
-import AdminDashboard from '@/components/AdminDashboard';
-import AgeVerificationModal from '@/components/AgeVerificationModal';
+const products = [
+  { id: 1, name: 'Vape Kit Pro', price: '4500 BDT' },
+  { id: 2, name: 'Advanced Mod', price: '6000 BDT' },
+  { id: 3, name: 'Blueberry Blast E-Juice', price: '1200 BDT' },
+  { id: 4, name: 'Smart Watch X', price: '8500 BDT' },
+];
 
-export default function Home() {
-  const [isAdminView, setIsAdminView] = useState(false);
-  const [isAgeVerified, setIsAgeVerified] = useState(false);
-
+export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-screen">
-      {!isAgeVerified && <AgeVerificationModal onVerify={() => setIsAgeVerified(true)} />}
-      {isAgeVerified && (
-        <>
-          <Header isAdminView={isAdminView} setIsAdminView={setIsAdminView} />
-          <main className="flex-grow">
-            {isAdminView ? (
-              <AdminDashboard />
-            ) : (
-              <>
-                <HeroBanner />
-                <ProductGrid />
-              </>
-            )}
-          </main>
-        </>
-      )}
-    </div>
+    <main className="container mx-auto px-4 py-8">
+      <h1 className="text-4xl font-bold text-center mb-8">Our Products</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {products.map((product) => (
+          <div key={product.id} className="border rounded-lg p-4 shadow-lg bg-card text-card-foreground">
+            <div className="bg-muted h-48 mb-4 rounded-md"></div>
+            <h2 className="text-xl font-semibold mb-2">{product.name}</h2>
+            <p className="text-primary font-bold">{product.price}</p>
+          </div>
+        ))}
+      </div>
+    </main>
   );
 }
