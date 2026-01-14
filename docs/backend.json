@@ -4,7 +4,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Product",
       "type": "object",
-      "description": "Represents a product in the Dhaka Inventory app.",
+      "description": "Represents a product in the Dhaka Windows inventory.",
       "properties": {
         "id": {
           "type": "string",
@@ -16,29 +16,72 @@
         },
         "price": {
           "type": "number",
-          "description": "The price of the product."
+          "description": "The price of the product in BDT."
         },
-        "description": {
+        "category": {
           "type": "string",
-          "description": "A detailed description of the product."
+          "description": "The category of the product (e.g., Gadgets, Vape)."
         },
         "imageUrl": {
           "type": "string",
           "description": "URL of the product image.",
           "format": "uri"
         },
-        "category": {
+        "description": {
           "type": "string",
-          "description": "The category of the product (e.g., Gadgets, Vape)."
+          "description": "A detailed description of the product."
+        },
+        "stockStatus": {
+          "type": "string",
+          "description": "The current stock status of the product."
         }
       },
       "required": [
         "id",
         "name",
         "price",
-        "description",
+        "category",
         "imageUrl",
-        "category"
+        "description",
+        "stockStatus"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order placed by a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Order entity."
+        },
+        "customerInfo": {
+          "type": "string",
+          "description": "Information about the customer placing the order (Name, Address, Phone)."
+        },
+        "cartItems": {
+          "type": "array",
+          "description": "An array of references to the products in the order.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "total": {
+          "type": "number",
+          "description": "The total price of the order."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the order (e.g., pending, processing, shipped, delivered)."
+        }
+      },
+      "required": [
+        "id",
+        "customerInfo",
+        "cartItems",
+        "total",
+        "status"
       ]
     }
   },
@@ -51,26 +94,54 @@
   "firestore": {
     "structure": [
       {
-        "path": "/users/{userId}/products/{productId}",
+        "path": "/products/{productId}",
         "definition": {
           "entityName": "Product",
           "schema": {
             "$ref": "#/backend/entities/Product"
           },
-          "description": "Stores product data for a specific user. Only the user with the corresponding userId can access these products. Path-based ownership ensures authorization independence.",
+          "description": "Stores product information. Products are publicly readable. Only admins can create, update, or delete products.",
           "params": [
             {
-              "name": "userId",
-              "description": "The ID of the user who owns the product."
-            },
-            {
               "name": "productId",
-              "description": "The unique ID of the product."
+              "description": "The unique identifier for the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information. Only admins can read, create, update, or delete orders.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "The unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{uid}",
+        "definition": {
+          "entityName": "adminRole",
+          "schema": {
+            "$ref": "#/backend/entities/adminRole"
+          },
+          "description": "Marks a user as an admin. Existence of a document with the user's uid grants admin privileges.",
+          "params": [
+            {
+              "name": "uid",
+              "description": "The unique identifier for the user."
             }
           ]
         }
       }
     ],
-    "reasoning": "The data structure is designed to store product information for the Dhaka Inventory app.  It uses a simple path-based ownership model where each user can manage their own products. This structure prioritizes ease of implementation and security. Authorization Independence is achieved implicitly through path-based ownership: only the authenticated user (`request.auth.uid`) can access products stored under their `/users/{userId}/products` path. This avoids any `get()` calls in security rules. Because all products are private to the user, QAPs are automatically supported via secure list operations within each user's product collection. Data clarity is achieved through the explicit schema for the Product entity."
+    "reasoning": "The Firestore structure is designed to manage products and orders for the Dhaka Windows E-commerce application. It uses separate collections for `products` and `orders` to maintain data segregation and simplify security rules. The design prioritizes simplicity and scalability, while adhering to authorization independence principles. Orders do not contain the actual products, but references to them. This avoids the need to update multiple orders in case a product changes. Since only Admins create or update Products, there is no need to safeguard user access on the product level.\n\nAuthorization Independence is achieved because rules on the `orders` collection do not need to read data from any other collection.  The Admin role is enforced by existence checks within a dedicated `roles_admin` collection.\n\nQAPs: The segregation of `products` and `orders` collections allows for secure and efficient `list` operations. Products are publicly readable, enabling the product grid display. Orders are restricted to admin access, preventing unauthorized listing."
   }
 }
