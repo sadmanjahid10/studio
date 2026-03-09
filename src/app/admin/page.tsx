@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon } from 'lucide-react';
+import { Lock, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -25,6 +25,7 @@ import { collection, doc } from 'firebase/firestore';
 export default function AdminPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [pin, setPin] = useState('');
+  const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const db = useFirestore();
 
@@ -54,15 +55,45 @@ export default function AdminPage() {
     }
   };
 
-  const handleImageUrlChange = (index: number, value: string) => {
+  const handleFileChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Check file size (Firestore has a 1MB limit for the whole doc, so we suggest < 200KB per image if 4 images are used)
+    if (file.size > 500 * 1024) {
+      toast({ 
+        variant: "destructive", 
+        title: "File too large", 
+        description: "Please upload images smaller than 500KB for best performance." 
+      });
+      return;
+    }
+
+    setIsProcessing(true);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      const newUrls = [...formData.imageUrls];
+      newUrls[index] = base64String;
+      setFormData({ ...formData, imageUrls: newUrls });
+      setIsProcessing(false);
+    };
+    reader.onerror = () => {
+      toast({ variant: "destructive", title: "Error", description: "Failed to read file." });
+      setIsProcessing(false);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const clearImage = (index: number) => {
     const newUrls = [...formData.imageUrls];
-    newUrls[index] = value;
+    newUrls[index] = '';
     setFormData({ ...formData, imageUrls: newUrls });
   };
 
   const handleSaveProduct = () => {
-    if (!formData.name || !formData.price || formData.imageUrls[0] === '') {
-      toast({ variant: "destructive", title: "Error", description: "Please fill required fields (Name, Price, and at least 1st Image)." });
+    if (!formData.name || !formData.price || !formData.imageUrls.some(url => url !== '')) {
+      toast({ variant: "destructive", title: "Error", description: "Please fill required fields (Name, Price, and at least 1 Image)." });
       return;
     }
 
@@ -213,20 +244,41 @@ export default function AdminPage() {
                 
                 <div className="space-y-3">
                   <Label className="flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4" /> Product Images (URLs)
+                    <ImageIcon className="w-4 h-4" /> Product Images (Upload)
                   </Label>
-                  {formData.imageUrls.map((url, index) => (
-                    <div key={index} className="space-y-1">
-                      <Label className="text-[10px] text-slate-500 uppercase">Image {index + 1} {index === 0 && '*'}</Label>
-                      <Input 
-                        value={url}
-                        onChange={(e) => handleImageUrlChange(index, e.target.value)}
-                        placeholder={`https://... (Image ${index + 1})`} 
-                        className="bg-slate-800 border-slate-700 h-9 text-xs" 
-                      />
-                    </div>
-                  ))}
-                  <p className="text-[10px] text-slate-500 italic">Tip: Use ImgBB or Unsplash for image URLs.</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {formData.imageUrls.map((url, index) => (
+                      <div key={index} className="relative group aspect-square bg-slate-800 border-2 border-dashed border-slate-700 rounded-md overflow-hidden flex flex-col items-center justify-center">
+                        {url ? (
+                          <>
+                            <img src={url} alt="Preview" className="object-cover w-full h-full" />
+                            <Button 
+                              variant="destructive" 
+                              size="icon" 
+                              className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                              onClick={() => clearImage(index)}
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </>
+                        ) : (
+                          <div className="flex flex-col items-center gap-1 cursor-pointer" onClick={() => document.getElementById(`file-${index}`)?.click()}>
+                            <Plus className="w-6 h-6 text-slate-500" />
+                            <span className="text-[10px] text-slate-500 uppercase">Img {index + 1}</span>
+                          </div>
+                        )}
+                        <input 
+                          type="file" 
+                          id={`file-${index}`} 
+                          className="hidden" 
+                          accept="image/*" 
+                          onChange={(e) => handleFileChange(index, e)} 
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  {isProcessing && <p className="text-[10px] text-primary animate-pulse">Processing image...</p>}
+                  <p className="text-[10px] text-slate-500 italic">Max 4 images. Recommended size: 400x400px.</p>
                 </div>
 
                 <div className="space-y-2">
@@ -255,7 +307,8 @@ export default function AdminPage() {
                       setFormData({ name: '', category: 'Vapes', price: '', imageUrls: ['', '', '', ''], description: '', inStock: true });
                     }}>Cancel</Button>
                   )}
-                  <Button className="w-full bg-primary hover:bg-primary/90 font-bold" onClick={handleSaveProduct}>
+                  <Button className="w-full bg-primary hover:bg-primary/90 font-bold" onClick={handleSaveProduct} disabled={isProcessing}>
+                    {isProcessing ? <Loader2 className="animate-spin w-4 h-4 mr-2" /> : null}
                     {editingId ? 'Update Product' : 'Save Product'}
                   </Button>
                 </div>
@@ -263,7 +316,10 @@ export default function AdminPage() {
             </Card>
 
             <div className="lg:col-span-2 space-y-4">
-              <h2 className="text-xl font-bold">Inventory List</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold">Inventory List</h2>
+                <Badge variant="outline" className="text-slate-500">{products?.length || 0} Products</Badge>
+              </div>
               {productsLoading ? (
                 <div className="flex justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
               ) : !products || products.length === 0 ? (
