@@ -122,6 +122,20 @@ export default function AdminPage() {
     reader.readAsDataURL(file);
   };
 
+  const handleProductImageUpload = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      const newUrls = [...formData.imageUrls];
+      newUrls[index] = base64String;
+      setFormData({ ...formData, imageUrls: newUrls });
+    };
+    reader.readAsDataURL(file);
+  };
+
   const saveAllSettings = () => {
     setIsProcessing(true);
     setDocumentNonBlocking(settingsRef, siteSettings, { merge: true });
@@ -251,8 +265,7 @@ export default function AdminPage() {
           </TabsList>
 
           <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-             {/* Product Form & List (Existing Logic Kept) */}
-             <div className="lg:col-span-4">
+            <div className="lg:col-span-4">
               <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm sticky top-24 overflow-hidden">
                 <CardHeader className="bg-slate-50 border-b border-slate-200 p-8">
                   <CardTitle className="text-xl font-black uppercase tracking-tight text-slate-900 flex items-center gap-3">
@@ -261,7 +274,6 @@ export default function AdminPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-8 space-y-6">
-                  {/* Form fields here... */}
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Product Name</Label>
                     <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} placeholder="e.g., GEEKVAPE L200" className="h-12 rounded-xl" />
@@ -283,6 +295,39 @@ export default function AdminPage() {
                       <Input type="number" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} placeholder="6500" className="h-12 rounded-xl" />
                     </div>
                   </div>
+                  
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Product Assets (Max 4)</Label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {formData.imageUrls.map((url, idx) => (
+                        <div key={idx} className="relative aspect-square bg-slate-50 rounded-lg border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden group">
+                          {url ? (
+                            <>
+                              <img src={url} className="w-full h-full object-cover" />
+                              <button onClick={() => {
+                                const newUrls = [...formData.imageUrls];
+                                newUrls[idx] = '';
+                                setFormData({...formData, imageUrls: newUrls});
+                              }} className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                <X className="w-3 h-3" />
+                              </button>
+                            </>
+                          ) : (
+                            <label className="cursor-pointer w-full h-full flex items-center justify-center">
+                              <Plus className="w-4 h-4 text-slate-400" />
+                              <input type="file" className="hidden" accept="image/*" onChange={(e) => handleProductImageUpload(idx, e)} />
+                            </label>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Description</Label>
+                    <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} placeholder="Product features..." className="rounded-xl min-h-[100px]" />
+                  </div>
+
                   <Button className="w-full h-14 bg-slate-900 hover:bg-primary text-white font-black rounded-xl uppercase tracking-widest" onClick={handleSaveProduct} disabled={isProcessing}>
                     {editingId ? 'Commit Changes' : 'Initialize Record'}
                   </Button>
@@ -291,24 +336,112 @@ export default function AdminPage() {
             </div>
             <div className="lg:col-span-8">
               <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm overflow-hidden p-8">
-                 {/* Product List Logic */}
                  <h3 className="text-xl font-black mb-6 uppercase">Inventory List</h3>
                  <div className="space-y-4">
-                   {products?.map(product => (
-                     <div key={product.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+                   {productsLoading ? (
+                     <div className="flex justify-center p-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                   ) : products?.map(product => (
+                     <div key={product.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-primary/20 transition-all">
                        <div className="flex items-center gap-4">
-                         <img src={product.imageUrls[0]} className="w-12 h-12 rounded-lg object-cover" />
-                         <span className="font-bold">{product.name}</span>
+                         {product.imageUrls?.[0] ? (
+                           <img src={product.imageUrls[0]} className="w-12 h-12 rounded-lg object-cover border border-slate-200" />
+                         ) : (
+                           <div className="w-12 h-12 rounded-lg bg-slate-200 flex items-center justify-center"><ImageIcon className="w-4 h-4 text-slate-400" /></div>
+                         )}
+                         <div>
+                           <span className="font-bold block text-slate-900">{product.name}</span>
+                           <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{product.category}</span>
+                         </div>
                        </div>
                        <div className="flex gap-2">
-                         <Button variant="ghost" size="icon" onClick={() => setEditingId(product.id)}><Edit2 className="w-4 h-4" /></Button>
-                         <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'products', product.id))}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                         <Button variant="ghost" size="icon" className="hover:bg-primary/10 hover:text-primary rounded-lg" onClick={() => {
+                           setEditingId(product.id);
+                           setFormData({
+                             name: product.name,
+                             category: product.category,
+                             price: String(product.price),
+                             imageUrls: [...(product.imageUrls || []), '', '', '', ''].slice(0, 4),
+                             description: product.description || '',
+                             inStock: product.stockStatus === 'In Stock'
+                           });
+                         }}><Edit2 className="w-4 h-4" /></Button>
+                         <Button variant="ghost" size="icon" className="hover:bg-red-50 hover:text-red-500 rounded-lg" onClick={() => deleteDocumentNonBlocking(doc(db, 'products', product.id))}><Trash2 className="w-4 h-4" /></Button>
                        </div>
                      </div>
                    ))}
                  </div>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="banners">
+             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+               <div className="lg:col-span-4">
+                 <Card className="bg-white rounded-[2rem] border-slate-200 shadow-sm overflow-hidden">
+                   <CardHeader className="bg-slate-50 p-8 border-b border-slate-200">
+                     <CardTitle className="text-xl font-black uppercase">Banner Studio</CardTitle>
+                   </CardHeader>
+                   <CardContent className="p-8 space-y-6">
+                      <div className="space-y-4">
+                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Banner Visual</Label>
+                        <div className="aspect-video bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 flex items-center justify-center relative overflow-hidden group">
+                           {bannerFormData.imageUrl ? (
+                             <>
+                               <img src={bannerFormData.imageUrl} className="w-full h-full object-cover" />
+                               <button onClick={() => setBannerFormData({...bannerFormData, imageUrl: ''})} className="absolute top-4 right-4 bg-red-500 text-white p-2 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-4 h-4"/></button>
+                             </>
+                           ) : (
+                             <label className="cursor-pointer flex flex-col items-center gap-3">
+                               <ImageIcon className="w-8 h-8 text-slate-300" />
+                               <span className="text-[10px] font-black uppercase text-slate-400">Upload Banner Image</span>
+                               <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                                 const file = e.target.files?.[0];
+                                 if (file) {
+                                   const reader = new FileReader();
+                                   reader.onloadend = () => setBannerFormData({...bannerFormData, imageUrl: reader.result as string});
+                                   reader.readAsDataURL(file);
+                                 }
+                               }} />
+                             </label>
+                           )}
+                        </div>
+                      </div>
+                      <div className="space-y-4">
+                        <Input placeholder="Banner Title" value={bannerFormData.title} onChange={(e) => setBannerFormData({...bannerFormData, title: e.target.value})} className="h-12 rounded-xl" />
+                        <Textarea placeholder="Banner Subtitle" value={bannerFormData.subtitle} onChange={(e) => setBannerFormData({...bannerFormData, subtitle: e.target.value})} className="rounded-xl" />
+                      </div>
+                      <Button className="w-full h-14 bg-slate-900 hover:bg-primary font-black uppercase tracking-widest rounded-xl" onClick={handleSaveBanner}>
+                        {bannerEditingId ? 'Sync Banner' : 'Publish Banner'}
+                      </Button>
+                   </CardContent>
+                 </Card>
+               </div>
+               <div className="lg:col-span-8">
+                 <Card className="p-8 rounded-[2rem]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {banners?.map(banner => (
+                        <div key={banner.id} className="group relative aspect-video rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+                          <img src={banner.imageUrl} className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-slate-900/60 p-6 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-all">
+                             <h4 className="text-white font-black uppercase">{banner.title}</h4>
+                             <div className="flex gap-2 mt-4">
+                               <Button size="sm" variant="outline" className="bg-white border-none rounded-lg" onClick={() => {
+                                 setBannerEditingId(banner.id);
+                                 setBannerFormData({
+                                   title: banner.title,
+                                   subtitle: banner.subtitle || '',
+                                   imageUrl: banner.imageUrl
+                                 });
+                               }}><Edit2 className="w-3 h-3 mr-2" /> Edit</Button>
+                               <Button size="sm" variant="destructive" className="rounded-lg" onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', banner.id))}><Trash2 className="w-3 h-3 mr-2" /> Delete</Button>
+                             </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                 </Card>
+               </div>
+             </div>
           </TabsContent>
 
           <TabsContent value="settings">
@@ -405,23 +538,67 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="orders">
-             {/* Orders Tab Logic (Already functional) */}
              <div className="space-y-6">
-               {orders?.map(order => (
-                 <Card key={order.id} className="p-8 rounded-[2rem]">
-                   <div className="flex justify-between items-center mb-6">
-                     <h3 className="font-black">ORDER #{order.id.slice(0,4).toUpperCase()}</h3>
-                     <Badge className="bg-primary">{order.status}</Badge>
-                   </div>
-                   <div className="grid grid-cols-2 gap-8">
+               {orders?.length === 0 ? (
+                 <div className="py-20 text-center bg-white rounded-[2rem] border border-slate-200">
+                    <ShoppingBag className="w-12 h-12 text-slate-100 mx-auto mb-4" />
+                    <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">No orders detected in the system.</p>
+                 </div>
+               ) : orders?.map(order => (
+                 <Card key={order.id} className="p-8 rounded-[2rem] border-slate-200 shadow-sm bg-white hover:border-primary/20 transition-all">
+                   <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                      <div>
-                       <p className="text-xs font-bold text-slate-400 uppercase">Customer</p>
-                       <p className="font-black">{order.customerInfo.name}</p>
-                       <p className="text-sm">{order.customerInfo.phone}</p>
+                       <h3 className="font-black text-xl tracking-tighter">ORDER #{order.id.slice(0,8).toUpperCase()}</h3>
+                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(order.createdAt).toLocaleString()}</p>
                      </div>
-                     <div className="text-right">
-                       <p className="text-xs font-bold text-slate-400 uppercase">Total</p>
-                       <p className="text-2xl font-black text-primary">৳ {order.total}</p>
+                     <div className="flex items-center gap-3">
+                       <Badge className="bg-primary h-8 px-4 font-black uppercase tracking-widest text-[10px]">{order.status}</Badge>
+                       <Select value={order.status} onValueChange={(val) => updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: val })}>
+                         <SelectTrigger className="w-32 h-8 rounded-lg text-[10px] font-black uppercase"><SelectValue /></SelectTrigger>
+                         <SelectContent>
+                           <SelectItem value="pending">Pending</SelectItem>
+                           <SelectItem value="processing">Processing</SelectItem>
+                           <SelectItem value="shipped">Shipped</SelectItem>
+                           <SelectItem value="delivered">Delivered</SelectItem>
+                         </SelectContent>
+                       </Select>
+                     </div>
+                   </div>
+                   
+                   <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                     <div className="space-y-4">
+                       <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2">Customer Intelligence</h4>
+                       <div>
+                         <p className="font-black text-slate-900 uppercase tracking-tight">{order.customerInfo.name}</p>
+                         <p className="text-sm font-medium text-slate-500">{order.customerInfo.phone}</p>
+                         <p className="text-sm font-medium text-slate-500 mt-2">{order.customerInfo.address}</p>
+                         {order.customerInfo.note && <p className="text-xs bg-slate-50 p-3 rounded-xl mt-3 border border-slate-100 italic">"{order.customerInfo.note}"</p>}
+                       </div>
+                     </div>
+                     
+                     <div className="md:col-span-2 space-y-4">
+                       <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2">Hardware Inventory</h4>
+                       <div className="space-y-3">
+                         {order.cartItems.map((item: any, idx: number) => (
+                           <div key={idx} className="flex justify-between items-center text-sm">
+                             <span className="font-bold text-slate-700">{item.name} <span className="text-slate-400 font-black ml-2">x{item.quantity}</span></span>
+                             <span className="font-black text-slate-900">৳ {(item.price * item.quantity).toLocaleString()}</span>
+                           </div>
+                         ))}
+                         <Separator className="bg-slate-100" />
+                         <div className="flex justify-between items-center text-xs font-bold text-slate-400 uppercase tracking-widest">
+                           <span>Subtotal</span>
+                           <span>৳ {(order.total - (order.deliveryCharge || 0)).toLocaleString()}</span>
+                         </div>
+                         <div className="flex justify-between items-center text-xs font-bold text-slate-400 uppercase tracking-widest">
+                           <span>Transit Fee</span>
+                           <span>৳ {order.deliveryCharge?.toLocaleString() || 0}</span>
+                         </div>
+                         <div className="flex justify-between items-center pt-2">
+                           <span className="font-black text-slate-900 uppercase tracking-tighter">Total Revenue</span>
+                           <span className="text-2xl font-black text-primary tracking-tighter">৳ {order.total.toLocaleString()}</span>
+                         </div>
+                       </div>
                      </div>
                    </div>
                  </Card>
