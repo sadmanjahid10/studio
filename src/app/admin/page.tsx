@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, Database } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -46,9 +46,9 @@ export default function AdminPage() {
     e.preventDefault();
     if (pin === '1234') {
       setIsAuthorized(true);
-      toast({ title: "Authorized", description: "Welcome to Admin Dashboard." });
+      toast({ title: "System Unlocked", description: "Admin session initiated." });
     } else {
-      toast({ variant: "destructive", title: "Error", description: "Invalid PIN code." });
+      toast({ variant: "destructive", title: "Access Denied", description: "Invalid security PIN." });
       setPin('');
     }
   };
@@ -57,8 +57,8 @@ export default function AdminPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 500 * 1024) {
-      toast({ variant: "destructive", title: "Limit Exceeded", description: "Max 500KB per image." });
+    if (file.size > 800 * 1024) {
+      toast({ variant: "destructive", title: "File too large", description: "Maximum 800KB allowed." });
       return;
     }
 
@@ -82,7 +82,7 @@ export default function AdminPage() {
 
   const handleSaveProduct = () => {
     if (!formData.name || !formData.price || !formData.imageUrls.some(url => url !== '')) {
-      toast({ variant: "destructive", title: "Required", description: "Please fill Name, Price and upload 1 image." });
+      toast({ variant: "destructive", title: "Information Missing", description: "Ensure name, price, and at least one image is provided." });
       return;
     }
 
@@ -100,12 +100,12 @@ export default function AdminPage() {
     if (editingId) {
       const docRef = doc(db, 'products', editingId);
       updateDocumentNonBlocking(docRef, productData);
-      toast({ title: "Updated", description: "Product info saved." });
+      toast({ title: "Product Updated", description: "Changes saved to database." });
     } else {
       const newId = crypto.randomUUID();
       const docRef = doc(db, 'products', newId);
       setDocumentNonBlocking(docRef, { ...productData, id: newId }, { merge: true });
-      toast({ title: "Created", description: "New product added." });
+      toast({ title: "Product Created", description: "New item added to inventory." });
     }
 
     setEditingId(null);
@@ -130,34 +130,36 @@ export default function AdminPage() {
     if (confirm('Delete this product permanently?')) {
       const docRef = doc(db, 'products', id);
       deleteDocumentNonBlocking(docRef);
-      toast({ title: "Deleted", description: "Product removed from system." });
+      toast({ title: "Deleted", description: "Record removed successfully." });
     }
   };
 
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4">
-        <Card className="w-full max-w-sm bg-slate-900 border-slate-800 shadow-2xl">
-          <CardHeader className="text-center pb-8">
-            <div className="mx-auto bg-primary/10 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
-              <Shield className="text-primary w-6 h-6" />
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+        <Card className="w-full max-w-sm border-slate-200 shadow-2xl rounded-[2rem] overflow-hidden">
+          <CardHeader className="text-center pb-8 pt-10 bg-white">
+            <div className="mx-auto bg-primary/10 w-16 h-16 rounded-3xl flex items-center justify-center mb-6">
+              <Shield className="text-primary w-8 h-8" />
             </div>
-            <CardTitle className="text-2xl font-bold tracking-tight text-white uppercase">Admin Login</CardTitle>
-            <CardDescription className="text-slate-500 font-medium">Enter your secure PIN to continue.</CardDescription>
+            <CardTitle className="text-3xl font-black tracking-tight text-slate-900">ADMIN ACCESS</CardTitle>
+            <CardDescription className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-2">Authorization Required</CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4">
-              <Input
-                type="password"
-                placeholder="0000"
-                className="text-center text-2xl font-bold tracking-widest bg-slate-950 border-slate-800 h-14 rounded-lg"
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                maxLength={4}
-                autoFocus
-              />
-              <Button type="submit" className="w-full h-12 bg-primary hover:bg-primary/90 font-bold rounded-lg uppercase tracking-tight">
-                Unlock System
+          <CardContent className="p-8 bg-white">
+            <form onSubmit={handleLogin} className="space-y-6">
+              <div className="space-y-2">
+                <Input
+                  type="password"
+                  placeholder="••••"
+                  className="text-center text-3xl font-black tracking-[1em] bg-slate-50 border-slate-100 h-16 rounded-2xl focus:bg-white focus:ring-primary/20 transition-all"
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  maxLength={4}
+                  autoFocus
+                />
+              </div>
+              <Button type="submit" className="w-full h-14 bg-slate-900 hover:bg-primary text-white font-black rounded-2xl uppercase tracking-widest transition-all shadow-lg shadow-slate-900/10">
+                Unlock Dashboard
               </Button>
             </form>
           </CardContent>
@@ -167,82 +169,92 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-10">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
-        <div>
-          <h1 className="text-3xl font-bold text-white tracking-tight uppercase">Dashboard</h1>
-          <p className="text-slate-500 font-medium">Manage your products and inventory feed.</p>
+    <div className="container mx-auto px-4 py-12">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6 bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+        <div className="flex items-center gap-6">
+          <div className="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center">
+            <LayoutDashboard className="text-white w-7 h-7" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase">Admin Dashboard</h1>
+            <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Inventory Control Center</p>
+          </div>
         </div>
         <div className="flex items-center gap-4">
-          <Button variant="outline" size="sm" className="border-slate-800 text-slate-400 rounded-lg" onClick={() => setIsAuthorized(false)}>
-            <LogOut className="w-3.5 h-3.5 mr-2" /> Logout
+          <Button variant="ghost" className="text-slate-500 font-bold hover:text-red-600 transition-all rounded-xl px-6" onClick={() => setIsAuthorized(false)}>
+            <LogOut className="w-4 h-4 mr-2" /> Log Out
           </Button>
         </div>
       </div>
 
-      <Tabs defaultValue="inventory" className="space-y-8">
-        <TabsList className="bg-slate-900 border border-slate-800 p-1 rounded-lg h-auto">
-          <TabsTrigger value="inventory" className="px-6 py-2 rounded-md font-bold text-xs uppercase data-[state=active]:bg-primary">Inventory</TabsTrigger>
-          <TabsTrigger value="orders" className="px-6 py-2 rounded-md font-bold text-xs uppercase data-[state=active]:bg-primary">Orders</TabsTrigger>
+      <Tabs defaultValue="inventory" className="space-y-10">
+        <TabsList className="bg-white border border-slate-200 p-1.5 rounded-2xl h-16 shadow-sm">
+          <TabsTrigger value="inventory" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
+            <Package className="w-4 h-4" /> Inventory
+          </TabsTrigger>
+          <TabsTrigger value="orders" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
+            <ShoppingBag className="w-4 h-4" /> Orders
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Form Column */}
           <div className="lg:col-span-4">
-            <Card className="bg-slate-900 border-slate-800 rounded-2xl sticky top-24">
-              <CardHeader>
-                <CardTitle className="text-lg font-bold uppercase tracking-tight">
-                  {editingId ? 'Edit Product' : 'Add Product'}
+            <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm sticky top-24 overflow-hidden">
+              <CardHeader className="bg-slate-50 border-b border-slate-200 p-8">
+                <CardTitle className="text-xl font-black uppercase tracking-tight text-slate-900 flex items-center gap-3">
+                  {editingId ? <Edit2 className="w-5 h-5 text-primary" /> : <Plus className="w-5 h-5 text-primary" />}
+                  {editingId ? 'Modify Record' : 'Create Entry'}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold uppercase text-slate-500">Name</Label>
+              <CardContent className="p-8 space-y-6">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Product Name</Label>
                   <Input 
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
                     placeholder="e.g., GEEKVAPE L200" 
-                    className="bg-slate-950 border-slate-800 h-10 rounded-lg text-sm" 
+                    className="bg-slate-50 border-slate-100 h-12 rounded-xl font-semibold focus:bg-white" 
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <Label className="text-[10px] font-bold uppercase text-slate-500">Class</Label>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Category</Label>
                     <Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val})}>
-                      <SelectTrigger className="bg-slate-950 border-slate-800 h-10 rounded-lg text-xs">
+                      <SelectTrigger className="bg-slate-50 border-slate-100 h-12 rounded-xl font-bold">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-slate-900 border-slate-800">
+                      <SelectContent className="rounded-xl border-slate-200">
                         {['Vapes', 'Mods', 'E-Juices', 'Gadgets', 'Accessories'].map(cat => (
-                          <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                          <SelectItem key={cat} value={cat} className="font-bold">{cat}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-[10px] font-bold uppercase text-slate-500">Price (BDT)</Label>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Price (BDT)</Label>
                     <Input 
                       type="number"
                       value={formData.price}
                       onChange={(e) => setFormData({...formData, price: e.target.value})}
                       placeholder="6500" 
-                      className="bg-slate-950 border-slate-800 h-10 rounded-lg text-sm" 
+                      className="bg-slate-50 border-slate-100 h-12 rounded-xl font-bold focus:bg-white" 
                     />
                   </div>
                 </div>
                 
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase text-slate-500">Visuals (Max 4)</Label>
-                  <div className="grid grid-cols-4 gap-2">
+                <div className="space-y-3">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Visual Assets (Max 4)</Label>
+                  <div className="grid grid-cols-4 gap-3">
                     {formData.imageUrls.map((url, index) => (
-                      <div key={index} className="relative aspect-square bg-slate-950 border border-dashed border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
+                      <div key={index} className="relative aspect-square bg-slate-100 border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center overflow-hidden group/img">
                         {url ? (
                           <>
                             <img src={url} alt="Preview" className="object-cover w-full h-full" />
-                            <button onClick={() => clearImage(index)} className="absolute top-1 right-1 bg-red-500 rounded-full p-0.5"><X className="w-3 h-3" /></button>
+                            <button onClick={() => clearImage(index)} className="absolute inset-0 bg-red-600/80 flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-all text-white"><X className="w-5 h-5" /></button>
                           </>
                         ) : (
-                          <button onClick={() => document.getElementById(`file-${index}`)?.click()}><Plus className="w-4 h-4 text-slate-600" /></button>
+                          <button onClick={() => document.getElementById(`file-${index}`)?.click()} className="text-slate-400 hover:text-primary transition-all"><Plus className="w-5 h-5" /></button>
                         )}
                         <input type="file" id={`file-${index}`} className="hidden" accept="image/*" onChange={(e) => handleFileChange(index, e)} />
                       </div>
@@ -250,37 +262,37 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold uppercase text-slate-500">Details</Label>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Description</Label>
                   <Textarea 
                     value={formData.description}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
-                    placeholder="Brief description..." 
-                    className="bg-slate-950 border-slate-800 min-h-[80px] rounded-lg text-sm" 
+                    placeholder="Provide technical specifications..." 
+                    className="bg-slate-50 border-slate-100 min-h-[100px] rounded-xl font-medium focus:bg-white" 
                   />
                 </div>
                 
-                <div className="flex items-center gap-2 py-1">
+                <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl">
                   <input 
                     type="checkbox" 
                     id="in-stock" 
                     checked={formData.inStock}
                     onChange={(e) => setFormData({...formData, inStock: e.target.checked})}
-                    className="accent-primary h-4 w-4" 
+                    className="accent-primary h-5 w-5 rounded-md" 
                   />
-                  <Label htmlFor="in-stock" className="text-xs font-medium cursor-pointer">Available in Stock</Label>
+                  <Label htmlFor="in-stock" className="text-xs font-bold cursor-pointer text-slate-700">Item Currently in Stock</Label>
                 </div>
                 
-                <div className="flex gap-2 pt-2">
+                <div className="flex gap-3 pt-4">
                   {editingId && (
-                    <Button variant="ghost" className="flex-1 rounded-lg text-xs" onClick={() => {
+                    <Button variant="ghost" className="flex-1 rounded-xl font-bold text-xs" onClick={() => {
                       setEditingId(null);
                       setFormData({ name: '', category: 'Vapes', price: '', imageUrls: ['', '', '', ''], description: '', inStock: true });
-                    }}>Cancel</Button>
+                    }}>DISCARD</Button>
                   )}
-                  <Button className="flex-[2] bg-primary font-bold rounded-lg text-xs uppercase" onClick={handleSaveProduct} disabled={isProcessing}>
-                    {isProcessing ? <Loader2 className="animate-spin w-4 h-4 mr-2" /> : null}
-                    {editingId ? 'Save Changes' : 'Add to Inventory'}
+                  <Button className="flex-[2] bg-slate-900 hover:bg-primary text-white font-black rounded-xl text-xs uppercase h-14 tracking-widest shadow-lg shadow-slate-900/10 transition-all" onClick={handleSaveProduct} disabled={isProcessing}>
+                    {isProcessing ? <Loader2 className="animate-spin w-5 h-5 mr-3" /> : null}
+                    {editingId ? 'Commit Changes' : 'Initialize Record'}
                   </Button>
                 </div>
               </CardContent>
@@ -288,51 +300,74 @@ export default function AdminPage() {
           </div>
 
           {/* List Column */}
-          <div className="lg:col-span-8 space-y-4">
-            {productsLoading ? (
-              <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" /></div>
-            ) : (
-              <div className="grid grid-cols-1 gap-3">
-                {products?.map((product) => (
-                  <div key={product.id} className="bg-slate-900 border border-slate-800 p-3 rounded-xl flex items-center justify-between group">
-                    <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
-                        {product.imageUrls?.[0] ? (
-                          <img src={product.imageUrls[0]} className="object-cover w-full h-full" alt="" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center"><ImageIcon className="w-5 h-5 text-slate-800" /></div>
-                        )}
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sm text-white uppercase tracking-tight">{product.name}</h4>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px] font-bold text-primary">৳ {product.price.toLocaleString()}</span>
-                          <span className="text-[10px] text-slate-500">• {product.category}</span>
-                          <Badge variant={product.stockStatus === 'In Stock' ? 'outline' : 'destructive'} className="text-[8px] h-4 py-0 px-1 rounded-sm uppercase">
-                            {product.stockStatus}
-                          </Badge>
+          <div className="lg:col-span-8">
+            <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm overflow-hidden">
+              <CardHeader className="bg-slate-50 border-b border-slate-200 p-8 flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-xl font-black uppercase tracking-tight text-slate-900">Live Inventory</CardTitle>
+                  <CardDescription className="text-slate-500 font-bold text-[10px] uppercase tracking-widest mt-1">Real-time database records</CardDescription>
+                </div>
+                <Badge className="bg-white text-slate-900 border-slate-200 font-black px-4 py-1.5 rounded-full">{products?.length || 0} Total Units</Badge>
+              </CardHeader>
+              <CardContent className="p-8">
+                {productsLoading ? (
+                  <div className="flex flex-col items-center justify-center py-32">
+                    <Loader2 className="animate-spin text-primary w-10 h-10 mb-4" />
+                    <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Syncing Records...</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4">
+                    {products?.map((product) => (
+                      <div key={product.id} className="bg-white border border-slate-100 p-4 rounded-[1.5rem] flex items-center justify-between group hover:border-primary/30 transition-all hover:bg-slate-50/50">
+                        <div className="flex items-center gap-6">
+                          <div className="w-16 h-16 bg-slate-100 rounded-2xl overflow-hidden border border-slate-200">
+                            {product.imageUrls?.[0] ? (
+                              <img src={product.imageUrls[0]} className="object-cover w-full h-full" alt="" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center"><ImageIcon className="w-6 h-6 text-slate-300" /></div>
+                            )}
+                          </div>
+                          <div>
+                            <h4 className="font-black text-sm text-slate-900 uppercase tracking-tight">{product.name}</h4>
+                            <div className="flex items-center gap-3 mt-1">
+                              <span className="text-sm font-black text-primary">৳ {product.price.toLocaleString()}</span>
+                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{product.category}</span>
+                              <Badge variant={product.stockStatus === 'In Stock' ? 'outline' : 'destructive'} className="text-[8px] h-4 py-0 px-2 rounded-full uppercase font-black">
+                                {product.stockStatus}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white hover:text-primary hover:shadow-sm" onClick={() => handleEdit(product)}>
+                            <Edit2 className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white hover:text-red-600 hover:shadow-sm" onClick={() => handleDelete(product.id)}>
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
                         </div>
                       </div>
-                    </div>
-                    <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary" onClick={() => handleEdit(product)}>
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-red-500/10 hover:text-red-500" onClick={() => handleDelete(product.id)}>
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
+                    ))}
+                    {(!products || products.length === 0) && (
+                      <div className="text-center py-20 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200">
+                        <History className="w-12 h-12 mx-auto text-slate-300 mb-4" />
+                        <p className="text-slate-400 font-black text-sm uppercase tracking-widest">No Inventory Records Detected</p>
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
-            )}
+                )}
+              </CardContent>
+            </Card>
           </div>
         </TabsContent>
 
         <TabsContent value="orders">
-          <div className="text-center py-24 bg-slate-900 border border-slate-800 rounded-2xl">
-            <ShoppingBag className="w-12 h-12 mx-auto text-slate-800 mb-4" />
-            <p className="text-slate-500 font-medium">No active orders found in the database.</p>
+          <div className="text-center py-32 bg-white border border-slate-200 rounded-[3rem] shadow-sm">
+            <div className="bg-slate-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8 border border-slate-100 shadow-inner">
+              <ShoppingBag className="w-10 h-10 text-slate-300" />
+            </div>
+            <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Vault Empty</h3>
+            <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2 max-w-xs mx-auto">No transaction records have been logged in the system yet.</p>
           </div>
         </TabsContent>
       </Tabs>
