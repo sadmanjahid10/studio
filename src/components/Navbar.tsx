@@ -23,13 +23,19 @@ export default function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 group">
           {settings?.logoUrl ? (
-            <img src={settings.logoUrl} alt="Dhaka Windows" className="h-8 w-auto object-contain" />
+            <img 
+              src={settings.logoUrl} 
+              alt={settings.storeName || "Dhaka Windows"} 
+              className="h-auto object-contain transition-all" 
+              style={{ width: settings.logoWidth ? `${settings.logoWidth}px` : '120px' }}
+            />
           ) : (
             <div className="flex items-center gap-2">
               <Cpu className="w-6 h-6 text-primary" />
               <div className="flex flex-col">
                 <span className="text-xl font-bold tracking-tight text-slate-900 leading-none uppercase">
-                  DHAKA<span className="text-primary ml-1">WINDOWS</span>
+                  {settings?.storeName?.split(' ')[0] || 'DHAKA'}
+                  <span className="text-primary ml-1">{settings?.storeName?.split(' ')[1] || 'WINDOWS'}</span>
                 </span>
               </div>
             </div>

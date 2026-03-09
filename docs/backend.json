@@ -56,6 +56,8 @@
       "type": "object",
       "properties": {
         "logoUrl": { "type": "string" },
+        "logoWidth": { "type": "number", "description": "Width of the logo in pixels." },
+        "primaryColor": { "type": "string", "description": "Primary brand color in Hex format." },
         "storeName": { "type": "string" },
         "footerDescription": { "type": "string" },
         "facebookUrl": { "type": "string" },
