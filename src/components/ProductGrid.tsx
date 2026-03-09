@@ -3,33 +3,29 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 interface ProductGridProps {
   category: string;
 }
 
-const dummyProducts = [
-  { id: 1, name: 'GeekVape L200', price: 6500, category: 'Mods', image: 'https://picsum.photos/seed/vape1/400/400', inStock: true },
-  { id: 2, name: 'Caliburn G3', price: 3200, category: 'Vapes', image: 'https://picsum.photos/seed/vape2/400/400', inStock: true },
-  { id: 3, name: 'Apple Watch Series 9', price: 42000, category: 'Gadgets', image: 'https://picsum.photos/seed/watch1/400/400', inStock: true },
-  { id: 4, name: 'Nasty Juice Gold', price: 1500, category: 'E-Juices', image: 'https://picsum.photos/seed/liquid1/400/400', inStock: true },
-  { id: 5, name: 'Voopoo Drag 4', price: 5800, category: 'Mods', image: 'https://picsum.photos/seed/vape3/400/400', inStock: false },
-  { id: 6, name: 'Sony WH-1000XM5', price: 35000, category: 'Gadgets', image: 'https://picsum.photos/seed/audio1/400/400', inStock: true },
-  { id: 7, name: 'Vaporesso XROS 3', price: 2800, category: 'Vapes', image: 'https://picsum.photos/seed/vape4/400/400', inStock: true },
-  { id: 8, name: 'Cotton Bacon Prime', price: 450, category: 'Accessories', image: 'https://picsum.photos/seed/acc1/400/400', inStock: true },
-];
-
 export default function ProductGrid({ category }: ProductGridProps) {
   const { toast } = useToast();
+  const db = useFirestore();
 
-  const filteredProducts = category === 'All' 
-    ? dummyProducts 
-    : dummyProducts.filter(p => p.category === category);
+  // Firestore Data
+  const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
+  const { data: products, isLoading } = useCollection(productsRef);
+
+  const filteredProducts = products?.filter(p => 
+    category === 'All' ? true : p.category === category
+  );
 
   const handleAddToCart = (productName: string) => {
     toast({
@@ -38,19 +34,36 @@ export default function ProductGrid({ category }: ProductGridProps) {
     });
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 w-full">
+        <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
+        <p className="text-slate-500 font-medium">Loading Dhaka Windows Collection...</p>
+      </div>
+    );
+  }
+
+  if (!filteredProducts || filteredProducts.length === 0) {
+    return (
+      <div className="text-center py-20 w-full">
+        <p className="text-slate-500 text-xl">No products found in this category.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full py-8">
       {filteredProducts.map((product) => (
         <Card key={product.id} className="bg-slate-900 border-slate-800 overflow-hidden hover:border-primary/50 transition-all group">
           <div className="relative aspect-square overflow-hidden">
             <Image 
-              src={product.image} 
+              src={product.imageUrl} 
               alt={product.name}
               fill
               className="object-cover group-hover:scale-110 transition-transform duration-500"
               data-ai-hint="gadget vape"
             />
-            {!product.inStock && (
+            {product.stockStatus === 'Out of Stock' && (
               <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                 <Badge variant="destructive" className="text-lg">Out of Stock</Badge>
               </div>
@@ -66,7 +79,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
           <CardFooter className="p-4 pt-0">
             <Button 
               className="w-full bg-slate-800 hover:bg-primary hover:text-white transition-colors gap-2"
-              disabled={!product.inStock}
+              disabled={product.stockStatus === 'Out of Stock'}
               onClick={() => handleAddToCart(product.name)}
             >
               <ShoppingCart className="w-4 h-4" /> Add to Cart
