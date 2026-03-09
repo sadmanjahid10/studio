@@ -34,42 +34,26 @@
   }
   body {
     @apply bg-slate-950 text-foreground antialiased selection:bg-primary selection:text-white;
-    background-image: 
-      radial-gradient(at 0% 0%, hsla(199, 89%, 48%, 0.05) 0, transparent 50%),
-      radial-gradient(at 100% 100%, hsla(271, 91%, 65%, 0.05) 0, transparent 50%);
   }
 }
 
-.neon-border {
-  box-shadow: 0 0 5px theme('colors.primary.DEFAULT'), 0 0 15px theme('colors.primary.DEFAULT');
+.minimal-border {
+  @apply border border-slate-800/50 hover:border-primary/40 transition-colors duration-300;
 }
 
-.neon-border-purple {
-  box-shadow: 0 0 5px theme('colors.secondary.DEFAULT'), 0 0 15px theme('colors.secondary.DEFAULT');
+.minimal-card {
+  @apply bg-slate-900/40 backdrop-blur-sm border border-slate-800/60 rounded-2xl overflow-hidden;
 }
 
-.neon-text {
-  text-shadow: 0 0 8px theme('colors.primary.DEFAULT'), 0 0 15px theme('colors.primary.DEFAULT');
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary;
 }
 
-.neon-text-purple {
-  text-shadow: 0 0 8px theme('colors.secondary.DEFAULT'), 0 0 15px theme('colors.secondary.DEFAULT');
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.glass-card {
-  @apply bg-slate-900/40 backdrop-blur-xl border border-slate-800/50 hover:border-primary/40 transition-all duration-500;
-}
-
-.hero-gradient {
-  background: linear-gradient(180deg, rgba(2, 6, 23, 0) 0%, rgba(2, 6, 23, 0.8) 100%);
-}
-
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
-}
-
-.animate-float {
-  animation: float 4s ease-in-out infinite;
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
 }

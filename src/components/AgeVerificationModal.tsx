@@ -11,6 +11,7 @@ import {
   AlertDialogFooter,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
+import { Button } from './ui/button';
 
 export default function AgeVerificationModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -29,34 +30,31 @@ export default function AgeVerificationModal() {
 
   return (
     <AlertDialog open={isOpen}>
-      <AlertDialogContent className="bg-slate-950 border-slate-800">
+      <AlertDialogContent className="bg-slate-950 border-slate-800 max-w-sm rounded-2xl">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-2xl font-bold neon-text text-primary">
-            Age Verification Required
+          <AlertDialogTitle className="text-xl font-bold text-white text-center">
+            Age Verification
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-slate-400">
-            This website contains products that are restricted to individuals aged 18 and over. 
-            By entering, you confirm that you are at least 18 years of age.
+          <AlertDialogDescription className="text-slate-400 text-center text-sm leading-relaxed">
+            This platform contains age-restricted products. You must be 18 years or older to access this store.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-          <Button 
-            variant="outline" 
-            className="border-slate-800 hover:bg-slate-900 w-full"
-            onClick={() => window.location.href = 'https://google.com'}
-          >
-            I am under 18
-          </Button>
+        <AlertDialogFooter className="flex-col sm:flex-col gap-2 mt-6">
           <AlertDialogAction 
             onClick={handleVerify}
-            className="bg-primary hover:bg-primary/90 text-white w-full"
+            className="bg-primary hover:bg-primary/90 text-white w-full h-11 font-bold rounded-xl"
           >
-            I am 18+
+            I am 18 or older
           </AlertDialogAction>
+          <Button 
+            variant="ghost" 
+            className="text-slate-500 hover:text-white w-full h-11 text-xs"
+            onClick={() => window.location.href = 'https://google.com'}
+          >
+            Exit Store
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );
 }
-
-import { Button } from './ui/button';
