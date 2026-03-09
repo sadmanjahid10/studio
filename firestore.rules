@@ -1,28 +1,17 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * @description Products are public to browse and manageable for this prototype.
-     */
     match /products/{productId} {
       allow read: if true;
       allow write: if true;
     }
-
-    /**
-     * @description Orders can be created by anyone and managed for this prototype.
-     */
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if true;
+    }
     match /orders/{orderId} {
       allow read, write: if true;
-    }
-
-    /**
-     * @description Admin role check (kept for structure, but bypassed for current PIN system).
-     */
-    match /roles_admin/{uid} {
-      allow read: if true;
-      allow write: if false;
     }
   }
 }

@@ -8,21 +8,32 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import CartDrawer from './CartDrawer';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const db = useFirestore();
+  const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
+  const { data: settings } = useDoc(settingsRef);
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 group">
-          <Cpu className="w-6 h-6 text-primary" />
-          <div className="flex flex-col">
-            <span className="text-xl font-bold tracking-tight text-slate-900 leading-none">
-              DHAKA<span className="text-primary ml-1">WINDOWS</span>
-            </span>
-          </div>
+          {settings?.logoUrl ? (
+            <img src={settings.logoUrl} alt="Dhaka Windows" className="h-8 w-auto object-contain" />
+          ) : (
+            <div className="flex items-center gap-2">
+              <Cpu className="w-6 h-6 text-primary" />
+              <div className="flex flex-col">
+                <span className="text-xl font-bold tracking-tight text-slate-900 leading-none uppercase">
+                  DHAKA<span className="text-primary ml-1">WINDOWS</span>
+                </span>
+              </div>
+            </div>
+          )}
         </Link>
 
         {/* Search Bar - Desktop */}
@@ -43,7 +54,7 @@ export default function Navbar() {
           <CartDrawer />
 
           <Link href="/admin">
-            <Button variant="outline" size="sm" className="hidden sm:flex border-slate-200 hover:border-primary/50 rounded-full text-xs font-semibold text-slate-600 hover:text-primary transition-all">
+            <Button variant="outline" size="sm" className="hidden sm:flex border-slate-200 hover:border-primary/50 rounded-full text-xs font-semibold text-slate-600 hover:text-primary transition-all px-4">
               <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
               Admin
             </Button>
@@ -58,21 +69,21 @@ export default function Navbar() {
             </SheetTrigger>
             <SheetContent side="right" className="bg-white border-l border-slate-200 w-[280px]">
               <SheetHeader className="mb-8">
-                <SheetTitle className="text-primary font-bold text-xl text-left">STORE MENU</SheetTitle>
+                <SheetTitle className="text-primary font-black text-xl text-left uppercase tracking-tighter">Store Menu</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-1">
                 {['Vapes', 'Mods', 'E-Juices', 'Gadgets', 'Accessories'].map((cat) => (
                   <Link 
                     key={cat} 
                     href="#" 
-                    className="text-sm font-semibold p-3 rounded-xl hover:bg-slate-50 text-slate-700 hover:text-primary transition-all"
+                    className="text-sm font-bold p-3 rounded-xl hover:bg-slate-50 text-slate-700 hover:text-primary transition-all"
                   >
                     {cat}
                   </Link>
                 ))}
                 <div className="mt-8 pt-6 border-t border-slate-100">
                   <Link href="/admin">
-                    <Button variant="outline" className="w-full border-slate-200 rounded-xl font-bold">
+                    <Button variant="outline" className="w-full border-slate-200 rounded-xl font-black uppercase tracking-widest text-xs h-12">
                       Admin Access
                     </Button>
                   </Link>

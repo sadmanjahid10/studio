@@ -6,6 +6,7 @@ import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { Toaster } from "@/components/ui/toaster";
 import Navbar from "@/components/Navbar";
 import AgeVerificationModal from "@/components/AgeVerificationModal";
+import Footer from "@/components/Footer";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -25,7 +26,8 @@ export default function RootLayout({
         <FirebaseClientProvider>
           <Navbar />
           <AgeVerificationModal />
-          <main className="pb-20">{children}</main>
+          <main className="min-h-[70vh]">{children}</main>
+          <Footer />
           <Toaster />
         </FirebaseClientProvider>
       </body>

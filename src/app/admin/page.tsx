@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, History } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, History, Settings as SettingsIcon, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { 
   useFirestore, 
   useCollection, 
+  useDoc,
   useMemoFirebase,
   setDocumentNonBlocking,
   updateDocumentNonBlocking, 
@@ -32,6 +33,9 @@ export default function AdminPage() {
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products, isLoading: productsLoading } = useCollection(productsRef);
 
+  const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
+  const { data: settings } = useDoc(settingsRef);
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -41,6 +45,8 @@ export default function AdminPage() {
     description: '',
     inStock: true
   });
+
+  const [logoInput, setLogoInput] = useState('');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,6 +78,28 @@ export default function AdminPage() {
       setIsProcessing(false);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsProcessing(true);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      setLogoInput(base64String);
+      setIsProcessing(false);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const saveLogo = () => {
+    if (!logoInput) return;
+    setIsProcessing(true);
+    setDocumentNonBlocking(settingsRef, { logoUrl: logoInput }, { merge: true });
+    toast({ title: "Logo Updated", description: "Store identity has been synchronized." });
+    setIsProcessing(false);
   };
 
   const clearImage = (index: number) => {
@@ -176,8 +204,8 @@ export default function AdminPage() {
             <LayoutDashboard className="text-white w-7 h-7" />
           </div>
           <div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase">Admin Dashboard</h1>
-            <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Inventory Control Center</p>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase">Control Center</h1>
+            <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Store Management Environment</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -192,13 +220,15 @@ export default function AdminPage() {
           <TabsTrigger value="inventory" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
             <Package className="w-4 h-4" /> Inventory
           </TabsTrigger>
+          <TabsTrigger value="settings" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
+            <SettingsIcon className="w-4 h-4" /> Branding
+          </TabsTrigger>
           <TabsTrigger value="orders" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
             <ShoppingBag className="w-4 h-4" /> Orders
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Form Column */}
           <div className="lg:col-span-4">
             <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm sticky top-24 overflow-hidden">
               <CardHeader className="bg-slate-50 border-b border-slate-200 p-8">
@@ -299,7 +329,6 @@ export default function AdminPage() {
             </Card>
           </div>
 
-          {/* List Column */}
           <div className="lg:col-span-8">
             <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm overflow-hidden">
               <CardHeader className="bg-slate-50 border-b border-slate-200 p-8 flex flex-row items-center justify-between">
@@ -331,7 +360,6 @@ export default function AdminPage() {
                             <h4 className="font-black text-sm text-slate-900 uppercase tracking-tight">{product.name}</h4>
                             <div className="flex items-center gap-3 mt-1">
                               <span className="text-sm font-black text-primary">৳ {product.price.toLocaleString()}</span>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{product.category}</span>
                               <Badge variant={product.stockStatus === 'In Stock' ? 'outline' : 'destructive'} className="text-[8px] h-4 py-0 px-2 rounded-full uppercase font-black">
                                 {product.stockStatus}
                               </Badge>
@@ -348,14 +376,56 @@ export default function AdminPage() {
                         </div>
                       </div>
                     ))}
-                    {(!products || products.length === 0) && (
-                      <div className="text-center py-20 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200">
-                        <History className="w-12 h-12 mx-auto text-slate-300 mb-4" />
-                        <p className="text-slate-400 font-black text-sm uppercase tracking-widest">No Inventory Records Detected</p>
-                      </div>
-                    )}
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="settings">
+          <div className="max-w-2xl mx-auto">
+            <Card className="bg-white border-slate-200 rounded-[2.5rem] shadow-sm overflow-hidden">
+              <CardHeader className="bg-slate-50 border-b border-slate-200 p-10 text-center">
+                <div className="mx-auto bg-slate-900 w-20 h-20 rounded-3xl flex items-center justify-center mb-6 shadow-xl">
+                  <SettingsIcon className="text-white w-10 h-10" />
+                </div>
+                <CardTitle className="text-2xl font-black text-slate-900 uppercase tracking-tight">Identity Settings</CardTitle>
+                <CardDescription className="text-slate-500 font-bold text-xs uppercase tracking-widest mt-2">Modify Store Branding & Assets</CardDescription>
+              </CardHeader>
+              <CardContent className="p-10 space-y-10">
+                <div className="space-y-6">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Store Logo (Primary)</Label>
+                  <div className="flex flex-col items-center gap-8 p-10 bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem]">
+                    <div className="w-48 h-48 bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-xl flex items-center justify-center relative group">
+                      {logoInput || settings?.logoUrl ? (
+                        <img src={logoInput || settings?.logoUrl} alt="Store Logo" className="object-contain w-full h-full p-4" />
+                      ) : (
+                        <div className="text-center p-6">
+                          <ImageIcon className="w-12 h-12 text-slate-200 mx-auto mb-3" />
+                          <p className="text-slate-300 text-[10px] font-black uppercase tracking-widest">No Assets Detected</p>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center backdrop-blur-sm">
+                        <Button variant="ghost" className="text-white font-black uppercase tracking-widest text-[10px]" onClick={() => document.getElementById('logo-upload')?.click()}>Replace Logo</Button>
+                      </div>
+                    </div>
+                    <input type="file" id="logo-upload" className="hidden" accept="image/*" onChange={handleLogoUpload} />
+                    <div className="text-center space-y-2">
+                      <p className="text-xs text-slate-500 font-bold uppercase tracking-tight">Standard PNG/JPG Accepted</p>
+                      <p className="text-[9px] text-slate-400 font-medium italic">Recommended size: 400x400px</p>
+                    </div>
+                  </div>
+                </div>
+
+                <Button 
+                  className="w-full h-16 bg-slate-900 hover:bg-primary text-white font-black rounded-2xl uppercase tracking-widest shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3" 
+                  onClick={saveLogo}
+                  disabled={isProcessing || !logoInput}
+                >
+                  {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <Save className="w-5 h-5" />}
+                  Synchronize Brand Assets
+                </Button>
               </CardContent>
             </Card>
           </div>
