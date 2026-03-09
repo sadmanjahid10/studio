@@ -2,8 +2,8 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
-import { ShoppingCart, Loader2, Plus, Info } from 'lucide-react';
+import Link from 'next/link';
+import { ShoppingCart, Loader2, Plus, Info, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +26,9 @@ export default function ProductGrid({ category }: ProductGridProps) {
     category === 'All' ? true : p.category === category
   );
 
-  const handleAddToCart = (productName: string) => {
+  const handleAddToCart = (e: React.MouseEvent, productName: string) => {
+    e.preventDefault();
+    e.stopPropagation();
     toast({
       title: "Added to Cart",
       description: `${productName} is now in your bag.`,
@@ -57,8 +59,8 @@ export default function ProductGrid({ category }: ProductGridProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 w-full pb-20">
       {filteredProducts.map((product) => (
-        <Card key={product.id} className="bg-white border-slate-200 shadow-sm rounded-2xl overflow-hidden group hover:shadow-xl hover:border-primary/20 transition-all duration-500">
-          <div className="relative aspect-[1/1] bg-slate-50 overflow-hidden">
+        <Card key={product.id} className="bg-white border-slate-200 shadow-sm rounded-2xl overflow-hidden group hover:shadow-xl hover:border-primary/20 transition-all duration-500 flex flex-col">
+          <Link href={`/products/${product.id}`} className="block relative aspect-square bg-slate-50 overflow-hidden">
             {product.imageUrls && product.imageUrls[0] ? (
               <img 
                 src={product.imageUrls[0]} 
@@ -76,26 +78,33 @@ export default function ProductGrid({ category }: ProductGridProps) {
                 {product.category}
               </Badge>
             </div>
+
+            <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <div className="bg-white text-slate-900 h-12 w-12 rounded-full flex items-center justify-center shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
+                <ArrowUpRight className="w-5 h-5" />
+              </div>
+            </div>
             
             {product.stockStatus === 'Out of Stock' && (
               <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex items-center justify-center">
                 <Badge variant="destructive" className="font-bold uppercase tracking-widest px-4 py-1.5 rounded-full">Sold Out</Badge>
               </div>
             )}
-          </div>
+          </Link>
 
-          <CardContent className="p-5 flex flex-col justify-between h-40">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 line-clamp-1 mb-1.5 group-hover:text-primary transition-colors">
+          <CardContent className="p-5 flex flex-col flex-1">
+            <Link href={`/products/${product.id}`} className="block mb-2">
+              <h3 className="text-base font-bold text-slate-900 line-clamp-1 mb-1 group-hover:text-primary transition-colors uppercase tracking-tight">
                 {product.name}
               </h3>
-              <p className="text-slate-500 text-xs line-clamp-2 leading-relaxed mb-3">
-                {product.description || "Premium quality hardware for enthusiasts."}
+              <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-3">
+                {product.category} Collection
               </p>
-            </div>
-            <div className="flex items-center justify-between mt-auto">
+            </Link>
+            
+            <div className="mt-auto flex items-center justify-between">
               <div className="flex flex-col">
-                <span className="text-xs text-slate-400 font-medium uppercase tracking-tighter">Starting at</span>
+                <span className="text-[8px] text-slate-400 font-black uppercase tracking-widest">Acquisition Value</span>
                 <p className="text-xl font-black text-slate-900 tracking-tight">
                   ৳ {product.price.toLocaleString()}
                 </p>
@@ -103,7 +112,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
               <Button 
                 className="h-10 w-10 rounded-full shadow-lg shadow-primary/10 hover:shadow-primary/30 transition-all"
                 disabled={product.stockStatus === 'Out of Stock'}
-                onClick={() => handleAddToCart(product.name)}
+                onClick={(e) => handleAddToCart(e, product.name)}
               >
                 <Plus className="w-5 h-5" />
               </Button>

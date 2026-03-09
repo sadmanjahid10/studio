@@ -1,0 +1,193 @@
+
+'use client';
+
+import React, { useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { 
+  ChevronLeft, 
+  ShoppingCart, 
+  ShieldCheck, 
+  Truck, 
+  RefreshCcw, 
+  Loader2,
+  Package,
+  ArrowRight
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { useToast } from '@/hooks/use-toast';
+
+export default function ProductDetailsPage() {
+  const { id } = useParams();
+  const router = useRouter();
+  const { toast } = useToast();
+  const db = useFirestore();
+  
+  const productRef = useMemoFirebase(() => doc(db, 'products', id as string), [db, id]);
+  const { data: product, isLoading } = useDoc(productRef);
+  
+  const [activeImage, setActiveImage] = useState(0);
+
+  const handleAddToCart = () => {
+    toast({
+      title: "Added to Cart",
+      description: `${product?.name} has been added to your bag.`,
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-white">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        <p className="mt-4 text-slate-400 font-bold text-xs uppercase tracking-widest">Loading Hardware...</p>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-white px-4 text-center">
+        <div className="bg-slate-50 p-6 rounded-full mb-6">
+          <Package className="w-12 h-12 text-slate-200" />
+        </div>
+        <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Record Not Found</h2>
+        <p className="text-slate-500 mt-2 max-w-xs mx-auto">The requested product could not be found in our database.</p>
+        <Button 
+          variant="outline" 
+          className="mt-8 rounded-full px-8 border-slate-200 font-black uppercase text-[10px] tracking-widest"
+          onClick={() => router.push('/')}
+        >
+          <ChevronLeft className="w-4 h-4 mr-2" /> Back to Store
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white min-h-screen pb-20">
+      <div className="container mx-auto px-4 py-8 md:py-12">
+        {/* Navigation */}
+        <button 
+          onClick={() => router.back()}
+          className="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors font-black text-[10px] uppercase tracking-widest mb-10 group"
+        >
+          <div className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center group-hover:border-primary/30 group-hover:bg-primary/5 transition-all">
+            <ChevronLeft className="w-4 h-4" />
+          </div>
+          Return to Inventory
+        </button>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+          {/* Visual Assets Section */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="relative aspect-square rounded-[2.5rem] overflow-hidden bg-slate-50 border border-slate-100 shadow-sm group">
+              {product.imageUrls?.[activeImage] ? (
+                <img 
+                  src={product.imageUrls[activeImage]} 
+                  alt={product.name}
+                  className="object-cover w-full h-full transition-transform duration-700 hover:scale-105"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <Package className="w-20 h-20 text-slate-100" />
+                </div>
+              )}
+              <div className="absolute top-6 left-6">
+                <Badge className="bg-white/90 backdrop-blur-md text-slate-900 border-none font-black px-4 py-1.5 rounded-full shadow-sm uppercase text-[10px] tracking-widest">
+                  {product.category}
+                </Badge>
+              </div>
+            </div>
+            
+            {/* Thumbnails */}
+            {product.imageUrls && product.imageUrls.length > 1 && (
+              <div className="grid grid-cols-4 gap-4">
+                {product.imageUrls.map((url, index) => (
+                  <button 
+                    key={index}
+                    onClick={() => setActiveImage(index)}
+                    className={`aspect-square rounded-2xl overflow-hidden border-2 transition-all ${
+                      activeImage === index ? 'border-primary shadow-lg shadow-primary/10' : 'border-slate-100 hover:border-slate-200 opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={url} alt="" className="object-cover w-full h-full" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Configuration & Info Section */}
+          <div className="lg:col-span-5 flex flex-col">
+            <div className="sticky top-24">
+              <div className="space-y-2 mb-6">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                  <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{product.stockStatus}</span>
+                </div>
+                <h1 className="text-4xl md:text-5xl font-black text-slate-900 uppercase tracking-tighter leading-none">
+                  {product.name}
+                </h1>
+                <p className="text-primary font-black text-3xl tracking-tighter pt-2">
+                  ৳ {product.price.toLocaleString()}
+                </p>
+              </div>
+
+              <p className="text-slate-500 font-medium leading-relaxed mb-8">
+                {product.description || "Experience the next level of precision hardware with this high-performance gadget, curated exclusively for the Dhaka Windows collection."}
+              </p>
+
+              <Separator className="bg-slate-100 mb-8" />
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+                <div className="flex flex-col gap-2">
+                  <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-primary border border-slate-100">
+                    <Truck className="w-5 h-5" />
+                  </div>
+                  <span className="text-[10px] font-black uppercase text-slate-900 tracking-widest">Fast Transit</span>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase leading-none">Global Coverage</span>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-primary border border-slate-100">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <span className="text-[10px] font-black uppercase text-slate-900 tracking-widest">Certified</span>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase leading-none">100% Authentic</span>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-primary border border-slate-100">
+                    <RefreshCcw className="w-5 h-5" />
+                  </div>
+                  <span className="text-[10px] font-black uppercase text-slate-900 tracking-widest">Support</span>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase leading-none">24/7 Hotline</span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-4">
+                <Button 
+                  onClick={handleAddToCart}
+                  disabled={product.stockStatus === 'Out of Stock'}
+                  className="w-full h-16 bg-slate-900 hover:bg-primary text-white font-black rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3 group"
+                >
+                  <ShoppingCart className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                  Initialize Acquisition
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+                
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center gap-4">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                    Direct pickup available at our Dhaka Headquarters
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
