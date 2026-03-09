@@ -22,10 +22,10 @@ export default function HomePage() {
     <div className="flex flex-col bg-slate-50">
       <HeroBanner />
       
-      <div className="container mx-auto px-4 mt-20">
-        <div className="flex flex-col gap-12">
+      <div className="container mx-auto px-4 mt-12 md:mt-20">
+        <div className="flex flex-col gap-8 md:gap-12">
           {/* Header Section */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-10 border-b border-slate-200">
+          <div className="flex flex-col gap-6 pb-6 md:pb-10 border-b border-slate-200">
             <div className="space-y-2">
               <div className="inline-block px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase tracking-widest mb-2">
                 Curated Selection
@@ -36,20 +36,22 @@ export default function HomePage() {
               <p className="text-slate-500 text-sm font-medium">Browse our exclusive range of precision hardware.</p>
             </div>
             
-            {/* Category Tabs */}
-            <Tabs defaultValue="All" onValueChange={setActiveCategory} className="w-full md:w-auto overflow-auto">
-              <TabsList className="bg-white border border-slate-200 p-1.5 h-14 rounded-2xl shadow-sm inline-flex w-full md:w-auto">
-                {categories.map((cat) => (
-                  <TabsTrigger 
-                    key={cat.name} 
-                    value={cat.name}
-                    className="data-[state=active]:bg-slate-900 data-[state=active]:text-white font-bold px-6 rounded-xl text-xs transition-all h-full flex items-center gap-2"
-                  >
-                    <cat.icon className="w-3.5 h-3.5" />
-                    {cat.name}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+            {/* Category Tabs with fixed horizontal scroll */}
+            <Tabs defaultValue="All" onValueChange={setActiveCategory} className="w-full">
+              <div className="overflow-x-auto pb-4 -mb-4 no-scrollbar">
+                <TabsList className="bg-white border border-slate-200 p-1.5 h-14 rounded-2xl shadow-sm inline-flex flex-nowrap w-max min-w-full sm:min-w-0">
+                  {categories.map((cat) => (
+                    <TabsTrigger 
+                      key={cat.name} 
+                      value={cat.name}
+                      className="data-[state=active]:bg-slate-900 data-[state=active]:text-white font-bold px-6 rounded-xl text-xs transition-all h-full flex items-center gap-2 whitespace-nowrap"
+                    >
+                      <cat.icon className="w-3.5 h-3.5" />
+                      {cat.name}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
             </Tabs>
           </div>
 
@@ -59,13 +61,13 @@ export default function HomePage() {
       </div>
 
       {/* Modern Newsletter CTA */}
-      <div className="bg-white border-t border-slate-200 py-24 mt-20">
+      <div className="bg-white border-t border-slate-200 py-16 md:py-24 mt-20">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto bg-slate-900 rounded-[2.5rem] p-10 md:p-20 relative overflow-hidden shadow-2xl">
+          <div className="max-w-4xl mx-auto bg-slate-900 rounded-[2.5rem] p-8 md:p-20 relative overflow-hidden shadow-2xl">
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
             <div className="relative z-10 text-center flex flex-col items-center">
-              <h3 className="text-3xl md:text-5xl font-black text-white mb-4 uppercase tracking-tighter">Stay Ahead of the Curve</h3>
-              <p className="text-slate-400 mb-10 text-base md:text-lg max-w-lg mx-auto">Join our inner circle for exclusive early-access drops and elite tech updates.</p>
+              <h3 className="text-2xl md:text-5xl font-black text-white mb-4 uppercase tracking-tighter">Stay Ahead of the Curve</h3>
+              <p className="text-slate-400 mb-8 md:mb-10 text-sm md:text-lg max-w-lg mx-auto">Join our inner circle for exclusive early-access drops and elite tech updates.</p>
               <div className="flex flex-col sm:flex-row gap-3 w-full max-w-md">
                 <input 
                   className="flex-1 bg-white/10 border border-white/20 rounded-2xl px-6 text-sm text-white placeholder:text-slate-500 h-14 outline-none focus:border-primary transition-all" 
