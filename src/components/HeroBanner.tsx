@@ -6,29 +6,36 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
-import { ChevronRight, ArrowUpRight } from 'lucide-react';
-
-const banners = [
-  {
-    id: 1,
-    title: 'The Future of Personal Tech',
-    subtitle: 'Discover high-performance gadgets and premium hardware curated for modern enthusiasts.',
-    image: 'https://picsum.photos/seed/techwhite/1920/1080',
-    hint: 'modern technology'
-  },
-  {
-    id: 2,
-    title: 'Precision Engineered Mods',
-    subtitle: 'Experience the next level of smart electronics and elite vaping hardware.',
-    image: 'https://picsum.photos/seed/gadgetwhite/1920/1080',
-    hint: 'luxury electronics'
-  }
-];
+import { ChevronRight, ArrowUpRight, Loader2 } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function HeroBanner() {
   const plugin = React.useRef(
     Autoplay({ delay: 6000, stopOnInteraction: true })
   );
+
+  const db = useFirestore();
+  const bannersRef = useMemoFirebase(() => collection(db, 'banners'), [db]);
+  const { data: banners, isLoading } = useCollection(bannersRef);
+
+  if (isLoading) {
+    return (
+      <div className="h-[450px] md:h-[650px] w-full flex items-center justify-center bg-slate-50">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // Default banners if none uploaded
+  const displayBanners = banners && banners.length > 0 ? banners : [
+    {
+      id: 'default-1',
+      title: 'The Future of Personal Tech',
+      subtitle: 'Discover high-performance gadgets and premium hardware curated for modern enthusiasts.',
+      imageUrl: 'https://picsum.photos/seed/tech/1920/1080'
+    }
+  ];
 
   return (
     <section className="relative w-full overflow-hidden bg-white">
@@ -37,12 +44,12 @@ export default function HeroBanner() {
         className="w-full"
       >
         <CarouselContent>
-          {banners.map((banner) => (
+          {displayBanners.map((banner) => (
             <CarouselItem key={banner.id}>
               <div className="relative h-[450px] md:h-[650px] w-full flex items-center bg-slate-50">
                 <div className="absolute inset-0 z-0">
                   <img
-                    src={banner.image}
+                    src={banner.imageUrl}
                     alt={banner.title}
                     className="object-cover w-full h-full opacity-70"
                   />
@@ -53,7 +60,7 @@ export default function HeroBanner() {
                   <div className="max-w-xl animate-fade-in">
                     <div className="flex items-center gap-2 mb-6">
                       <span className="h-px w-8 bg-primary"></span>
-                      <span className="text-primary font-bold tracking-[0.2em] uppercase text-[10px]">Premium Inventory 2024</span>
+                      <span className="text-primary font-bold tracking-[0.2em] uppercase text-[10px]">Featured Inventory 2024</span>
                     </div>
                     <h1 className="text-5xl md:text-7xl font-black tracking-tighter text-slate-900 mb-6 leading-[0.95]">
                       {banner.title}

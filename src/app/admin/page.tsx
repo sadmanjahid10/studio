@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Facebook, Instagram, Twitter, Mail, Phone, MapPin } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Facebook, Instagram, Twitter, Mail, Phone, MapPin, Monitor } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -30,12 +30,17 @@ export default function AdminPage() {
   const { toast } = useToast();
   const db = useFirestore();
 
+  // Firestore Refs
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products, isLoading: productsLoading } = useCollection(productsRef);
+
+  const bannersRef = useMemoFirebase(() => collection(db, 'banners'), [db]);
+  const { data: banners, isLoading: bannersLoading } = useCollection(bannersRef);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
+  // States
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -44,6 +49,13 @@ export default function AdminPage() {
     imageUrls: ['', '', '', ''],
     description: '',
     inStock: true
+  });
+
+  const [bannerEditingId, setBannerEditingId] = useState<string | null>(null);
+  const [bannerFormData, setBannerFormData] = useState({
+    title: '',
+    subtitle: '',
+    imageUrl: ''
   });
 
   const [siteSettings, setSiteSettings] = useState({
@@ -72,6 +84,7 @@ export default function AdminPage() {
     }
   }, [settings]);
 
+  // Handlers
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (pin === '1234') {
@@ -87,11 +100,6 @@ export default function AdminPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 800 * 1024) {
-      toast({ variant: "destructive", title: "File too large", description: "Maximum 800KB allowed." });
-      return;
-    }
-
     setIsProcessing(true);
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -102,6 +110,25 @@ export default function AdminPage() {
       setIsProcessing(false);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleBannerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsProcessing(true);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      setBannerFormData({ ...bannerFormData, imageUrlUrl: base64String });
+      setIsProcessing(false);
+    };
+    reader.readAsDataURL(file);
+    // Note: Typo in original logic, fixing to imageUrl
+    reader.onloadend = () => {
+      setBannerFormData({ ...bannerFormData, imageUrl: reader.result as string });
+      setIsProcessing(false);
+    };
   };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -161,6 +188,51 @@ export default function AdminPage() {
 
     setEditingId(null);
     setFormData({ name: '', category: 'Vapes', price: '', imageUrls: ['', '', '', ''], description: '', inStock: true });
+  };
+
+  const handleSaveBanner = () => {
+    if (!bannerFormData.title || !bannerFormData.imageUrl) {
+      toast({ variant: "destructive", title: "Missing Fields", description: "Title and Image are required for banners." });
+      return;
+    }
+
+    const bannerData = {
+      title: bannerFormData.title,
+      subtitle: bannerFormData.subtitle,
+      imageUrl: bannerFormData.imageUrl,
+      updatedAt: new Date().toISOString()
+    };
+
+    if (bannerEditingId) {
+      const docRef = doc(db, 'banners', bannerEditingId);
+      updateDocumentNonBlocking(docRef, bannerData);
+      toast({ title: "Banner Updated" });
+    } else {
+      const newId = crypto.randomUUID();
+      const docRef = doc(db, 'banners', newId);
+      setDocumentNonBlocking(docRef, { ...bannerData, id: newId }, { merge: true });
+      toast({ title: "Banner Added" });
+    }
+
+    setBannerEditingId(null);
+    setBannerFormData({ title: '', subtitle: '', imageUrl: '' });
+  };
+
+  const handleEditBanner = (banner: any) => {
+    setBannerEditingId(banner.id);
+    setBannerFormData({
+      title: banner.title,
+      subtitle: banner.subtitle || '',
+      imageUrl: banner.imageUrl
+    });
+  };
+
+  const handleDeleteBanner = (id: string) => {
+    if (confirm('Delete this banner?')) {
+      const docRef = doc(db, 'banners', id);
+      deleteDocumentNonBlocking(docRef);
+      toast({ title: "Banner Removed" });
+    }
   };
 
   const handleEdit = (product: any) => {
@@ -243,6 +315,9 @@ export default function AdminPage() {
           <TabsTrigger value="inventory" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
             <Package className="w-4 h-4" /> Inventory
           </TabsTrigger>
+          <TabsTrigger value="banners" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
+            <Monitor className="w-4 h-4" /> Banners
+          </TabsTrigger>
           <TabsTrigger value="settings" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
             <SettingsIcon className="w-4 h-4" /> Branding & Footer
           </TabsTrigger>
@@ -252,7 +327,6 @@ export default function AdminPage() {
         </TabsList>
 
         <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Inventory content same as before but ensured to be in sync */}
           <div className="lg:col-span-4">
             <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm sticky top-24 overflow-hidden">
               <CardHeader className="bg-slate-50 border-b border-slate-200 p-8">
@@ -407,9 +481,92 @@ export default function AdminPage() {
           </div>
         </TabsContent>
 
+        <TabsContent value="banners" className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-4">
+            <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm sticky top-24 overflow-hidden">
+              <CardHeader className="bg-slate-50 border-b border-slate-200 p-8">
+                <CardTitle className="text-xl font-black uppercase tracking-tight text-slate-900 flex items-center gap-3">
+                  <Monitor className="w-5 h-5 text-primary" />
+                  {bannerEditingId ? 'Modify Banner' : 'New Banner'}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-8 space-y-6">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Banner Title</Label>
+                  <Input 
+                    value={bannerFormData.title}
+                    onChange={(e) => setBannerFormData({...bannerFormData, title: e.target.value})}
+                    placeholder="e.g., The Future of Personal Tech" 
+                    className="bg-slate-50 h-12 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Subtitle</Label>
+                  <Textarea 
+                    value={bannerFormData.subtitle}
+                    onChange={(e) => setBannerFormData({...bannerFormData, subtitle: e.target.value})}
+                    placeholder="Discover high-performance gadgets..." 
+                    className="bg-slate-50 h-20 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-3">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Banner Image</Label>
+                  <div className="relative aspect-video bg-slate-100 border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center overflow-hidden group">
+                    {bannerFormData.imageUrl ? (
+                      <>
+                        <img src={bannerFormData.imageUrl} alt="Banner" className="object-cover w-full h-full" />
+                        <button onClick={() => setBannerFormData({...bannerFormData, imageUrl: ''})} className="absolute inset-0 bg-red-600/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all text-white"><X className="w-5 h-5" /></button>
+                      </>
+                    ) : (
+                      <button onClick={() => document.getElementById('banner-file')?.click()} className="text-slate-400 hover:text-primary transition-all flex flex-col items-center gap-2">
+                        <Plus className="w-8 h-8" />
+                        <span className="text-[10px] font-bold uppercase tracking-widest">Upload Image</span>
+                      </button>
+                    )}
+                    <input type="file" id="banner-file" className="hidden" accept="image/*" onChange={handleBannerFileChange} />
+                  </div>
+                </div>
+                <Button className="w-full h-14 bg-slate-900 hover:bg-primary text-white font-black rounded-xl uppercase tracking-widest transition-all" onClick={handleSaveBanner}>
+                  {bannerEditingId ? 'Update Banner' : 'Publish Banner'}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="lg:col-span-8">
+            <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm">
+              <CardHeader className="p-8">
+                <CardTitle className="text-xl font-black uppercase tracking-tight text-slate-900">Active Banners</CardTitle>
+              </CardHeader>
+              <CardContent className="p-8 space-y-4">
+                {bannersLoading ? (
+                  <Loader2 className="animate-spin mx-auto text-primary" />
+                ) : (
+                  banners?.map((banner) => (
+                    <div key={banner.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 group">
+                      <div className="flex items-center gap-4">
+                        <div className="w-24 h-16 bg-white rounded-lg overflow-hidden border border-slate-200">
+                          <img src={banner.imageUrl} alt="" className="object-cover w-full h-full" />
+                        </div>
+                        <div>
+                          <h4 className="font-black text-sm text-slate-900">{banner.title}</h4>
+                          <p className="text-xs text-slate-500 line-clamp-1">{banner.subtitle}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl" onClick={() => handleEditBanner(banner)}><Edit2 className="w-4 h-4" /></Button>
+                        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-red-500 hover:text-red-600" onClick={() => handleDeleteBanner(banner.id)}><Trash2 className="w-4 h-4" /></Button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
         <TabsContent value="settings">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-            {/* Logo Section */}
             <Card className="bg-white border-slate-200 rounded-[2.5rem] shadow-sm overflow-hidden">
               <CardHeader className="bg-slate-50 border-b border-slate-200 p-8 text-center">
                 <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Identity & Logo</CardTitle>
@@ -444,7 +601,6 @@ export default function AdminPage() {
               </CardContent>
             </Card>
 
-            {/* Social & Contact Section */}
             <Card className="bg-white border-slate-200 rounded-[2.5rem] shadow-sm overflow-hidden">
               <CardHeader className="bg-slate-50 border-b border-slate-200 p-8 text-center">
                 <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Socials & Contact</CardTitle>

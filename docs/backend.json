@@ -66,6 +66,18 @@
         "email": { "type": "string" }
       }
     },
+    "Banner": {
+      "title": "Banner",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "imageUrl", "title"]
+    },
     "Order": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Order",
@@ -147,6 +159,16 @@
             "$ref": "#/backend/entities/SiteSettings"
           },
           "description": "Stores site-wide settings like logo and footer info."
+        }
+      },
+      {
+        "path": "/banners/{bannerId}",
+        "definition": {
+          "entityName": "Banner",
+          "schema": {
+            "$ref": "#/backend/entities/Banner"
+          },
+          "description": "Stores hero banners."
         }
       },
       {
