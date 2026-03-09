@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Lock, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,7 +15,7 @@ import {
   useFirestore, 
   useCollection, 
   useMemoFirebase,
-  addDocumentNonBlocking, 
+  setDocumentNonBlocking,
   updateDocumentNonBlocking, 
   deleteDocumentNonBlocking 
 } from '@/firebase';
@@ -61,9 +60,13 @@ export default function AdminPage() {
     }
 
     const productData = {
-      ...formData,
+      name: formData.name,
+      category: formData.category,
       price: Number(formData.price),
-      stockStatus: formData.inStock ? 'In Stock' : 'Out of Stock'
+      imageUrl: formData.imageUrl,
+      description: formData.description,
+      stockStatus: formData.inStock ? 'In Stock' : 'Out of Stock',
+      updatedAt: new Date().toISOString()
     };
 
     if (editingId) {
@@ -71,7 +74,10 @@ export default function AdminPage() {
       updateDocumentNonBlocking(docRef, productData);
       toast({ title: "Updated", description: "Product updated successfully." });
     } else {
-      addDocumentNonBlocking(productsRef, { ...productData, id: crypto.randomUUID() });
+      const newId = crypto.randomUUID();
+      const docRef = doc(db, 'products', newId);
+      // Using setDocumentNonBlocking to ensure the ID matches our generated one
+      setDocumentNonBlocking(docRef, { ...productData, id: newId }, { merge: true });
       toast({ title: "Saved", description: "Product added to inventory." });
     }
 
@@ -228,8 +234,8 @@ export default function AdminPage() {
                       setFormData({ name: '', category: 'Vapes', price: '', imageUrl: '', description: '', inStock: true });
                     }}>Cancel</Button>
                   )}
-                  <Button className="flex-1 bg-primary hover:bg-primary/90" onClick={handleSaveProduct}>
-                    {editingId ? 'Update' : 'Save'} Product
+                  <Button className="w-full bg-primary hover:bg-primary/90 font-bold" onClick={handleSaveProduct}>
+                    {editingId ? 'Update Product' : 'Save Product'}
                   </Button>
                 </div>
               </CardContent>
@@ -242,28 +248,30 @@ export default function AdminPage() {
               ) : products?.length === 0 ? (
                 <p className="text-slate-500 text-center py-12">No products found.</p>
               ) : (
-                products?.map((product) => (
-                  <div key={product.id} className="bg-slate-900 border border-slate-800 p-4 rounded-lg flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                      <div className="w-16 h-16 bg-slate-800 rounded-md overflow-hidden flex-shrink-0">
-                        <img src={product.imageUrl} className="object-cover w-full h-full" alt={product.name} />
+                <div className="grid grid-cols-1 gap-4">
+                  {products?.map((product) => (
+                    <div key={product.id} className="bg-slate-900 border border-slate-800 p-4 rounded-lg flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 bg-slate-800 rounded-md overflow-hidden flex-shrink-0">
+                          <img src={product.imageUrl} className="object-cover w-full h-full" alt={product.name} />
+                        </div>
+                        <div>
+                          <h4 className="font-bold">{product.name}</h4>
+                          <p className="text-primary font-black">৳ {product.price.toLocaleString()}</p>
+                          <Badge className="bg-slate-800 text-[10px] h-5 mt-1">{product.category}</Badge>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="font-bold">{product.name}</h4>
-                        <p className="text-primary font-black">৳ {product.price.toLocaleString()}</p>
-                        <Badge className="bg-slate-800 text-[10px] h-5 mt-1">{product.category}</Badge>
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="icon" className="text-slate-400 hover:text-primary" onClick={() => handleEdit(product)}>
+                          <Edit2 className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" onClick={() => handleDelete(product.id)}>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button variant="ghost" size="icon" className="text-slate-400" onClick={() => handleEdit(product)}>
-                        <Edit2 className="w-4 h-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(product.id)}>
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </div>
           </div>
@@ -277,7 +285,7 @@ export default function AdminPage() {
             <CardContent>
               <div className="text-center py-12 text-slate-500">
                 <ShoppingBag className="w-16 h-16 mx-auto mb-4 opacity-10" />
-                <p>Order management coming soon.</p>
+                <p>Order management feature is ready to be implemented.</p>
               </div>
             </CardContent>
           </Card>

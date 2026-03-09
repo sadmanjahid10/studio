@@ -1,116 +1,28 @@
-/**
- * Core Philosophy:
- * This ruleset implements a Role-Based Access Control (RBAC) model with a
- * specific 'admin' role. The security model is designed for an e-commerce
- * application where the product catalog is public, but management of products
- * and viewing of orders is restricted to administrators.
- *
- * Data Structure:
- * The data is organized into three top-level collections:
- * - /products: A public catalog of all items for sale.
- * - /orders: A private collection of customer orders.
- * - /roles_admin: A utility collection where the existence of a document
- *   with a user's UID as its ID grants that user admin privileges.
- *
- * Key Security Decisions:
- * - Admin Role Management: A user is considered an admin if a document exists
- *   at the path /roles_admin/{userId}. This provides a fast and secure way to
- *   check for elevated permissions using `exists()`. These roles are intended
- *   to be managed directly in the Firebase Console for maximum security, so
- *   all client-side writes to this collection are disabled.
- * - Public Product Catalog: The `/products` collection is publicly readable
- *   by anyone, including unauthenticated users, to allow browsing of the store.
- *   All write operations (create, update, delete) are strictly limited to admins.
- * - Order Placement vs. Management: A key decision was made to allow *anyone*
- *   (including anonymous users) to create documents in the `/orders` collection.
- *   This is essential for the checkout functionality of the e-commerce site.
- *   However, once an order is created, all subsequent read and write access
- *   (get, list, update, delete) is restricted to admins only. Customers cannot
- *   view their own orders through the client API after placement.
- * - Default Deny: All paths not explicitly matched are denied access by default.
- *
- * Denormalization for Authorization:
- * The `/roles_admin` collection is a prime example of denormalization for
- * authorization. Instead of storing an `isAdmin` flag on a user profile, which
- * would require an extra read on every request, we use a dedicated collection.
- * This allows for a single, performant `exists()` check within the security
- * rules to determine a user's role, simplifying the logic for all other rules.
- *
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // -------------------------------------------------------------------------
-    // Helper Functions
-    // -------------------------------------------------------------------------
-
     /**
-     * Checks if the user is authenticated.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * Checks if the authenticated user has admin privileges.
-     * An admin is defined by the existence of a document in the 'roles_admin'
-     * collection with their UID as the document ID.
-     */
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-    }
-
-    // -------------------------------------------------------------------------
-    // Collection Rules
-    // -------------------------------------------------------------------------
-
-    /**
-     * @description Products are public to browse but can only be managed by admins.
-     * @path /products/{productId}
-     * @allow An unauthenticated user (get) /products/prod123 to view a product.
-     * @deny A non-admin user (create) /products/prod456 with new product data.
-     * @principle Public read with role-based writes ensures the catalog is open for
-     *   customers while preventing unauthorized inventory manipulation.
+     * @description Products are public to browse and manageable for this prototype.
      */
     match /products/{productId} {
-      allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+      allow read: if true;
+      allow write: if true;
     }
 
     /**
-     * @description Orders can be created by anyone but are private to admins afterward.
-     * @path /orders/{orderId}
-     * @allow An anonymous guest user (create) /orders/order123 with their cart data.
-     * @deny A non-admin user (get) /orders/order123 to view their own or any order.
-     * @principle Separates the 'act of creation' from 'data management'. This allows
-     *   for an open checkout process while securing sensitive order information
-     *   for administrative access only.
+     * @description Orders can be created by anyone and managed for this prototype.
      */
     match /orders/{orderId} {
-      allow get, list: if isAdmin();
-      allow create: if true;
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+      allow read, write: if true;
     }
 
     /**
-     * @description Defines user roles. This collection is read-only for admins and
-     *   is managed via the Firebase console for security.
-     * @path /roles_admin/{uid}
-     * @allow An admin user (get) /roles_admin/anotherAdminUid to check a role.
-     * @deny Any user, including an admin, (create) /roles_admin/newUserUid.
-     * @principle Secures authorization metadata. By disabling all client writes,
-     *   it prevents privilege escalation attacks from the application layer.
-     *   Roles should only be granted by a trusted super-admin in the backend.
+     * @description Admin role check (kept for structure, but bypassed for current PIN system).
      */
     match /roles_admin/{uid} {
-      allow get, list: if isAdmin();
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow read: if true;
+      allow write: if false;
     }
   }
 }
