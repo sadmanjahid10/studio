@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -7,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import Navbar from "@/components/Navbar";
 import AgeVerificationModal from "@/components/AgeVerificationModal";
 import Footer from "@/components/Footer";
+import { CartProvider } from "@/hooks/use-cart";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -24,11 +24,13 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.className} min-h-screen bg-slate-50`}>
         <FirebaseClientProvider>
-          <Navbar />
-          <AgeVerificationModal />
-          <main className="min-h-[70vh]">{children}</main>
-          <Footer />
-          <Toaster />
+          <CartProvider>
+            <Navbar />
+            <AgeVerificationModal />
+            <main className="min-h-[70vh]">{children}</main>
+            <Footer />
+            <Toaster />
+          </CartProvider>
         </FirebaseClientProvider>
       </body>
     </html>

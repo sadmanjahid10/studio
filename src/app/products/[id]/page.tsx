@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -13,18 +12,21 @@ import {
   RefreshCcw, 
   Loader2,
   Package,
-  ArrowRight
+  ArrowRight,
+  Zap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
+import { useCart } from '@/hooks/use-cart';
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
   const { toast } = useToast();
   const db = useFirestore();
+  const { addToCart } = useCart();
   
   const productRef = useMemoFirebase(() => doc(db, 'products', id as string), [db, id]);
   const { data: product, isLoading } = useDoc(productRef);
@@ -32,10 +34,30 @@ export default function ProductDetailsPage() {
   const [activeImage, setActiveImage] = useState(0);
 
   const handleAddToCart = () => {
+    if (!product) return;
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      image: product.imageUrls?.[0] || ''
+    });
     toast({
       title: "Added to Cart",
-      description: `${product?.name} has been added to your bag.`,
+      description: `${product.name} has been added to your bag.`,
     });
+  };
+
+  const handleBuyNow = () => {
+    if (!product) return;
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      image: product.imageUrls?.[0] || ''
+    });
+    router.push('/checkout');
   };
 
   if (isLoading) {
@@ -170,10 +192,19 @@ export default function ProductDetailsPage() {
                 <Button 
                   onClick={handleAddToCart}
                   disabled={product.stockStatus === 'Out of Stock'}
-                  className="w-full h-16 bg-slate-900 hover:bg-primary text-white font-black rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3 group"
+                  className="w-full h-16 bg-white border-2 border-slate-900 text-slate-900 hover:bg-slate-50 font-black rounded-2xl uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-3 group"
                 >
                   <ShoppingCart className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  Initialize Acquisition
+                  Add to Cart
+                </Button>
+
+                <Button 
+                  onClick={handleBuyNow}
+                  disabled={product.stockStatus === 'Out of Stock'}
+                  className="w-full h-16 bg-slate-900 hover:bg-primary text-white font-black rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3 group"
+                >
+                  <Zap className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                  Buy Now
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
                 

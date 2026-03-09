@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -15,23 +14,22 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
+import { useCart } from '@/hooks/use-cart';
+import Link from 'next/link';
 
 export default function CartDrawer() {
-  // Dummy cart data for logic representation
-  const cartItems = [
-    { id: 1, name: 'GeekVape L200 Mod', price: 6500, quantity: 1, image: 'https://picsum.photos/seed/vape1/100/100' },
-  ];
-
-  const total = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+  const { cart, removeFromCart, updateQuantity, totalPrice, totalItems } = useCart();
 
   return (
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="relative hover:bg-slate-100 rounded-full h-10 w-10">
           <ShoppingBag className="w-5 h-5 text-slate-700" />
-          <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] font-black text-white shadow-lg shadow-primary/30">
-            {cartItems.length}
-          </span>
+          {totalItems > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] font-black text-white shadow-lg shadow-primary/30">
+              {totalItems}
+            </span>
+          )}
         </Button>
       </SheetTrigger>
       <SheetContent className="bg-white border-l border-slate-200 w-full sm:max-w-md flex flex-col p-8">
@@ -44,9 +42,9 @@ export default function CartDrawer() {
         <Separator className="bg-slate-100" />
 
         <ScrollArea className="flex-1 mt-8">
-          {cartItems.length > 0 ? (
+          {cart.length > 0 ? (
             <div className="flex flex-col gap-5">
-              {cartItems.map((item) => (
+              {cart.map((item) => (
                 <div key={item.id} className="flex gap-5 p-4 rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:shadow-sm transition-all">
                   <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-white border border-slate-100 shadow-sm">
                     <img src={item.image} alt={item.name} className="object-cover h-full w-full" />
@@ -58,11 +56,11 @@ export default function CartDrawer() {
                     </div>
                     <div className="flex items-center justify-between mt-3">
                       <div className="flex items-center gap-4 bg-white border border-slate-100 rounded-xl px-3 py-1.5 shadow-sm">
-                        <button className="text-slate-400 hover:text-primary transition-colors"><Minus className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => updateQuantity(item.id, -1)} className="text-slate-400 hover:text-primary transition-colors"><Minus className="w-3.5 h-3.5" /></button>
                         <span className="text-xs font-black w-4 text-center text-slate-900">{item.quantity}</span>
-                        <button className="text-slate-400 hover:text-primary transition-colors"><Plus className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => updateQuantity(item.id, 1)} className="text-slate-400 hover:text-primary transition-colors"><Plus className="w-3.5 h-3.5" /></button>
                       </div>
-                      <button className="text-slate-300 hover:text-red-500 transition-colors p-2 rounded-lg hover:bg-red-50">
+                      <button onClick={() => removeFromCart(item.id)} className="text-slate-300 hover:text-red-500 transition-colors p-2 rounded-lg hover:bg-red-50">
                         <Trash2 className="w-4.5 h-4.5" />
                       </button>
                     </div>
@@ -86,14 +84,16 @@ export default function CartDrawer() {
             <div className="flex justify-between items-end">
               <div>
                 <span className="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-1 block">Total Value</span>
-                <span className="text-slate-900 font-black text-3xl tracking-tighter">৳ {total.toLocaleString()}</span>
+                <span className="text-slate-900 font-black text-3xl tracking-tighter">৳ {totalPrice.toLocaleString()}</span>
               </div>
               <Badge className="bg-slate-50 text-slate-500 border-slate-100 px-3 py-1 font-bold">BDT (Taka)</Badge>
             </div>
-            <Button className="w-full bg-slate-900 hover:bg-primary text-white font-black h-16 rounded-[1.25rem] text-sm uppercase tracking-widest shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3">
-              Proceed to Secure Checkout
-              <ArrowRight className="w-4 h-4" />
-            </Button>
+            <Link href="/checkout" className="block w-full">
+              <Button disabled={cart.length === 0} className="w-full bg-slate-900 hover:bg-primary text-white font-black h-16 rounded-[1.25rem] text-sm uppercase tracking-widest shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3">
+                Proceed to Secure Checkout
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
           </div>
         </SheetFooter>
       </SheetContent>

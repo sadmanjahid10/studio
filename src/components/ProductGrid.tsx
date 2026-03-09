@@ -1,15 +1,16 @@
-
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
-import { ShoppingCart, Loader2, Plus, Info, ArrowUpRight } from 'lucide-react';
+import { ShoppingCart, Loader2, Plus, Info, ArrowUpRight, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
+import { useCart } from '@/hooks/use-cart';
+import { useRouter } from 'next/navigation';
 
 interface ProductGridProps {
   category: string;
@@ -18,6 +19,8 @@ interface ProductGridProps {
 export default function ProductGrid({ category }: ProductGridProps) {
   const { toast } = useToast();
   const db = useFirestore();
+  const { addToCart } = useCart();
+  const router = useRouter();
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products, isLoading } = useCollection(productsRef);
@@ -26,13 +29,33 @@ export default function ProductGrid({ category }: ProductGridProps) {
     category === 'All' ? true : p.category === category
   );
 
-  const handleAddToCart = (e: React.MouseEvent, productName: string) => {
+  const handleAddToCart = (e: React.MouseEvent, product: any) => {
     e.preventDefault();
     e.stopPropagation();
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      image: product.imageUrls?.[0] || ''
+    });
     toast({
       title: "Added to Cart",
-      description: `${productName} is now in your bag.`,
+      description: `${product.name} is now in your bag.`,
     });
+  };
+
+  const handleBuyNow = (e: React.MouseEvent, product: any) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      image: product.imageUrls?.[0] || ''
+    });
+    router.push('/checkout');
   };
 
   if (isLoading) {
@@ -102,19 +125,31 @@ export default function ProductGrid({ category }: ProductGridProps) {
               </p>
             </Link>
             
-            <div className="mt-auto flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-[8px] text-slate-400 font-black uppercase tracking-widest">Acquisition Value</span>
-                <p className="text-xl font-black text-slate-900 tracking-tight">
-                  ৳ {product.price.toLocaleString()}
-                </p>
+            <div className="mt-auto flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <div className="flex flex-col">
+                  <span className="text-[8px] text-slate-400 font-black uppercase tracking-widest">Acquisition Value</span>
+                  <p className="text-xl font-black text-slate-900 tracking-tight">
+                    ৳ {product.price.toLocaleString()}
+                  </p>
+                </div>
+                <Button 
+                  className="h-10 w-10 rounded-full shadow-lg shadow-primary/10 hover:shadow-primary/30 transition-all"
+                  disabled={product.stockStatus === 'Out of Stock'}
+                  onClick={(e) => handleAddToCart(e, product)}
+                >
+                  <Plus className="w-5 h-5" />
+                </Button>
               </div>
+              
               <Button 
-                className="h-10 w-10 rounded-full shadow-lg shadow-primary/10 hover:shadow-primary/30 transition-all"
+                variant="outline"
+                className="w-full h-10 border-slate-200 rounded-xl font-black uppercase tracking-widest text-[9px] hover:bg-slate-900 hover:text-white transition-all group/buy"
                 disabled={product.stockStatus === 'Out of Stock'}
-                onClick={(e) => handleAddToCart(e, product.name)}
+                onClick={(e) => handleBuyNow(e, product)}
               >
-                <Plus className="w-5 h-5" />
+                <Zap className="w-3 h-3 mr-2 group-hover/buy:text-primary" />
+                Buy Instantly
               </Button>
             </div>
           </CardContent>

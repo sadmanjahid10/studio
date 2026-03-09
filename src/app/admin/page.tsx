@@ -1,8 +1,7 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Facebook, Instagram, Twitter, Mail, Phone, MapPin, Monitor } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Facebook, Instagram, Twitter, Mail, Phone, MapPin, Monitor, CheckCircle2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -36,6 +35,9 @@ export default function AdminPage() {
 
   const bannersRef = useMemoFirebase(() => collection(db, 'banners'), [db]);
   const { data: banners, isLoading: bannersLoading } = useCollection(bannersRef);
+
+  const ordersRef = useMemoFirebase(() => collection(db, 'orders'), [db]);
+  const { data: orders, isLoading: ordersLoading } = useCollection(ordersRef);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -120,15 +122,10 @@ export default function AdminPage() {
     const reader = new FileReader();
     reader.onloadend = () => {
       const base64String = reader.result as string;
-      setBannerFormData({ ...bannerFormData, imageUrlUrl: base64String });
+      setBannerFormData({ ...bannerFormData, imageUrl: base64String });
       setIsProcessing(false);
     };
     reader.readAsDataURL(file);
-    // Note: Typo in original logic, fixing to imageUrl
-    reader.onloadend = () => {
-      setBannerFormData({ ...bannerFormData, imageUrl: reader.result as string });
-      setIsProcessing(false);
-    };
   };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -178,12 +175,12 @@ export default function AdminPage() {
     if (editingId) {
       const docRef = doc(db, 'products', editingId);
       updateDocumentNonBlocking(docRef, productData);
-      toast({ title: "Product Updated", description: "Changes saved to database." });
+      toast({ title: "Product Updated" });
     } else {
       const newId = crypto.randomUUID();
       const docRef = doc(db, 'products', newId);
       setDocumentNonBlocking(docRef, { ...productData, id: newId }, { merge: true });
-      toast({ title: "Product Created", description: "New item added to inventory." });
+      toast({ title: "Product Created" });
     }
 
     setEditingId(null);
@@ -216,6 +213,12 @@ export default function AdminPage() {
 
     setBannerEditingId(null);
     setBannerFormData({ title: '', subtitle: '', imageUrl: '' });
+  };
+
+  const handleOrderStatusUpdate = (orderId: string, newStatus: string) => {
+    const docRef = doc(db, 'orders', orderId);
+    updateDocumentNonBlocking(docRef, { status: newStatus });
+    toast({ title: "Status Synchronized", description: `Order ${orderId.slice(0, 8)} updated to ${newStatus}.` });
   };
 
   const handleEditBanner = (banner: any) => {
@@ -253,7 +256,7 @@ export default function AdminPage() {
     if (confirm('Delete this product permanently?')) {
       const docRef = doc(db, 'products', id);
       deleteDocumentNonBlocking(docRef);
-      toast({ title: "Deleted", description: "Record removed successfully." });
+      toast({ title: "Deleted" });
     }
   };
 
@@ -656,13 +659,94 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="orders">
-          <div className="text-center py-32 bg-white border border-slate-200 rounded-[3rem] shadow-sm">
-            <div className="bg-slate-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8 border border-slate-100 shadow-inner">
-              <ShoppingBag className="w-10 h-10 text-slate-300" />
+          {ordersLoading ? (
+            <div className="flex flex-col items-center justify-center py-32">
+              <Loader2 className="animate-spin text-primary w-10 h-10 mb-4" />
+              <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Syncing Orders...</p>
             </div>
-            <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Vault Empty</h3>
-            <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2 max-w-xs mx-auto">No transaction records have been logged in the system yet.</p>
-          </div>
+          ) : orders && orders.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6">
+              {orders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((order) => (
+                <Card key={order.id} className="bg-white border-slate-200 rounded-[2rem] shadow-sm overflow-hidden">
+                  <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="bg-slate-900 text-white w-12 h-12 rounded-xl flex items-center justify-center font-black">
+                        #{order.id.slice(0, 4).toUpperCase()}
+                      </div>
+                      <div>
+                        <h3 className="font-black text-slate-900 uppercase tracking-tight">{order.customerInfo.name}</h3>
+                        <p className="text-xs text-slate-500 font-bold uppercase tracking-widest flex items-center gap-2">
+                          <Clock className="w-3 h-3" /> {new Date(order.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <Select 
+                        value={order.status} 
+                        onValueChange={(val) => handleOrderStatusUpdate(order.id, val)}
+                      >
+                        <SelectTrigger className="w-[140px] h-10 rounded-full font-black text-[10px] uppercase tracking-widest border-slate-200">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          <SelectItem value="pending">Pending</SelectItem>
+                          <SelectItem value="processing">Processing</SelectItem>
+                          <SelectItem value="shipped">Shipped</SelectItem>
+                          <SelectItem value="delivered">Delivered</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Badge className={`${
+                        order.status === 'delivered' ? 'bg-emerald-500' : 
+                        order.status === 'pending' ? 'bg-amber-500' : 'bg-primary'
+                      } text-white font-black text-[10px] py-1.5 px-4 rounded-full uppercase tracking-widest border-none`}>
+                        {order.status}
+                      </Badge>
+                    </div>
+                  </div>
+                  <CardContent className="p-8 grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div className="space-y-6">
+                      <div>
+                        <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-3 block">Items Ordered</Label>
+                        <div className="space-y-3">
+                          {order.cartItems.map((item: any, idx: number) => (
+                            <div key={idx} className="flex justify-between items-center text-sm">
+                              <span className="font-bold text-slate-700">{item.name} <span className="text-slate-400 ml-2">x{item.quantity}</span></span>
+                              <span className="font-black text-slate-900">৳ {item.price.toLocaleString()}</span>
+                            </div>
+                          ))}
+                          <Separator className="bg-slate-100" />
+                          <div className="flex justify-between items-center">
+                            <span className="font-black text-slate-900 uppercase tracking-tight">Total Value</span>
+                            <span className="text-xl font-black text-primary tracking-tighter">৳ {order.total.toLocaleString()}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-6">
+                      <div>
+                        <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-3 block">Customer Details</Label>
+                        <div className="space-y-3 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                          <p className="text-sm font-medium flex items-center gap-3"><Phone className="w-4 h-4 text-slate-400" /> {order.customerInfo.phone}</p>
+                          <p className="text-sm font-medium flex items-center gap-3"><MapPin className="w-4 h-4 text-slate-400" /> {order.customerInfo.address}</p>
+                          {order.customerInfo.note && (
+                            <p className="text-sm font-medium italic text-slate-500 mt-2 p-2 border-l-2 border-primary/20 bg-white">"{order.customerInfo.note}"</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-32 bg-white border border-slate-200 rounded-[3rem] shadow-sm">
+              <div className="bg-slate-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8 border border-slate-100 shadow-inner">
+                <ShoppingBag className="w-10 h-10 text-slate-300" />
+              </div>
+              <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Vault Empty</h3>
+              <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2 max-w-xs mx-auto">No transaction records have been logged in the system yet.</p>
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </div>
