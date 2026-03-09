@@ -10,24 +10,17 @@ import Autoplay from 'embla-carousel-autoplay';
 const banners = [
   {
     id: 1,
-    title: 'Next Gen Vaping',
-    subtitle: 'Experience the purest flavor with our new Mod collection.',
+    title: 'Future of Vaping',
+    subtitle: 'Experience the purest flavor with our new collection.',
     image: 'https://picsum.photos/seed/vape7/1920/1080',
-    hint: 'vape shop'
+    hint: 'vape technology'
   },
   {
     id: 2,
     title: 'Smart Tech Gear',
-    subtitle: 'The latest smartwatches and wireless audio at your fingertips.',
+    subtitle: 'Latest gadgets and premium audio gear.',
     image: 'https://picsum.photos/seed/gadget9/1920/1080',
-    hint: 'gadgets technology'
-  },
-  {
-    id: 3,
-    title: 'Premium E-Juices',
-    subtitle: 'Imported flavors for a smooth, consistent cloud.',
-    image: 'https://picsum.photos/seed/juice4/1920/1080',
-    hint: 'vape liquid'
+    hint: 'tech lifestyle'
   }
 ];
 
@@ -41,8 +34,6 @@ export default function HeroBanner() {
       <Carousel 
         plugins={[plugin.current]}
         className="w-full"
-        onMouseEnter={plugin.current.stop}
-        onMouseLeave={plugin.current.reset}
       >
         <CarouselContent>
           {banners.map((banner) => (
