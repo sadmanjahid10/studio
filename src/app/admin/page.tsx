@@ -1,7 +1,8 @@
+
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2 } from 'lucide-react';
+import { Lock, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -37,7 +38,7 @@ export default function AdminPage() {
     name: '',
     category: 'Vapes',
     price: '',
-    imageUrl: '',
+    imageUrls: ['', '', '', ''],
     description: '',
     inStock: true
   });
@@ -53,17 +54,25 @@ export default function AdminPage() {
     }
   };
 
+  const handleImageUrlChange = (index: number, value: string) => {
+    const newUrls = [...formData.imageUrls];
+    newUrls[index] = value;
+    setFormData({ ...formData, imageUrls: newUrls });
+  };
+
   const handleSaveProduct = () => {
-    if (!formData.name || !formData.price || !formData.imageUrl) {
-      toast({ variant: "destructive", title: "Error", description: "Please fill required fields." });
+    if (!formData.name || !formData.price || formData.imageUrls[0] === '') {
+      toast({ variant: "destructive", title: "Error", description: "Please fill required fields (Name, Price, and at least 1st Image)." });
       return;
     }
+
+    const validImageUrls = formData.imageUrls.filter(url => url.trim() !== '');
 
     const productData = {
       name: formData.name,
       category: formData.category,
       price: Number(formData.price),
-      imageUrl: formData.imageUrl,
+      imageUrls: validImageUrls,
       description: formData.description,
       stockStatus: formData.inStock ? 'In Stock' : 'Out of Stock',
       updatedAt: new Date().toISOString()
@@ -76,23 +85,25 @@ export default function AdminPage() {
     } else {
       const newId = crypto.randomUUID();
       const docRef = doc(db, 'products', newId);
-      // Using setDocumentNonBlocking to ensure the ID matches our generated one
       setDocumentNonBlocking(docRef, { ...productData, id: newId }, { merge: true });
       toast({ title: "Saved", description: "Product added to inventory." });
     }
 
     // Reset Form
     setEditingId(null);
-    setFormData({ name: '', category: 'Vapes', price: '', imageUrl: '', description: '', inStock: true });
+    setFormData({ name: '', category: 'Vapes', price: '', imageUrls: ['', '', '', ''], description: '', inStock: true });
   };
 
   const handleEdit = (product: any) => {
     setEditingId(product.id);
+    const urls = [...(product.imageUrls || [])];
+    while (urls.length < 4) urls.push('');
+    
     setFormData({
       name: product.name,
       category: product.category,
       price: String(product.price),
-      imageUrl: product.imageUrl,
+      imageUrls: urls.slice(0, 4),
       description: product.description || '',
       inStock: product.stockStatus === 'In Stock'
     });
@@ -199,15 +210,25 @@ export default function AdminPage() {
                     className="bg-slate-800 border-slate-700" 
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Image URL*</Label>
-                  <Input 
-                    value={formData.imageUrl}
-                    onChange={(e) => setFormData({...formData, imageUrl: e.target.value})}
-                    placeholder="https://..." 
-                    className="bg-slate-800 border-slate-700" 
-                  />
+                
+                <div className="space-y-3">
+                  <Label className="flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4" /> Product Images (URLs)
+                  </Label>
+                  {formData.imageUrls.map((url, index) => (
+                    <div key={index} className="space-y-1">
+                      <Label className="text-[10px] text-slate-500 uppercase">Image {index + 1} {index === 0 && '*'}</Label>
+                      <Input 
+                        value={url}
+                        onChange={(e) => handleImageUrlChange(index, e.target.value)}
+                        placeholder={`https://... (Image ${index + 1})`} 
+                        className="bg-slate-800 border-slate-700 h-9 text-xs" 
+                      />
+                    </div>
+                  ))}
+                  <p className="text-[10px] text-slate-500 italic">Tip: Use ImgBB or Unsplash for image URLs.</p>
                 </div>
+
                 <div className="space-y-2">
                   <Label>Description</Label>
                   <Textarea 
@@ -231,7 +252,7 @@ export default function AdminPage() {
                   {editingId && (
                     <Button variant="outline" className="flex-1" onClick={() => {
                       setEditingId(null);
-                      setFormData({ name: '', category: 'Vapes', price: '', imageUrl: '', description: '', inStock: true });
+                      setFormData({ name: '', category: 'Vapes', price: '', imageUrls: ['', '', '', ''], description: '', inStock: true });
                     }}>Cancel</Button>
                   )}
                   <Button className="w-full bg-primary hover:bg-primary/90 font-bold" onClick={handleSaveProduct}>
@@ -245,20 +266,29 @@ export default function AdminPage() {
               <h2 className="text-xl font-bold">Inventory List</h2>
               {productsLoading ? (
                 <div className="flex justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
-              ) : products?.length === 0 ? (
+              ) : !products || products.length === 0 ? (
                 <p className="text-slate-500 text-center py-12">No products found.</p>
               ) : (
                 <div className="grid grid-cols-1 gap-4">
-                  {products?.map((product) => (
+                  {products.map((product) => (
                     <div key={product.id} className="bg-slate-900 border border-slate-800 p-4 rounded-lg flex items-center justify-between gap-4">
                       <div className="flex items-center gap-4">
                         <div className="w-16 h-16 bg-slate-800 rounded-md overflow-hidden flex-shrink-0">
-                          <img src={product.imageUrl} className="object-cover w-full h-full" alt={product.name} />
+                          {product.imageUrls && product.imageUrls[0] ? (
+                            <img src={product.imageUrls[0]} className="object-cover w-full h-full" alt={product.name} />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center"><ImageIcon className="w-6 h-6 text-slate-700" /></div>
+                          )}
                         </div>
                         <div>
                           <h4 className="font-bold">{product.name}</h4>
                           <p className="text-primary font-black">৳ {product.price.toLocaleString()}</p>
-                          <Badge className="bg-slate-800 text-[10px] h-5 mt-1">{product.category}</Badge>
+                          <div className="flex gap-1 mt-1">
+                            <Badge className="bg-slate-800 text-[10px] h-5">{product.category}</Badge>
+                            <Badge variant={product.stockStatus === 'In Stock' ? 'default' : 'destructive'} className="text-[10px] h-5">
+                              {product.stockStatus}
+                            </Badge>
+                          </div>
                         </div>
                       </div>
                       <div className="flex gap-2">

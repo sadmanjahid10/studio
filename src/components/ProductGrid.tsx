@@ -55,20 +55,26 @@ export default function ProductGrid({ category }: ProductGridProps) {
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full py-8">
       {filteredProducts.map((product) => (
         <Card key={product.id} className="bg-slate-900 border-slate-800 overflow-hidden hover:border-primary/50 transition-all group">
-          <div className="relative aspect-square overflow-hidden">
-            <Image 
-              src={product.imageUrl} 
-              alt={product.name}
-              fill
-              className="object-cover group-hover:scale-110 transition-transform duration-500"
-              data-ai-hint="gadget vape"
-            />
+          <div className="relative aspect-square overflow-hidden bg-slate-800">
+            {product.imageUrls && product.imageUrls[0] ? (
+              <Image 
+                src={product.imageUrls[0]} 
+                alt={product.name}
+                fill
+                className="object-cover group-hover:scale-110 transition-transform duration-500"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                data-ai-hint="gadget vape"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-slate-700">No Image</div>
+            )}
+            
             {product.stockStatus === 'Out of Stock' && (
-              <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                <Badge variant="destructive" className="text-lg">Out of Stock</Badge>
+              <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10">
+                <Badge variant="destructive" className="text-lg px-4 py-1">Out of Stock</Badge>
               </div>
             )}
-            <Badge className="absolute top-2 left-2 bg-slate-950/80 text-primary border-primary/50">
+            <Badge className="absolute top-2 left-2 bg-slate-950/80 text-primary border-primary/50 z-10">
               {product.category}
             </Badge>
           </div>

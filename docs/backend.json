@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Product": {
@@ -22,10 +23,13 @@
           "type": "string",
           "description": "The category of the product (e.g., Gadgets, Vape)."
         },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL of the product image.",
-          "format": "uri"
+        "imageUrls": {
+          "type": "array",
+          "description": "List of URLs for product images.",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
         },
         "description": {
           "type": "string",
@@ -33,7 +37,8 @@
         },
         "stockStatus": {
           "type": "string",
-          "description": "The current stock status of the product."
+          "description": "The current stock status of the product.",
+          "enum": ["In Stock", "Out of Stock"]
         }
       },
       "required": [
@@ -41,7 +46,7 @@
         "name",
         "price",
         "category",
-        "imageUrl",
+        "imageUrls",
         "description",
         "stockStatus"
       ]
@@ -57,14 +62,24 @@
           "description": "Unique identifier for the Order entity."
         },
         "customerInfo": {
-          "type": "string",
-          "description": "Information about the customer placing the order (Name, Address, Phone)."
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "address": { "type": "string" },
+            "phone": { "type": "string" }
+          },
+          "required": ["name", "address", "phone"]
         },
         "cartItems": {
           "type": "array",
-          "description": "An array of references to the products in the order.",
           "items": {
-            "type": "string"
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "name": { "type": "string" },
+              "price": { "type": "number" },
+              "quantity": { "type": "number" }
+            }
           }
         },
         "total": {
@@ -73,7 +88,12 @@
         },
         "status": {
           "type": "string",
-          "description": "The current status of the order (e.g., pending, processing, shipped, delivered)."
+          "description": "The current status of the order.",
+          "enum": ["pending", "processing", "shipped", "delivered"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "required": [
@@ -81,7 +101,8 @@
         "customerInfo",
         "cartItems",
         "total",
-        "status"
+        "status",
+        "createdAt"
       ]
     }
   },
@@ -100,7 +121,7 @@
           "schema": {
             "$ref": "#/backend/entities/Product"
           },
-          "description": "Stores product information. Products are publicly readable. Only admins can create, update, or delete products.",
+          "description": "Stores product information.",
           "params": [
             {
               "name": "productId",
@@ -116,7 +137,7 @@
           "schema": {
             "$ref": "#/backend/entities/Order"
           },
-          "description": "Stores order information. Only admins can read, create, update, or delete orders.",
+          "description": "Stores order information.",
           "params": [
             {
               "name": "orderId",
@@ -124,24 +145,7 @@
             }
           ]
         }
-      },
-      {
-        "path": "/roles_admin/{uid}",
-        "definition": {
-          "entityName": "adminRole",
-          "schema": {
-            "$ref": "#/backend/entities/adminRole"
-          },
-          "description": "Marks a user as an admin. Existence of a document with the user's uid grants admin privileges.",
-          "params": [
-            {
-              "name": "uid",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to manage products and orders for the Dhaka Windows E-commerce application. It uses separate collections for `products` and `orders` to maintain data segregation and simplify security rules. The design prioritizes simplicity and scalability, while adhering to authorization independence principles. Orders do not contain the actual products, but references to them. This avoids the need to update multiple orders in case a product changes. Since only Admins create or update Products, there is no need to safeguard user access on the product level.\n\nAuthorization Independence is achieved because rules on the `orders` collection do not need to read data from any other collection.  The Admin role is enforced by existence checks within a dedicated `roles_admin` collection.\n\nQAPs: The segregation of `products` and `orders` collections allows for secure and efficient `list` operations. Products are publicly readable, enabling the product grid display. Orders are restricted to admin access, preventing unauthorized listing."
+    ]
   }
 }
