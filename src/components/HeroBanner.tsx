@@ -1,52 +1,69 @@
-import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
-import { Card, CardContent } from '@/components/ui/card';
+
+'use client';
+
+import React from 'react';
 import Image from 'next/image';
-import { Button } from './ui/button';
+import { Button } from '@/components/ui/button';
+import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
+import Autoplay from 'embla-carousel-autoplay';
 
 const banners = [
   {
     id: 1,
-    image: 'https://picsum.photos/seed/gadget1/1200/500',
-    title: 'Latest Gadgets Collection',
-    description: 'Explore the future of tech today.',
-    hint: 'gadgets technology'
+    title: 'Next Gen Vaping',
+    subtitle: 'Experience the purest flavor with our new Mod collection.',
+    image: 'https://picsum.photos/seed/vape7/1920/1080',
+    hint: 'vape shop'
   },
   {
     id: 2,
-    image: 'https://picsum.photos/seed/vape1/1200/500',
-    title: 'Premium Vape Kits',
-    description: 'Experience the smoothest flavors.',
-    hint: 'vape smoke'
+    title: 'Smart Tech Gear',
+    subtitle: 'The latest smartwatches and wireless audio at your fingertips.',
+    image: 'https://picsum.photos/seed/gadget9/1920/1080',
+    hint: 'gadgets technology'
   },
   {
     id: 3,
-    image: 'https://picsum.photos/seed/ejuice1/1200/500',
-    title: 'Exotic E-Juice Flavors',
-    description: 'A new taste adventure awaits.',
-    hint: 'liquid flavor'
-  },
+    title: 'Premium E-Juices',
+    subtitle: 'Imported flavors for a smooth, consistent cloud.',
+    image: 'https://picsum.photos/seed/juice4/1920/1080',
+    hint: 'vape liquid'
+  }
 ];
 
 export default function HeroBanner() {
+  const plugin = React.useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: true })
+  );
+
   return (
-    <section className="w-full">
-      <Carousel className="w-full">
+    <section className="relative w-full overflow-hidden">
+      <Carousel 
+        plugins={[plugin.current]}
+        className="w-full"
+        onMouseEnter={plugin.current.stop}
+        onMouseLeave={plugin.current.reset}
+      >
         <CarouselContent>
           {banners.map((banner) => (
             <CarouselItem key={banner.id}>
-              <div className="relative h-[300px] md:h-[500px]">
+              <div className="relative h-[400px] md:h-[600px] w-full flex items-center justify-center">
                 <Image
                   src={banner.image}
                   alt={banner.title}
                   fill
-                  style={{ objectFit: 'cover' }}
-                  className="brightness-50"
+                  className="object-cover brightness-[0.4]"
+                  priority
                   data-ai-hint={banner.hint}
                 />
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white p-4">
-                  <h2 className="text-3xl md:text-5xl font-bold mb-4 drop-shadow-lg">{banner.title}</h2>
-                  <p className="text-lg md:text-xl mb-6 max-w-2xl drop-shadow-md">{banner.description}</p>
-                  <Button size="lg" variant="default" className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                <div className="relative z-10 text-center px-4 max-w-4xl">
+                  <h1 className="text-4xl md:text-7xl font-black uppercase tracking-tighter text-white mb-4 italic neon-text">
+                    {banner.title}
+                  </h1>
+                  <p className="text-lg md:text-2xl text-slate-300 mb-8 max-w-2xl mx-auto">
+                    {banner.subtitle}
+                  </p>
+                  <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold h-14 px-10 rounded-full neon-border">
                     Shop Now
                   </Button>
                 </div>
