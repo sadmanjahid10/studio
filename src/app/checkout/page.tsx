@@ -1,8 +1,9 @@
+
 'use client';
 
 import React, { useState } from 'react';
 import { useCart } from '@/hooks/use-cart';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -11,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ShieldCheck, ShoppingBag, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, ShoppingBag, ArrowLeft, Loader2, CheckCircle2, Truck } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 export default function CheckoutPage() {
@@ -21,6 +22,12 @@ export default function CheckoutPage() {
   const db = useFirestore();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  // Fetch Settings for Delivery Charge
+  const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
+  const { data: settings } = useDoc(settingsRef);
+  const deliveryCharge = settings?.deliveryCharge || 0;
+  const finalTotal = totalPrice + deliveryCharge;
 
   const [formData, setFormData] = useState({
     name: '',
@@ -59,7 +66,8 @@ export default function CheckoutPage() {
         price: item.price,
         quantity: item.quantity
       })),
-      total: totalPrice,
+      total: finalTotal,
+      deliveryCharge: deliveryCharge,
       status: 'pending',
       createdAt: new Date().toISOString()
     };
@@ -156,7 +164,7 @@ export default function CheckoutPage() {
                 <div className="p-6 bg-slate-900 rounded-[2rem] text-white flex items-center justify-between">
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">মোট মূল্য (Total Value)</p>
-                    <p className="text-3xl font-black tracking-tighter">৳ {totalPrice.toLocaleString()}</p>
+                    <p className="text-3xl font-black tracking-tighter">৳ {finalTotal.toLocaleString()}</p>
                   </div>
                   <Button 
                     type="submit"
@@ -204,12 +212,14 @@ export default function CheckoutPage() {
                   <span>৳ {totalPrice.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest text-slate-400">
-                  <span>ডেলিভারি চার্জ (Shipping)</span>
-                  <span className="text-emerald-500">ফ্রি (Free)</span>
+                  <span className="flex items-center gap-2"><Truck className="w-3.5 h-3.5" /> ডেলিভারি চার্জ (Shipping)</span>
+                  <span className={deliveryCharge === 0 ? "text-emerald-500 font-black" : "text-slate-900"}>
+                    {deliveryCharge === 0 ? 'ফ্রি (Free)' : `৳ ${deliveryCharge.toLocaleString()}`}
+                  </span>
                 </div>
                 <div className="pt-3 flex justify-between items-center">
                   <span className="font-black text-slate-900 uppercase tracking-tight">সর্বমোট (Total)</span>
-                  <span className="text-2xl font-black text-primary tracking-tighter">৳ {totalPrice.toLocaleString()}</span>
+                  <span className="text-2xl font-black text-primary tracking-tighter">৳ {finalTotal.toLocaleString()}</span>
                 </div>
               </div>
             </CardContent>

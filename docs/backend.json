@@ -63,7 +63,8 @@
         "twitterUrl": { "type": "string" },
         "address": { "type": "string" },
         "phone": { "type": "string" },
-        "email": { "type": "string" }
+        "email": { "type": "string" },
+        "deliveryCharge": { "type": "number", "description": "Delivery charge amount. Set to 0 for free delivery." }
       }
     },
     "Banner": {
@@ -93,7 +94,8 @@
           "properties": {
             "name": { "type": "string" },
             "address": { "type": "string" },
-            "phone": { "type": "string" }
+            "phone": { "type": "string" },
+            "note": { "type": "string" }
           },
           "required": ["name", "address", "phone"]
         },
@@ -111,8 +113,9 @@
         },
         "total": {
           "type": "number",
-          "description": "The total price of the order."
+          "description": "The total price of the order including delivery."
         },
+        "deliveryCharge": { "type": "number" },
         "status": {
           "type": "string",
           "description": "The current status of the order.",

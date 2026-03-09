@@ -1,7 +1,8 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Facebook, Instagram, Twitter, Mail, Phone, MapPin, Monitor, CheckCircle2, Clock } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Facebook, Instagram, Twitter, Mail, Phone, MapPin, Monitor, CheckCircle2, Clock, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -10,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { 
   useFirestore, 
@@ -68,7 +70,8 @@ export default function AdminPage() {
     twitterUrl: '',
     address: '',
     phone: '',
-    email: ''
+    email: '',
+    deliveryCharge: 0
   });
 
   useEffect(() => {
@@ -81,7 +84,8 @@ export default function AdminPage() {
         twitterUrl: settings.twitterUrl || '',
         address: settings.address || '',
         phone: settings.phone || '',
-        email: settings.email || ''
+        email: settings.email || '',
+        deliveryCharge: settings.deliveryCharge || 0
       });
     }
   }, [settings]);
@@ -322,7 +326,7 @@ export default function AdminPage() {
             <Monitor className="w-4 h-4" /> Banners
           </TabsTrigger>
           <TabsTrigger value="settings" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
-            <SettingsIcon className="w-4 h-4" /> Branding & Footer
+            <SettingsIcon className="w-4 h-4" /> Branding & Logistics
           </TabsTrigger>
           <TabsTrigger value="orders" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
             <ShoppingBag className="w-4 h-4" /> Orders
@@ -513,7 +517,7 @@ export default function AdminPage() {
                   />
                 </div>
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Banner Image</Label>
+                  <Label className="text-[10px) font-black uppercase text-slate-500 tracking-widest">Banner Image</Label>
                   <div className="relative aspect-video bg-slate-100 border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center overflow-hidden group">
                     {bannerFormData.imageUrl ? (
                       <>
@@ -572,7 +576,7 @@ export default function AdminPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
             <Card className="bg-white border-slate-200 rounded-[2.5rem] shadow-sm overflow-hidden">
               <CardHeader className="bg-slate-50 border-b border-slate-200 p-8 text-center">
-                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Identity & Logo</CardTitle>
+                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Identity & Brand</CardTitle>
               </CardHeader>
               <CardContent className="p-8 space-y-8">
                 <div className="space-y-4">
@@ -593,6 +597,16 @@ export default function AdminPage() {
                 </div>
 
                 <div className="space-y-4">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Store Name</Label>
+                  <Input 
+                    value={siteSettings.storeName || ''}
+                    onChange={(e) => setSiteSettings({...siteSettings, storeName: e.target.value})}
+                    placeholder="Dhaka Windows"
+                    className="bg-slate-50 border-slate-100 rounded-xl"
+                  />
+                </div>
+
+                <div className="space-y-4">
                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Footer Description</Label>
                   <Textarea 
                     value={siteSettings.footerDescription}
@@ -606,9 +620,30 @@ export default function AdminPage() {
 
             <Card className="bg-white border-slate-200 rounded-[2.5rem] shadow-sm overflow-hidden">
               <CardHeader className="bg-slate-50 border-b border-slate-200 p-8 text-center">
-                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Socials & Contact</CardTitle>
+                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Socials & Logistics</CardTitle>
               </CardHeader>
               <CardContent className="p-8 space-y-6">
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Logistics Settings</Label>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <Truck className="w-4 h-4 text-slate-400" />
+                      <div className="flex-1 flex flex-col gap-1">
+                        <Label className="text-[9px] font-bold text-slate-400">Delivery Charge (BDT) - Set 0 for Free</Label>
+                        <Input 
+                          type="number"
+                          placeholder="60" 
+                          value={siteSettings.deliveryCharge} 
+                          onChange={(e) => setSiteSettings({...siteSettings, deliveryCharge: Number(e.target.value)})} 
+                          className="bg-slate-50" 
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <Separator className="my-4" />
+
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Social Media Links</Label>
                   <div className="space-y-3">
