@@ -1,8 +1,8 @@
 
 'use client';
 
-import React, { useState } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, History, Settings as SettingsIcon, Save } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Facebook, Instagram, Twitter, Mail, Phone, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -46,7 +46,31 @@ export default function AdminPage() {
     inStock: true
   });
 
-  const [logoInput, setLogoInput] = useState('');
+  const [siteSettings, setSiteSettings] = useState({
+    logoUrl: '',
+    footerDescription: '',
+    facebookUrl: '',
+    instagramUrl: '',
+    twitterUrl: '',
+    address: '',
+    phone: '',
+    email: ''
+  });
+
+  useEffect(() => {
+    if (settings) {
+      setSiteSettings({
+        logoUrl: settings.logoUrl || '',
+        footerDescription: settings.footerDescription || '',
+        facebookUrl: settings.facebookUrl || '',
+        instagramUrl: settings.instagramUrl || '',
+        twitterUrl: settings.twitterUrl || '',
+        address: settings.address || '',
+        phone: settings.phone || '',
+        email: settings.email || ''
+      });
+    }
+  }, [settings]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,17 +112,16 @@ export default function AdminPage() {
     const reader = new FileReader();
     reader.onloadend = () => {
       const base64String = reader.result as string;
-      setLogoInput(base64String);
+      setSiteSettings({ ...siteSettings, logoUrl: base64String });
       setIsProcessing(false);
     };
     reader.readAsDataURL(file);
   };
 
-  const saveLogo = () => {
-    if (!logoInput) return;
+  const saveAllSettings = () => {
     setIsProcessing(true);
-    setDocumentNonBlocking(settingsRef, { logoUrl: logoInput }, { merge: true });
-    toast({ title: "Logo Updated", description: "Store identity has been synchronized." });
+    setDocumentNonBlocking(settingsRef, siteSettings, { merge: true });
+    toast({ title: "Settings Synchronized", description: "Store brand assets and info updated." });
     setIsProcessing(false);
   };
 
@@ -216,12 +239,12 @@ export default function AdminPage() {
       </div>
 
       <Tabs defaultValue="inventory" className="space-y-10">
-        <TabsList className="bg-white border border-slate-200 p-1.5 rounded-2xl h-16 shadow-sm">
+        <TabsList className="bg-white border border-slate-200 p-1.5 rounded-2xl h-16 shadow-sm overflow-x-auto no-scrollbar">
           <TabsTrigger value="inventory" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
             <Package className="w-4 h-4" /> Inventory
           </TabsTrigger>
           <TabsTrigger value="settings" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
-            <SettingsIcon className="w-4 h-4" /> Branding
+            <SettingsIcon className="w-4 h-4" /> Branding & Footer
           </TabsTrigger>
           <TabsTrigger value="orders" className="px-8 py-2 rounded-xl font-black text-xs uppercase data-[state=active]:bg-primary data-[state=active]:text-white transition-all h-full flex items-center gap-2">
             <ShoppingBag className="w-4 h-4" /> Orders
@@ -229,6 +252,7 @@ export default function AdminPage() {
         </TabsList>
 
         <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          {/* Inventory content same as before but ensured to be in sync */}
           <div className="lg:col-span-4">
             <Card className="bg-white border-slate-200 rounded-[2rem] shadow-sm sticky top-24 overflow-hidden">
               <CardHeader className="bg-slate-50 border-b border-slate-200 p-8">
@@ -320,7 +344,7 @@ export default function AdminPage() {
                       setFormData({ name: '', category: 'Vapes', price: '', imageUrls: ['', '', '', ''], description: '', inStock: true });
                     }}>DISCARD</Button>
                   )}
-                  <Button className="flex-[2] bg-slate-900 hover:bg-primary text-white font-black rounded-xl text-xs uppercase h-14 tracking-widest shadow-lg shadow-slate-900/10 transition-all" onClick={handleSaveProduct} disabled={isProcessing}>
+                  <Button className="w-full bg-slate-900 hover:bg-primary text-white font-black rounded-xl text-xs uppercase h-14 tracking-widest shadow-lg shadow-slate-900/10 transition-all" onClick={handleSaveProduct} disabled={isProcessing}>
                     {isProcessing ? <Loader2 className="animate-spin w-5 h-5 mr-3" /> : null}
                     {editingId ? 'Commit Changes' : 'Initialize Record'}
                   </Button>
@@ -384,47 +408,91 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="settings">
-          <div className="max-w-2xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+            {/* Logo Section */}
             <Card className="bg-white border-slate-200 rounded-[2.5rem] shadow-sm overflow-hidden">
-              <CardHeader className="bg-slate-50 border-b border-slate-200 p-10 text-center">
-                <div className="mx-auto bg-slate-900 w-20 h-20 rounded-3xl flex items-center justify-center mb-6 shadow-xl">
-                  <SettingsIcon className="text-white w-10 h-10" />
-                </div>
-                <CardTitle className="text-2xl font-black text-slate-900 uppercase tracking-tight">Identity Settings</CardTitle>
-                <CardDescription className="text-slate-500 font-bold text-xs uppercase tracking-widest mt-2">Modify Store Branding & Assets</CardDescription>
+              <CardHeader className="bg-slate-50 border-b border-slate-200 p-8 text-center">
+                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Identity & Logo</CardTitle>
               </CardHeader>
-              <CardContent className="p-10 space-y-10">
-                <div className="space-y-6">
-                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Store Logo (Primary)</Label>
-                  <div className="flex flex-col items-center gap-8 p-10 bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem]">
-                    <div className="w-48 h-48 bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-xl flex items-center justify-center relative group">
-                      {logoInput || settings?.logoUrl ? (
-                        <img src={logoInput || settings?.logoUrl} alt="Store Logo" className="object-contain w-full h-full p-4" />
+              <CardContent className="p-8 space-y-8">
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Store Logo</Label>
+                  <div className="flex flex-col items-center gap-6 p-6 bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem]">
+                    <div className="w-32 h-32 bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-lg flex items-center justify-center relative group">
+                      {siteSettings.logoUrl ? (
+                        <img src={siteSettings.logoUrl} alt="Store Logo" className="object-contain w-full h-full p-2" />
                       ) : (
-                        <div className="text-center p-6">
-                          <ImageIcon className="w-12 h-12 text-slate-200 mx-auto mb-3" />
-                          <p className="text-slate-300 text-[10px] font-black uppercase tracking-widest">No Assets Detected</p>
-                        </div>
+                        <ImageIcon className="w-10 h-10 text-slate-200" />
                       )}
-                      <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center backdrop-blur-sm">
-                        <Button variant="ghost" className="text-white font-black uppercase tracking-widest text-[10px]" onClick={() => document.getElementById('logo-upload')?.click()}>Replace Logo</Button>
+                      <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center">
+                        <Button variant="ghost" className="text-white text-[10px] font-black" onClick={() => document.getElementById('logo-upload')?.click()}>REPLACE</Button>
                       </div>
                     </div>
                     <input type="file" id="logo-upload" className="hidden" accept="image/*" onChange={handleLogoUpload} />
-                    <div className="text-center space-y-2">
-                      <p className="text-xs text-slate-500 font-bold uppercase tracking-tight">Standard PNG/JPG Accepted</p>
-                      <p className="text-[9px] text-slate-400 font-medium italic">Recommended size: 400x400px</p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Footer Description</Label>
+                  <Textarea 
+                    value={siteSettings.footerDescription}
+                    onChange={(e) => setSiteSettings({...siteSettings, footerDescription: e.target.value})}
+                    placeholder="Short summary for your footer..."
+                    className="bg-slate-50 border-slate-100 rounded-xl"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Social & Contact Section */}
+            <Card className="bg-white border-slate-200 rounded-[2.5rem] shadow-sm overflow-hidden">
+              <CardHeader className="bg-slate-50 border-b border-slate-200 p-8 text-center">
+                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">Socials & Contact</CardTitle>
+              </CardHeader>
+              <CardContent className="p-8 space-y-6">
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Social Media Links</Label>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <Facebook className="w-4 h-4 text-slate-400" />
+                      <Input placeholder="Facebook URL" value={siteSettings.facebookUrl} onChange={(e) => setSiteSettings({...siteSettings, facebookUrl: e.target.value})} className="bg-slate-50" />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Instagram className="w-4 h-4 text-slate-400" />
+                      <Input placeholder="Instagram URL" value={siteSettings.instagramUrl} onChange={(e) => setSiteSettings({...siteSettings, instagramUrl: e.target.value})} className="bg-slate-50" />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Twitter className="w-4 h-4 text-slate-400" />
+                      <Input placeholder="Twitter URL" value={siteSettings.twitterUrl} onChange={(e) => setSiteSettings({...siteSettings, twitterUrl: e.target.value})} className="bg-slate-50" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Contact Information</Label>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <MapPin className="w-4 h-4 text-slate-400" />
+                      <Input placeholder="Store Address" value={siteSettings.address} onChange={(e) => setSiteSettings({...siteSettings, address: e.target.value})} className="bg-slate-50" />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Phone className="w-4 h-4 text-slate-400" />
+                      <Input placeholder="Phone Number" value={siteSettings.phone} onChange={(e) => setSiteSettings({...siteSettings, phone: e.target.value})} className="bg-slate-50" />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Mail className="w-4 h-4 text-slate-400" />
+                      <Input placeholder="Email Address" value={siteSettings.email} onChange={(e) => setSiteSettings({...siteSettings, email: e.target.value})} className="bg-slate-50" />
                     </div>
                   </div>
                 </div>
 
                 <Button 
-                  className="w-full h-16 bg-slate-900 hover:bg-primary text-white font-black rounded-2xl uppercase tracking-widest shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3" 
-                  onClick={saveLogo}
-                  disabled={isProcessing || !logoInput}
+                  className="w-full h-14 bg-slate-900 hover:bg-primary text-white font-black rounded-xl uppercase tracking-widest transition-all mt-4" 
+                  onClick={saveAllSettings}
+                  disabled={isProcessing}
                 >
-                  {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <Save className="w-5 h-5" />}
-                  Synchronize Brand Assets
+                  {isProcessing ? <Loader2 className="animate-spin w-5 h-5 mr-3" /> : <Save className="w-4 h-4 mr-3" />}
+                  Save All Settings
                 </Button>
               </CardContent>
             </Card>

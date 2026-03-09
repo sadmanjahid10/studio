@@ -31,10 +31,25 @@ export default function Footer() {
               )}
             </Link>
             <p className="text-slate-500 text-sm font-medium leading-relaxed">
-              Experience the future of tech with Dhaka Windows. Your premier destination for high-performance gadgets and precision hardware.
+              {settings?.footerDescription || "Experience the future of tech with Dhaka Windows. Your premier destination for high-performance gadgets and precision hardware."}
             </p>
             <div className="flex items-center gap-4 pt-2">
-              {[Facebook, Instagram, Twitter].map((Icon, i) => (
+              {settings?.facebookUrl && (
+                <Link href={settings.facebookUrl} target="_blank" className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+                  <Facebook className="w-4 h-4" />
+                </Link>
+              )}
+              {settings?.instagramUrl && (
+                <Link href={settings.instagramUrl} target="_blank" className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+                  <Instagram className="w-4 h-4" />
+                </Link>
+              )}
+              {settings?.twitterUrl && (
+                <Link href={settings.twitterUrl} target="_blank" className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+                  <Twitter className="w-4 h-4" />
+                </Link>
+              )}
+              {!settings?.facebookUrl && !settings?.instagramUrl && !settings?.twitterUrl && [Facebook, Instagram, Twitter].map((Icon, i) => (
                 <Link key={i} href="#" className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
                   <Icon className="w-4 h-4" />
                 </Link>
@@ -72,15 +87,15 @@ export default function Footer() {
             <ul className="space-y-5">
               <li className="flex gap-4">
                 <MapPin className="w-5 h-5 text-primary shrink-0" />
-                <span className="text-slate-500 text-sm font-medium">Dhaka, Bangladesh</span>
+                <span className="text-slate-500 text-sm font-medium">{settings?.address || "Dhaka, Bangladesh"}</span>
               </li>
               <li className="flex gap-4">
                 <Phone className="w-5 h-5 text-primary shrink-0" />
-                <span className="text-slate-500 text-sm font-medium">+880 1XXX XXXXXX</span>
+                <span className="text-slate-500 text-sm font-medium">{settings?.phone || "+880 1XXX XXXXXX"}</span>
               </li>
               <li className="flex gap-4">
                 <Mail className="w-5 h-5 text-primary shrink-0" />
-                <span className="text-slate-500 text-sm font-medium">info@dhakawindows.com</span>
+                <span className="text-slate-500 text-sm font-medium">{settings?.email || "info@dhakawindows.com"}</span>
               </li>
             </ul>
           </div>
@@ -88,7 +103,7 @@ export default function Footer() {
 
         <div className="pt-10 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
           <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em]">
-            © 2024 Dhaka Windows. All Rights Reserved.
+            © 2024 {settings?.storeName || "Dhaka Windows"}. All Rights Reserved.
           </p>
           <div className="flex gap-6">
             <div className="flex items-center gap-2">

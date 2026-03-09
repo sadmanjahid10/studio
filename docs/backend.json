@@ -56,7 +56,14 @@
       "type": "object",
       "properties": {
         "logoUrl": { "type": "string" },
-        "storeName": { "type": "string" }
+        "storeName": { "type": "string" },
+        "footerDescription": { "type": "string" },
+        "facebookUrl": { "type": "string" },
+        "instagramUrl": { "type": "string" },
+        "twitterUrl": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" }
       }
     },
     "Order": {
@@ -139,7 +146,7 @@
           "schema": {
             "$ref": "#/backend/entities/SiteSettings"
           },
-          "description": "Stores site-wide settings like logo."
+          "description": "Stores site-wide settings like logo and footer info."
         }
       },
       {
