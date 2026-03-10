@@ -118,6 +118,8 @@ export default function CheckoutPage() {
     );
   }
 
+  const inputClasses = "h-14 bg-white border-red-500 focus:border-red-600 focus:ring-1 focus:ring-red-500/20 rounded-2xl font-bold transition-all shadow-sm";
+
   return (
     <div className="bg-slate-50 min-h-screen">
       <div className="container mx-auto px-4 py-8 md:py-16">
@@ -147,49 +149,49 @@ export default function CheckoutPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3">
                       <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                        <User className="w-3.5 h-3.5 text-primary" /> পূর্ণ নাম (Full Name) *
+                        <User className="w-3.5 h-3.5 text-red-500" /> পূর্ণ নাম (Full Name) *
                       </Label>
                       <Input 
                         value={formData.name}
                         onChange={(e) => setFormData({...formData, name: e.target.value})}
                         placeholder="e.g. Abdullah Al Mamun"
-                        className="h-14 bg-slate-50 border-transparent focus:bg-white focus:border-primary/30 rounded-2xl font-bold transition-all"
+                        className={inputClasses}
                       />
                     </div>
                     <div className="space-y-3">
                       <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                        <Phone className="w-3.5 h-3.5 text-primary" /> ফোন নম্বর (Phone) *
+                        <Phone className="w-3.5 h-3.5 text-red-500" /> ফোন নম্বর (Phone) *
                       </Label>
                       <Input 
                         value={formData.phone}
                         onChange={(e) => setFormData({...formData, phone: e.target.value})}
                         placeholder="01XXX-XXXXXX"
-                        className="h-14 bg-slate-50 border-transparent focus:bg-white focus:border-primary/30 rounded-2xl font-bold transition-all"
+                        className={inputClasses}
                       />
                     </div>
                   </div>
                   
                   <div className="space-y-3">
                     <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                      <MapPin className="w-3.5 h-3.5 text-primary" /> ডেলিভারি ঠিকানা (Address) *
+                      <MapPin className="w-3.5 h-3.5 text-red-500" /> ডেলিভারি ঠিকানা (Address) *
                     </Label>
                     <Input 
                       value={formData.address}
                       onChange={(e) => setFormData({...formData, address: e.target.value})}
                       placeholder="বাসা নং, রাস্তা, এলাকা ও শহর লিখুন"
-                      className="h-14 bg-slate-50 border-transparent focus:bg-white focus:border-primary/30 rounded-2xl font-bold transition-all"
+                      className={inputClasses}
                     />
                   </div>
 
                   <div className="space-y-3">
                     <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                      <MessageSquare className="w-3.5 h-3.5 text-primary" /> বিশেষ দ্রষ্টব্য (Note - Optional)
+                      <MessageSquare className="w-3.5 h-3.5 text-red-500" /> বিশেষ দ্রষ্টব্য (Note - Optional)
                     </Label>
                     <Input 
                       value={formData.note}
                       onChange={(e) => setFormData({...formData, note: e.target.value})}
                       placeholder="অর্ডার সম্পর্কে কোনো বিশেষ তথ্য থাকলে লিখুন..."
-                      className="h-14 bg-slate-50 border-transparent focus:bg-white focus:border-primary/30 rounded-2xl font-bold transition-all"
+                      className={inputClasses}
                     />
                   </div>
 
