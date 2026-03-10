@@ -22,7 +22,6 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // Fetch Settings for Delivery Charge
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
   const deliveryCharge = settings?.deliveryCharge || 0;
@@ -98,17 +97,19 @@ export default function CheckoutPage() {
           </div>
         </div>
         <h2 className="text-4xl md:text-5xl font-black text-slate-900 uppercase tracking-tighter mb-4 text-center">
-          Order Successful!
+          Order Successful! <br className="hidden md:block" />
+          <span className="text-emerald-500">অর্ডার সফল হয়েছে!</span>
         </h2>
         <p className="text-slate-500 font-bold text-center max-w-lg mb-12 leading-relaxed text-sm md:text-base">
-          Your order has been received. Our representative will contact you shortly to confirm the delivery details.
+          Your order has been received. Our representative will contact you shortly to confirm the delivery details. <br />
+          আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।
         </p>
         <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
           <Button 
             onClick={() => router.push('/')}
             className="flex-1 bg-slate-900 hover:bg-primary text-white font-black h-16 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-2xl shadow-slate-900/10"
           >
-            Continue Shopping
+            Back to Home / হোম পেজ
           </Button>
         </div>
       </div>
@@ -127,7 +128,7 @@ export default function CheckoutPage() {
           <div className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center group-hover:border-primary/50 group-hover:bg-primary/5 transition-all">
             <ArrowLeft className="w-4 h-4" />
           </div>
-          Go Back
+          Go Back / ফিরে যান
         </button>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
@@ -137,7 +138,7 @@ export default function CheckoutPage() {
                 <h1 className="text-4xl md:text-5xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-4">
                   Secure <span className="text-primary">Checkout</span>
                 </h1>
-                <p className="text-slate-400 font-black text-xs uppercase tracking-[0.2em]">Secure Gateway & Delivery Logistics</p>
+                <p className="text-slate-400 font-black text-xs uppercase tracking-[0.2em]">নিরাপদ চেকআউট ও ডেলিভারি</p>
               </div>
 
               <Card className="border-none shadow-2xl shadow-slate-200/50 rounded-[2.5rem] overflow-hidden bg-white">
@@ -145,7 +146,7 @@ export default function CheckoutPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3">
                       <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                        <User className="w-3.5 h-3.5 text-red-500" /> Full Name *
+                        <User className="w-3.5 h-3.5 text-red-500" /> Full Name / পূর্ণ নাম *
                       </Label>
                       <Input 
                         value={formData.name}
@@ -156,7 +157,7 @@ export default function CheckoutPage() {
                     </div>
                     <div className="space-y-3">
                       <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                        <Phone className="w-3.5 h-3.5 text-red-500" /> Phone Number *
+                        <Phone className="w-3.5 h-3.5 text-red-500" /> Phone Number / ফোন নম্বর *
                       </Label>
                       <Input 
                         value={formData.phone}
@@ -169,7 +170,7 @@ export default function CheckoutPage() {
                   
                   <div className="space-y-3">
                     <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                      <MapPin className="w-3.5 h-3.5 text-red-500" /> Delivery Address *
+                      <MapPin className="w-3.5 h-3.5 text-red-500" /> Delivery Address / ঠিকানা *
                     </Label>
                     <Input 
                       value={formData.address}
@@ -181,12 +182,12 @@ export default function CheckoutPage() {
 
                   <div className="space-y-3">
                     <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                      <MessageSquare className="w-3.5 h-3.5 text-red-500" /> Special Note (Optional)
+                      <MessageSquare className="w-3.5 h-3.5 text-red-500" /> Special Note / নোট (ঐচ্ছিক)
                     </Label>
                     <Input 
                       value={formData.note}
                       onChange={(e) => setFormData({...formData, note: e.target.value})}
-                      placeholder="Any specific instructions for delivery..."
+                      placeholder="Any specific instructions..."
                       className={inputClasses}
                     />
                   </div>
@@ -195,8 +196,9 @@ export default function CheckoutPage() {
                     <AlertCircle className="w-6 h-6 text-red-600 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-red-700 font-bold text-xs md:text-sm leading-relaxed">
-                        <span className="text-red-900 block mb-1 font-black underline uppercase tracking-widest">Payment Notice:</span>
-                        You can order via Cash on Delivery, but a delivery charge of 120 BDT must be paid in advance via bKash to confirm the order.
+                        <span className="text-red-900 block mb-1 font-black underline uppercase tracking-widest">Payment Notice / পেমেন্ট নোটিশ:</span>
+                        You can order via Cash on Delivery, but a delivery charge of 120 BDT must be paid in advance via bKash to confirm the order. <br />
+                        ক্যাশ অন ডেলিভারিতে অর্ডার করতে পারবেন তবে ডেলিভারি চার্জ ১২০ টাকা অগ্রিম বিকাশ করতে হবে অর্ডার কনফার্ম করার জন্য।
                       </p>
                     </div>
                   </div>
@@ -204,7 +206,7 @@ export default function CheckoutPage() {
                   <div className="pt-6">
                     <div className="p-8 bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-slate-900/20">
                       <div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Payment Method</p>
+                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Payment Method / পেমেন্ট পদ্ধতি</p>
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
                             <Truck className="w-5 h-5 text-primary" />
@@ -234,7 +236,7 @@ export default function CheckoutPage() {
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-xl font-black uppercase tracking-tight text-slate-900 flex items-center gap-3">
                       <ShoppingBag className="w-5 h-5 text-primary" />
-                      Order Summary
+                      Summary / সারসংক্ষেপ
                     </CardTitle>
                     <span className="text-[10px] font-black bg-primary/10 text-primary px-3 py-1 rounded-full uppercase tracking-widest">
                       {cart.length} Items
@@ -265,18 +267,18 @@ export default function CheckoutPage() {
                   
                   <div className="space-y-4">
                     <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-slate-400">
-                      <span>Subtotal</span>
+                      <span>Subtotal / মোট মূল্য</span>
                       <span className="text-slate-900">৳ {totalPrice.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-slate-400">
-                      <span className="flex items-center gap-2"><Truck className="w-3.5 h-3.5" /> Shipping Fee</span>
+                      <span className="flex items-center gap-2"><Truck className="w-3.5 h-3.5" /> Shipping / ডেলিভারি</span>
                       <span className={deliveryCharge === 0 ? "text-emerald-500 font-black" : "text-slate-900"}>
                         {deliveryCharge === 0 ? 'Free' : `৳ ${deliveryCharge.toLocaleString()}`}
                       </span>
                     </div>
                     <div className="pt-4 border-t border-slate-100 flex justify-between items-end">
                       <div className="flex flex-col">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Final Amount</span>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Final Amount / মোট বিল</span>
                         <span className="text-3xl font-black text-slate-900 tracking-tighter">৳ {finalTotal.toLocaleString()}</span>
                       </div>
                       <div className="bg-emerald-50 text-emerald-600 px-4 py-2 rounded-2xl flex items-center gap-2 text-[10px] font-black uppercase tracking-widest border border-emerald-100">
@@ -292,7 +294,7 @@ export default function CheckoutPage() {
                 <div>
                   <h5 className="font-black text-[10px] uppercase text-primary tracking-widest mb-1">100% Authentic Products</h5>
                   <p className="text-[9px] font-bold text-slate-500 uppercase leading-relaxed">
-                    Every piece of hardware is verified and quality-checked before dispatch.
+                    Quality-checked hardware / গুণগত মান নিশ্চিত পণ্য
                   </p>
                 </div>
               </div>
