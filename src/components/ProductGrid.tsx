@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -41,8 +40,8 @@ export default function ProductGrid({ category }: ProductGridProps) {
       image: product.imageUrls?.[0] || ''
     });
     toast({
-      title: "কার্টে যোগ করা হয়েছে (Added to Cart)",
-      description: `${product.name} আপনার ব্যাগে যোগ করা হয়েছে।`,
+      title: "Added to Cart",
+      description: `${product.name} has been added to your bag.`,
     });
   };
 
@@ -63,7 +62,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
     return (
       <div className="flex flex-col items-center justify-center py-24 w-full">
         <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="mt-4 text-slate-400 font-medium text-sm">পণ্য লোড হচ্ছে (Fetching inventory)...</p>
+        <p className="mt-4 text-slate-400 font-medium text-sm">Fetching inventory...</p>
       </div>
     );
   }
@@ -74,7 +73,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
         <div className="bg-slate-100 p-4 rounded-full mb-4">
           <Info className="w-8 h-8 text-slate-400" />
         </div>
-        <p className="text-slate-500 font-bold text-lg">কোনো পণ্য পাওয়া যায়নি (No Products Found)</p>
+        <p className="text-slate-500 font-bold text-lg">No Products Found</p>
       </div>
     );
   }
@@ -104,7 +103,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
             
             {product.stockStatus === 'Out of Stock' && (
               <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex items-center justify-center z-10">
-                <Badge variant="destructive" className="font-black uppercase tracking-widest px-4 py-1.5 rounded-full">স্টক আউট (Sold Out)</Badge>
+                <Badge variant="destructive" className="font-black uppercase tracking-widest px-4 py-1.5 rounded-full">Sold Out</Badge>
               </div>
             )}
           </Link>
@@ -139,7 +138,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
                   onClick={(e) => handleAddToCart(e, product)}
                 >
                   <ShoppingCart className="w-3.5 h-3.5" />
-                  কার্টে
+                  Cart
                 </Button>
                 <Button 
                   className="h-11 bg-slate-900 hover:bg-primary text-white rounded-xl font-black uppercase tracking-widest text-[9px] transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
@@ -147,7 +146,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
                   onClick={(e) => handleBuyNow(e, product)}
                 >
                   <Zap className="w-3.5 h-3.5" />
-                  এখনই
+                  Buy Now
                 </Button>
               </div>
             </div>
