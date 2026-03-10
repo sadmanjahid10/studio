@@ -58,13 +58,6 @@ export default function Navbar() {
 
           <CartDrawer />
 
-          <Link href="/admin">
-            <Button variant="outline" size="sm" className="hidden sm:flex border-border hover:border-primary/50 rounded-full text-xs font-semibold text-muted-foreground hover:text-primary transition-all px-4">
-              <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
-              Admin
-            </Button>
-          </Link>
-
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="hover:bg-muted rounded-full">
@@ -97,12 +90,6 @@ export default function Navbar() {
                     {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
                   </Button>
                 </div>
-
-                <Link href="/admin">
-                  <Button variant="outline" className="w-full border-border rounded-xl font-black uppercase tracking-widest text-xs h-12">
-                    Admin Access
-                  </Button>
-                </Link>
               </div>
             </SheetContent>
           </Sheet>
