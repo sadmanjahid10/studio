@@ -3,7 +3,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ShoppingCart, Loader2, Plus, Info, ArrowUpRight, Zap } from 'lucide-react';
+import { ShoppingCart, Loader2, Info, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -41,8 +41,8 @@ export default function ProductGrid({ category }: ProductGridProps) {
       image: product.imageUrls?.[0] || ''
     });
     toast({
-      title: "Added to Cart",
-      description: `${product.name} is now in your bag.`,
+      title: "কার্টে যোগ করা হয়েছে (Added to Cart)",
+      description: `${product.name} আপনার ব্যাগে যোগ করা হয়েছে।`,
     });
   };
 
@@ -63,7 +63,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
     return (
       <div className="flex flex-col items-center justify-center py-24 w-full">
         <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="mt-4 text-slate-400 font-medium text-sm">Fetching inventory...</p>
+        <p className="mt-4 text-slate-400 font-medium text-sm">পণ্য লোড হচ্ছে (Fetching inventory)...</p>
       </div>
     );
   }
@@ -74,8 +74,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
         <div className="bg-slate-100 p-4 rounded-full mb-4">
           <Info className="w-8 h-8 text-slate-400" />
         </div>
-        <p className="text-slate-500 font-bold text-lg">No Products Found</p>
-        <p className="text-slate-400 text-sm max-w-xs mx-auto mt-1">We couldn't find any products in this category at the moment.</p>
+        <p className="text-slate-500 font-bold text-lg">কোনো পণ্য পাওয়া যায়নি (No Products Found)</p>
       </div>
     );
   }
@@ -102,16 +101,10 @@ export default function ProductGrid({ category }: ProductGridProps) {
                 {product.category}
               </Badge>
             </div>
-
-            <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <div className="bg-white text-slate-900 h-12 w-12 rounded-full flex items-center justify-center shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
-                <ArrowUpRight className="w-5 h-5" />
-              </div>
-            </div>
             
             {product.stockStatus === 'Out of Stock' && (
-              <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex items-center justify-center">
-                <Badge variant="destructive" className="font-bold uppercase tracking-widest px-4 py-1.5 rounded-full">Sold Out</Badge>
+              <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex items-center justify-center z-10">
+                <Badge variant="destructive" className="font-black uppercase tracking-widest px-4 py-1.5 rounded-full">স্টক আউট (Sold Out)</Badge>
               </div>
             )}
           </Link>
@@ -122,41 +115,41 @@ export default function ProductGrid({ category }: ProductGridProps) {
                 {product.name}
               </h3>
               <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-3">
-                {product.category} Collection
+                {product.category}
               </p>
             </Link>
             
-            <div className="mt-auto flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col">
-                  <span className="text-[8px] text-slate-400 font-black uppercase tracking-widest">Acquisition Value</span>
-                  <div className="flex items-baseline gap-2">
-                    <p className="text-xl font-black text-slate-900 tracking-tight">
-                      ৳ {product.price.toLocaleString()}
-                    </p>
-                    {product.originalPrice && product.originalPrice > product.price && (
-                      <span className="text-xs text-slate-400 line-through">৳ {product.originalPrice.toLocaleString()}</span>
-                    )}
-                  </div>
+            <div className="mt-auto space-y-4">
+              <div className="flex flex-col">
+                <div className="flex items-baseline gap-2">
+                  <p className="text-xl font-black text-slate-900 tracking-tight">
+                    ৳ {product.price.toLocaleString()}
+                  </p>
+                  {product.originalPrice && product.originalPrice > product.price && (
+                    <span className="text-xs text-slate-400 line-through font-bold">৳ {product.originalPrice.toLocaleString()}</span>
+                  )}
                 </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-2">
                 <Button 
-                  className="h-10 w-10 rounded-full shadow-lg shadow-primary/10 hover:shadow-primary/30 transition-all"
+                  variant="outline"
+                  className="h-11 border-slate-200 rounded-xl font-black uppercase tracking-widest text-[9px] hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
                   disabled={product.stockStatus === 'Out of Stock'}
                   onClick={(e) => handleAddToCart(e, product)}
                 >
-                  <Plus className="w-5 h-5" />
+                  <ShoppingCart className="w-3.5 h-3.5" />
+                  কার্টে
+                </Button>
+                <Button 
+                  className="h-11 bg-slate-900 hover:bg-primary text-white rounded-xl font-black uppercase tracking-widest text-[9px] transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+                  disabled={product.stockStatus === 'Out of Stock'}
+                  onClick={(e) => handleBuyNow(e, product)}
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  এখনই
                 </Button>
               </div>
-              
-              <Button 
-                variant="outline"
-                className="w-full h-10 border-slate-200 rounded-xl font-black uppercase tracking-widest text-[9px] hover:bg-slate-900 hover:text-white transition-all group/buy"
-                disabled={product.stockStatus === 'Out of Stock'}
-                onClick={(e) => handleBuyNow(e, product)}
-              >
-                <Zap className="w-3 h-3 mr-2 group-hover/buy:text-primary" />
-                Buy Instantly
-              </Button>
             </div>
           </CardContent>
         </Card>
