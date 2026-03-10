@@ -21,7 +21,7 @@
         },
         "category": {
           "type": "string",
-          "description": "The category of the product (e.g., Gadgets, Vape)."
+          "description": "The category name of the product."
         },
         "imageUrls": {
           "type": "array",
@@ -50,6 +50,16 @@
         "description",
         "stockStatus"
       ]
+    },
+    "Category": {
+      "title": "Category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "name"]
     },
     "SiteSettings": {
       "title": "SiteSettings",
@@ -154,6 +164,16 @@
             "$ref": "#/backend/entities/Product"
           },
           "description": "Stores product information."
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores product categories."
         }
       },
       {

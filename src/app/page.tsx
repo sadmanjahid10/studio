@@ -5,18 +5,20 @@ import React, { useState } from 'react';
 import HeroBanner from '@/components/HeroBanner';
 import ProductGrid from '@/components/ProductGrid';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LayoutGrid, Flame, Zap, MousePointer2, Settings, Briefcase } from 'lucide-react';
+import { LayoutGrid, Package } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState('All');
-  const categories = [
-    { name: 'All', icon: LayoutGrid },
-    { name: 'Vapes', icon: Flame },
-    { name: 'Mods', icon: Zap },
-    { name: 'E-Juices', icon: Settings },
-    { name: 'Gadgets', icon: MousePointer2 },
-    { name: 'Accessories', icon: Briefcase },
-  ];
+  const db = useFirestore();
+  const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
+  const { data: categoriesData } = useCollection(categoriesRef);
+
+  const categories = categoriesData ? [
+    { id: 'all', name: 'All' },
+    ...categoriesData
+  ] : [{ id: 'all', name: 'All' }];
 
   return (
     <div className="flex flex-col bg-slate-50">
@@ -24,7 +26,6 @@ export default function HomePage() {
       
       <div className="container mx-auto px-4 mt-12 md:mt-20">
         <div className="flex flex-col gap-8 md:gap-12">
-          {/* Header Section */}
           <div className="flex flex-col gap-6 pb-6 md:pb-10 border-b border-slate-200">
             <div className="space-y-2">
               <div className="inline-block px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase tracking-widest mb-2">
@@ -36,17 +37,16 @@ export default function HomePage() {
               <p className="text-slate-500 text-sm font-medium">Browse our exclusive range of precision hardware.</p>
             </div>
             
-            {/* Category Tabs with fixed horizontal scroll */}
             <Tabs defaultValue="All" onValueChange={setActiveCategory} className="w-full">
               <div className="overflow-x-auto pb-4 -mb-4 no-scrollbar">
                 <TabsList className="bg-white border border-slate-200 p-1.5 h-14 rounded-2xl shadow-sm inline-flex flex-nowrap w-max min-w-full sm:min-w-0">
                   {categories.map((cat) => (
                     <TabsTrigger 
-                      key={cat.name} 
+                      key={cat.id} 
                       value={cat.name}
                       className="data-[state=active]:bg-slate-900 data-[state=active]:text-white font-bold px-6 rounded-xl text-xs transition-all h-full flex items-center gap-2 whitespace-nowrap"
                     >
-                      <cat.icon className="w-3.5 h-3.5" />
+                      {cat.name === 'All' ? <LayoutGrid className="w-3.5 h-3.5" /> : <Package className="w-3.5 h-3.5" />}
                       {cat.name}
                     </TabsTrigger>
                   ))}
@@ -55,12 +55,10 @@ export default function HomePage() {
             </Tabs>
           </div>
 
-          {/* Product Grid */}
           <ProductGrid category={activeCategory} />
         </div>
       </div>
 
-      {/* Modern Newsletter CTA */}
       <div className="bg-white border-t border-slate-200 py-16 md:py-24 mt-20">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto bg-slate-900 rounded-[2.5rem] p-8 md:p-20 relative overflow-hidden shadow-2xl">

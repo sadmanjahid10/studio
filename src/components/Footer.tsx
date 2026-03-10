@@ -4,19 +4,21 @@
 import React from 'react';
 import Link from 'next/link';
 import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin } from 'lucide-react';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 
 export default function Footer() {
   const db = useFirestore();
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
+  const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
+  const { data: categories } = useCollection(categoriesRef);
+
   return (
     <footer className="bg-white border-t border-slate-200 pt-20 pb-10">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-          {/* Brand Info */}
           <div className="space-y-6">
             <Link href="/" className="flex items-center gap-2">
               {settings?.logoUrl ? (
@@ -34,46 +36,33 @@ export default function Footer() {
               {settings?.footerDescription || "Experience the future of tech with Dhaka Windows. Your premier destination for high-performance gadgets and precision hardware."}
             </p>
             <div className="flex items-center gap-4 pt-2">
-              {settings?.facebookUrl && (
-                <Link href={settings.facebookUrl} target="_blank" className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
-                  <Facebook className="w-4 h-4" />
-                </Link>
-              )}
-              {settings?.instagramUrl && (
-                <Link href={settings.instagramUrl} target="_blank" className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
-                  <Instagram className="w-4 h-4" />
-                </Link>
-              )}
-              {settings?.twitterUrl && (
-                <Link href={settings.twitterUrl} target="_blank" className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
-                  <Twitter className="w-4 h-4" />
-                </Link>
-              )}
-              {!settings?.facebookUrl && !settings?.instagramUrl && !settings?.twitterUrl && [Facebook, Instagram, Twitter].map((Icon, i) => (
-                <Link key={i} href="#" className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
-                  <Icon className="w-4 h-4" />
-                </Link>
-              ))}
+              <Link href={settings?.facebookUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+                <Facebook className="w-4 h-4" />
+              </Link>
+              <Link href={settings?.instagramUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+                <Instagram className="w-4 h-4" />
+              </Link>
+              <Link href={settings?.twitterUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+                <Twitter className="w-4 h-4" />
+              </Link>
             </div>
           </div>
 
-          {/* Quick Links */}
           <div>
             <h4 className="text-slate-900 font-black text-xs uppercase tracking-widest mb-8">Categories</h4>
             <ul className="space-y-4">
-              {['Vapes', 'Mods', 'E-Juices', 'Gadgets', 'Accessories'].map((link) => (
-                <li key={link}>
-                  <Link href="#" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{link}</Link>
+              {categories?.map((cat) => (
+                <li key={cat.id}>
+                  <Link href="/" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{cat.name}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Company */}
           <div>
             <h4 className="text-slate-900 font-black text-xs uppercase tracking-widest mb-8">Company</h4>
             <ul className="space-y-4">
-              {['About Us', 'Contact', 'Privacy Policy', 'Terms of Service', 'Returns'].map((link) => (
+              {['About Us', 'Contact', 'Privacy Policy', 'Terms of Service'].map((link) => (
                 <li key={link}>
                   <Link href="#" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{link}</Link>
                 </li>
@@ -81,7 +70,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact Info */}
           <div>
             <h4 className="text-slate-900 font-black text-xs uppercase tracking-widest mb-8">Contact Us</h4>
             <ul className="space-y-5">
@@ -105,12 +93,6 @@ export default function Footer() {
           <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em]">
             © 2024 {settings?.storeName || "Dhaka Windows"}. All Rights Reserved.
           </p>
-          <div className="flex gap-6">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-              <span className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">System Operational</span>
-            </div>
-          </div>
         </div>
       </div>
     </footer>

@@ -3,13 +3,13 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingCart, Search, Menu, ShieldCheck, Cpu } from 'lucide-react';
+import { Search, Menu, ShieldCheck, Cpu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import CartDrawer from './CartDrawer';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 
 export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -17,10 +17,12 @@ export default function Navbar() {
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
+  const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
+  const { data: categories } = useCollection(categoriesRef);
+
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Logo */}
         <Link href="/" className="flex items-center gap-2 group">
           {settings?.logoUrl ? (
             <img 
@@ -32,26 +34,22 @@ export default function Navbar() {
           ) : (
             <div className="flex items-center gap-2">
               <Cpu className="w-6 h-6 text-primary" />
-              <div className="flex flex-col">
-                <span className="text-xl font-bold tracking-tight text-slate-900 leading-none uppercase">
-                  {settings?.storeName?.split(' ')[0] || 'DHAKA'}
-                  <span className="text-primary ml-1">{settings?.storeName?.split(' ')[1] || 'WINDOWS'}</span>
-                </span>
-              </div>
+              <span className="text-xl font-bold tracking-tight text-slate-900 leading-none uppercase">
+                {settings?.storeName?.split(' ')[0] || 'DHAKA'}
+                <span className="text-primary ml-1">{settings?.storeName?.split(' ')[1] || 'WINDOWS'}</span>
+              </span>
             </div>
           )}
         </Link>
 
-        {/* Search Bar - Desktop */}
         <div className="hidden md:flex flex-1 max-w-md relative">
           <Input 
             placeholder="Search products..." 
             className="bg-slate-100 border-transparent focus:bg-white focus:border-primary/50 h-10 pl-10 rounded-full transition-all text-sm"
           />
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-3.5 h-3.5 w-3.5 text-slate-400" />
         </div>
 
-        {/* Actions */}
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="md:hidden hover:bg-slate-100" onClick={() => setIsSearchOpen(!isSearchOpen)}>
             <Search className="w-4 h-4 text-slate-600" />
@@ -66,7 +64,6 @@ export default function Navbar() {
             </Button>
           </Link>
 
-          {/* Mobile Menu */}
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden hover:bg-slate-100">
@@ -78,13 +75,9 @@ export default function Navbar() {
                 <SheetTitle className="text-primary font-black text-xl text-left uppercase tracking-tighter">Store Menu</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-1">
-                {['Vapes', 'Mods', 'E-Juices', 'Gadgets', 'Accessories'].map((cat) => (
-                  <Link 
-                    key={cat} 
-                    href="#" 
-                    className="text-sm font-bold p-3 rounded-xl hover:bg-slate-50 text-slate-700 hover:text-primary transition-all"
-                  >
-                    {cat}
+                {categories?.map((cat) => (
+                  <Link key={cat.id} href="/" className="text-sm font-bold p-3 rounded-xl hover:bg-slate-50 text-slate-700 hover:text-primary transition-all">
+                    {cat.name}
                   </Link>
                 ))}
                 <div className="mt-8 pt-6 border-t border-slate-100">
@@ -100,15 +93,10 @@ export default function Navbar() {
         </div>
       </div>
       
-      {/* Mobile Search Overlay */}
       {isSearchOpen && (
-        <div className="md:hidden p-3 bg-white border-b border-slate-200 animate-in slide-in-from-top duration-200">
+        <div className="md:hidden p-3 bg-white border-b border-slate-200">
           <div className="relative">
-            <Input 
-              placeholder="Search items..." 
-              className="bg-slate-50 border-slate-200 h-11 rounded-xl text-sm"
-              autoFocus
-            />
+            <Input placeholder="Search items..." className="bg-slate-50 border-slate-200 h-11 rounded-xl text-sm" autoFocus />
             <Search className="absolute right-3.5 top-3.5 h-4 w-4 text-slate-400" />
           </div>
         </div>
