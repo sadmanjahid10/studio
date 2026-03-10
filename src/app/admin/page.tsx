@@ -24,6 +24,7 @@ import {
   deleteDocumentNonBlocking 
 } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
+import { createSteadfastOrder } from '@/app/actions/courier';
 
 export default function AdminPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -128,29 +129,20 @@ export default function AdminPage() {
   const sendToSteadfast = async (order: any) => {
     setIsCourierLoading(order.id);
     try {
-      const response = await fetch('https://portal.steadfast.com.bd/api/v1/create_order', {
-        method: 'POST',
-        headers: {
-          'Api-Key': 'yg2y1odtkjtoxgplvub0dwnpdbsmprvv',
-          'Secret-Key': 'yg2y1odtkjtoxgplvub0dwnpdbsmprvv', // Using same key as provided if secret is unknown
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          invoice: order.id.slice(0, 8),
-          recipient_name: order.customerInfo.name,
-          recipient_address: order.customerInfo.address,
-          recipient_phone: order.customerInfo.phone,
-          cod_amount: order.total,
-          note: order.customerInfo.note || 'No note'
-        })
+      const response = await createSteadfastOrder({
+        invoice: order.id.slice(0, 8),
+        recipient_name: order.customerInfo.name,
+        recipient_address: order.customerInfo.address,
+        recipient_phone: order.customerInfo.phone,
+        cod_amount: order.total,
+        note: order.customerInfo.note || 'No note'
       });
 
-      const result = await response.json();
-      if (response.ok) {
+      if (response.success) {
         toast({ title: "Success!", description: "Order sent to Steadfast Courier successfully." });
         handleUpdateOrderStatus(order.id, 'processing');
       } else {
-        throw new Error(result.message || 'Failed to send order');
+        throw new Error(response.message || 'Failed to send order');
       }
     } catch (error: any) {
       toast({ variant: "destructive", title: "Courier Error", description: error.message || "Could not connect to Steadfast API." });
