@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -73,13 +72,13 @@ export default function AdminPage() {
     primaryColor: '#3b82f6',
     storeName: 'Dhaka Windows',
     footerDescription: '',
-    facebookUrl: '',
+    facebookUrl: 'https://www.facebook.com/share/1XkiaQXQPM/',
     instagramUrl: '',
     twitterUrl: '',
-    address: '',
-    phone: '',
-    email: '',
-    deliveryCharge: 0
+    address: 'Dhaka, Bangladesh',
+    phone: '01646161530',
+    email: 'info@dhakawindows.com',
+    deliveryCharge: 120
   });
 
   useEffect(() => {
@@ -90,13 +89,13 @@ export default function AdminPage() {
         primaryColor: settings.primaryColor || '#3b82f6',
         storeName: settings.storeName || 'Dhaka Windows',
         footerDescription: settings.footerDescription || '',
-        facebookUrl: settings.facebookUrl || '',
+        facebookUrl: settings.facebookUrl || 'https://www.facebook.com/share/1XkiaQXQPM/',
         instagramUrl: settings.instagramUrl || '',
         twitterUrl: settings.twitterUrl || '',
-        address: settings.address || '',
-        phone: settings.phone || '',
-        email: settings.email || '',
-        deliveryCharge: settings.deliveryCharge || 0
+        address: settings.address || 'Dhaka, Bangladesh',
+        phone: settings.phone || '01646161530',
+        email: settings.email || 'info@dhakawindows.com',
+        deliveryCharge: settings.deliveryCharge || 120
       });
     }
   }, [settings]);
@@ -456,6 +455,10 @@ export default function AdminPage() {
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-muted-foreground">Contact Hotline</Label>
                   <Input value={siteSettings.phone} onChange={(e) => setSiteSettings({...siteSettings, phone: e.target.value})} className="h-12 rounded-xl" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Facebook URL</Label>
+                  <Input value={siteSettings.facebookUrl} onChange={(e) => setSiteSettings({...siteSettings, facebookUrl: e.target.value})} className="h-12 rounded-xl" />
                 </div>
               </div>
               <Button onClick={() => setDocumentNonBlocking(settingsRef, siteSettings, { merge: true })} className="w-full h-14 bg-slate-900 dark:bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-primary/20"><Save className="mr-2 w-4 h-4"/> Commit Global Settings</Button>

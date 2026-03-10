@@ -22,6 +22,7 @@ export default function Footer() {
   ];
 
   const whatsappNumber = '8801646161530';
+  const defaultFacebookUrl = 'https://www.facebook.com/share/1XkiaQXQPM/';
 
   return (
     <footer className="bg-white dark:bg-card border-t border-slate-200 dark:border-border pt-20 pb-10">
@@ -44,7 +45,12 @@ export default function Footer() {
               {settings?.footerDescription || "Experience the future of tech with Dhaka Windows. Your premier destination for high-performance gadgets and precision hardware."}
             </p>
             <div className="flex items-center gap-4 pt-2">
-              <Link href={settings?.facebookUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+              <Link 
+                href={settings?.facebookUrl || defaultFacebookUrl} 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all"
+              >
                 <Facebook className="w-4 h-4" />
               </Link>
               <Link href={settings?.instagramUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
