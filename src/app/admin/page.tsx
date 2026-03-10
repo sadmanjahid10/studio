@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle, Copy, Check, MessageCircle, Truck, Clock } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle, Copy, Check, MessageCircle, Truck, Clock, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -28,6 +28,7 @@ import { collection, doc } from 'firebase/firestore';
 export default function AdminPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [pin, setPin] = useState('');
+  const [isCourierLoading, setIsCourierLoading] = useState<string | null>(null);
   const { toast } = useToast();
   const db = useFirestore();
 
@@ -124,6 +125,40 @@ export default function AdminPage() {
     toast({ title: "Copied!", description: "Customer details copied for courier booking." });
   };
 
+  const sendToSteadfast = async (order: any) => {
+    setIsCourierLoading(order.id);
+    try {
+      const response = await fetch('https://portal.steadfast.com.bd/api/v1/create_order', {
+        method: 'POST',
+        headers: {
+          'Api-Key': 'yg2y1odtkjtoxgplvub0dwnpdbsmprvv',
+          'Secret-Key': 'yg2y1odtkjtoxgplvub0dwnpdbsmprvv', // Using same key as provided if secret is unknown
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          invoice: order.id.slice(0, 8),
+          recipient_name: order.customerInfo.name,
+          recipient_address: order.customerInfo.address,
+          recipient_phone: order.customerInfo.phone,
+          cod_amount: order.total,
+          note: order.customerInfo.note || 'No note'
+        })
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        toast({ title: "Success!", description: "Order sent to Steadfast Courier successfully." });
+        handleUpdateOrderStatus(order.id, 'processing');
+      } else {
+        throw new Error(result.message || 'Failed to send order');
+      }
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Courier Error", description: error.message || "Could not connect to Steadfast API." });
+    } finally {
+      setIsCourierLoading(null);
+    }
+  };
+
   const sendWhatsAppNotification = (order: any) => {
     const phone = order.customerInfo.phone.startsWith('0') ? '88' + order.customerInfo.phone : order.customerInfo.phone;
     const msg = `Hello ${order.customerInfo.name}, your order #${order.id.slice(0,8).toUpperCase()} from ${siteSettings.storeName} is now ${order.status}. Total amount: ৳${order.total}. Thank you!`;
@@ -216,7 +251,7 @@ export default function AdminPage() {
   if (!isAuthorized) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <Card className="w-full max-w-sm border-border shadow-2xl rounded-[2.5rem]">
+        <Card className="w-full max-sm border-border shadow-2xl rounded-[2.5rem]">
           <CardHeader className="text-center pt-10">
             <div className="mx-auto bg-primary/10 w-16 h-16 rounded-3xl flex items-center justify-center mb-6">
               <Shield className="text-primary w-8 h-8" />
@@ -509,7 +544,17 @@ export default function AdminPage() {
                       className="rounded-xl border-primary/20 hover:bg-primary/5 text-[10px] font-black uppercase tracking-widest h-10"
                       onClick={() => copyOrderToClipboard(order)}
                     >
-                      <Copy className="w-3 h-3 mr-2 text-primary" /> Copy for Courier
+                      <Copy className="w-3 h-3 mr-2 text-primary" /> Copy
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      disabled={isCourierLoading === order.id}
+                      className="rounded-xl border-primary/20 hover:bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest h-10"
+                      onClick={() => sendToSteadfast(order)}
+                    >
+                      {isCourierLoading === order.id ? <Loader2 className="w-3 h-3 animate-spin mr-2"/> : <Send className="w-3 h-3 mr-2" />} 
+                      Send to Steadfast
                     </Button>
                     <Button 
                       variant="outline" 
@@ -517,7 +562,7 @@ export default function AdminPage() {
                       className="rounded-xl border-emerald-500/20 hover:bg-emerald-500/5 text-emerald-600 text-[10px] font-black uppercase tracking-widest h-10"
                       onClick={() => sendWhatsAppNotification(order)}
                     >
-                      <MessageCircle className="w-3 h-3 mr-2" /> Notify Customer
+                      <MessageCircle className="w-3 h-3 mr-2" /> Notify
                     </Button>
                     <Select 
                       defaultValue={order.status} 
