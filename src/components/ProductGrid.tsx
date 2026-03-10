@@ -62,7 +62,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
     return (
       <div className="flex flex-col items-center justify-center py-24 w-full">
         <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="mt-4 text-slate-400 font-medium text-sm">Fetching inventory...</p>
+        <p className="mt-4 text-muted-foreground font-medium text-sm">Fetching inventory...</p>
       </div>
     );
   }
@@ -70,10 +70,10 @@ export default function ProductGrid({ category }: ProductGridProps) {
   if (!filteredProducts || filteredProducts.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-24 w-full text-center">
-        <div className="bg-slate-100 p-4 rounded-full mb-4">
-          <Info className="w-8 h-8 text-slate-400" />
+        <div className="bg-muted p-4 rounded-full mb-4">
+          <Info className="w-8 h-8 text-muted-foreground" />
         </div>
-        <p className="text-slate-500 font-bold text-lg">No Products Found</p>
+        <p className="text-muted-foreground font-bold text-lg">No Products Found</p>
       </div>
     );
   }
@@ -81,8 +81,8 @@ export default function ProductGrid({ category }: ProductGridProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 w-full pb-20">
       {filteredProducts.map((product) => (
-        <Card key={product.id} className="bg-white border-slate-200 shadow-sm rounded-2xl overflow-hidden group hover:shadow-xl hover:border-primary/20 transition-all duration-500 flex flex-col">
-          <Link href={`/products/${product.id}`} className="block relative aspect-square bg-slate-50 overflow-hidden">
+        <Card key={product.id} className="bg-card border-border shadow-sm rounded-2xl overflow-hidden group hover:shadow-xl hover:border-primary/20 transition-all duration-500 flex flex-col">
+          <Link href={`/products/${product.id}`} className="block relative aspect-square bg-muted overflow-hidden">
             {product.imageUrls && product.imageUrls[0] ? (
               <img 
                 src={product.imageUrls[0]} 
@@ -90,19 +90,19 @@ export default function ProductGrid({ category }: ProductGridProps) {
                 className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-slate-300">
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                 <span className="text-[10px] uppercase font-bold tracking-widest">No Visuals</span>
               </div>
             )}
             
             <div className="absolute top-3 left-3">
-              <Badge className="bg-white/90 backdrop-blur-md text-slate-900 text-[10px] font-bold py-1 px-3 border-slate-100 shadow-sm rounded-full">
+              <Badge className="bg-background/90 backdrop-blur-md text-foreground text-[10px] font-bold py-1 px-3 border-border shadow-sm rounded-full">
                 {product.category}
               </Badge>
             </div>
             
             {product.stockStatus === 'Out of Stock' && (
-              <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex items-center justify-center z-10">
+              <div className="absolute inset-0 bg-background/70 backdrop-blur-[1px] flex items-center justify-center z-10">
                 <Badge variant="destructive" className="font-black uppercase tracking-widest px-4 py-1.5 rounded-full">Sold Out</Badge>
               </div>
             )}
@@ -110,10 +110,10 @@ export default function ProductGrid({ category }: ProductGridProps) {
 
           <CardContent className="p-5 flex flex-col flex-1">
             <Link href={`/products/${product.id}`} className="block mb-2">
-              <h3 className="text-base font-bold text-slate-900 line-clamp-1 mb-1 group-hover:text-primary transition-colors uppercase tracking-tight">
+              <h3 className="text-base font-bold text-foreground line-clamp-1 mb-1 group-hover:text-primary transition-colors uppercase tracking-tight">
                 {product.name}
               </h3>
-              <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-3">
+              <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest mb-3">
                 {product.category}
               </p>
             </Link>
@@ -121,11 +121,11 @@ export default function ProductGrid({ category }: ProductGridProps) {
             <div className="mt-auto space-y-4">
               <div className="flex flex-col">
                 <div className="flex items-baseline gap-2">
-                  <p className="text-xl font-black text-slate-900 tracking-tight">
+                  <p className="text-xl font-black text-foreground tracking-tight">
                     ৳ {product.price.toLocaleString()}
                   </p>
                   {product.originalPrice && product.originalPrice > product.price && (
-                    <span className="text-xs text-slate-400 line-through font-bold">৳ {product.originalPrice.toLocaleString()}</span>
+                    <span className="text-xs text-muted-foreground line-through font-bold">৳ {product.originalPrice.toLocaleString()}</span>
                   )}
                 </div>
               </div>
@@ -133,7 +133,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
               <div className="grid grid-cols-2 gap-2">
                 <Button 
                   variant="outline"
-                  className="h-11 border-slate-200 rounded-xl font-black uppercase tracking-widest text-[9px] hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
+                  className="h-11 border-border rounded-xl font-black uppercase tracking-widest text-[9px] hover:bg-muted transition-all flex items-center justify-center gap-2"
                   disabled={product.stockStatus === 'Out of Stock'}
                   onClick={(e) => handleAddToCart(e, product)}
                 >
@@ -141,7 +141,7 @@ export default function ProductGrid({ category }: ProductGridProps) {
                   Cart
                 </Button>
                 <Button 
-                  className="h-11 bg-slate-900 hover:bg-primary text-white rounded-xl font-black uppercase tracking-widest text-[9px] transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+                  className="h-11 bg-slate-900 dark:bg-primary text-white rounded-xl font-black uppercase tracking-widest text-[9px] transition-all flex items-center justify-center gap-2 shadow-lg"
                   disabled={product.stockStatus === 'Out of Stock'}
                   onClick={(e) => handleBuyNow(e, product)}
                 >

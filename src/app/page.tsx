@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -21,30 +20,30 @@ export default function HomePage() {
   ] : [{ id: 'all', name: 'All' }];
 
   return (
-    <div className="flex flex-col bg-slate-50">
+    <div className="flex flex-col bg-background">
       <HeroBanner />
       
       <div className="container mx-auto px-4 mt-12 md:mt-20">
         <div className="flex flex-col gap-8 md:gap-12">
-          <div className="flex flex-col gap-6 pb-6 md:pb-10 border-b border-slate-200">
+          <div className="flex flex-col gap-6 pb-6 md:pb-10 border-b border-border">
             <div className="space-y-2">
               <div className="inline-block px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase tracking-widest mb-2">
                 Curated Selection
               </div>
-              <h2 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900 uppercase">
+              <h2 className="text-3xl md:text-4xl font-black tracking-tight text-foreground uppercase">
                 Featured <span className="text-primary">Inventory</span>
               </h2>
-              <p className="text-slate-500 text-sm font-medium">Browse our exclusive range of precision hardware.</p>
+              <p className="text-muted-foreground text-sm font-medium">Browse our exclusive range of precision hardware.</p>
             </div>
             
             <Tabs defaultValue="All" onValueChange={setActiveCategory} className="w-full">
               <div className="overflow-x-auto pb-4 -mb-4 no-scrollbar">
-                <TabsList className="bg-white border border-slate-200 p-1.5 h-14 rounded-2xl shadow-sm inline-flex flex-nowrap w-max min-w-full sm:min-w-0">
+                <TabsList className="bg-card border border-border p-1.5 h-14 rounded-2xl shadow-sm inline-flex flex-nowrap w-max min-w-full sm:min-w-0">
                   {categories.map((cat) => (
                     <TabsTrigger 
                       key={cat.id} 
                       value={cat.name}
-                      className="data-[state=active]:bg-slate-900 data-[state=active]:text-white font-bold px-6 rounded-xl text-xs transition-all h-full flex items-center gap-2 whitespace-nowrap"
+                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold px-6 rounded-xl text-xs transition-all h-full flex items-center gap-2 whitespace-nowrap"
                     >
                       {cat.name === 'All' ? <LayoutGrid className="w-3.5 h-3.5" /> : <Package className="w-3.5 h-3.5" />}
                       {cat.name}
@@ -59,9 +58,9 @@ export default function HomePage() {
         </div>
       </div>
 
-      <div className="bg-white border-t border-slate-200 py-16 md:py-24 mt-20">
+      <div className="bg-card border-t border-border py-16 md:py-24 mt-20">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto bg-slate-900 rounded-[2.5rem] p-8 md:p-20 relative overflow-hidden shadow-2xl">
+          <div className="max-w-4xl mx-auto bg-slate-950 dark:bg-slate-900 rounded-[2.5rem] p-8 md:p-20 relative overflow-hidden shadow-2xl">
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
             <div className="relative z-10 text-center flex flex-col items-center">
               <h3 className="text-2xl md:text-5xl font-black text-white mb-4 uppercase tracking-tighter">Stay Ahead of the Curve</h3>
