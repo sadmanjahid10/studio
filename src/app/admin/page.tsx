@@ -1,7 +1,8 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle, Copy, Check, MessageCircle, Truck, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -109,6 +110,24 @@ export default function AdminPage() {
       toast({ variant: "destructive", title: "Access Denied", description: "Invalid security PIN." });
       setPin('');
     }
+  };
+
+  const handleUpdateOrderStatus = (orderId: string, newStatus: string) => {
+    const orderRef = doc(db, 'orders', orderId);
+    updateDocumentNonBlocking(orderRef, { status: newStatus });
+    toast({ title: `Order ${newStatus}`, description: `Order status has been updated.` });
+  };
+
+  const copyOrderToClipboard = (order: any) => {
+    const text = `Customer: ${order.customerInfo.name}\nPhone: ${order.customerInfo.phone}\nAddress: ${order.customerInfo.address}\nTotal: ৳${order.total}\nItems: ${order.cartItems.map((i: any) => i.name).join(', ')}`;
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "Customer details copied for courier booking." });
+  };
+
+  const sendWhatsAppNotification = (order: any) => {
+    const phone = order.customerInfo.phone.startsWith('0') ? '88' + order.customerInfo.phone : order.customerInfo.phone;
+    const msg = `Hello ${order.customerInfo.name}, your order #${order.id.slice(0,8).toUpperCase()} from ${siteSettings.storeName} is now ${order.status}. Total amount: ৳${order.total}. Thank you!`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
   const handleSaveCategory = () => {
@@ -467,34 +486,99 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="orders">
-          <div className="space-y-4">
+          <div className="space-y-6">
             {orders?.map(order => (
-              <Card key={order.id} className="p-8 rounded-[2rem] border-border shadow-sm bg-card">
-                <div className="flex justify-between items-start mb-6">
-                  <div><h3 className="text-xl font-black">ORDER #{order.id.slice(0,8).toUpperCase()}</h3><p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{new Date(order.createdAt).toLocaleString()}</p></div>
-                  <Badge className="bg-primary text-primary-foreground uppercase font-black text-[10px] px-4 py-1.5 rounded-full">{order.status}</Badge>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-2 p-5 bg-muted/10 rounded-2xl border border-border">
-                    <p className="font-black text-foreground uppercase text-xs tracking-widest mb-2 border-b border-border pb-2">Customer Info</p>
-                    <p className="font-bold text-sm">{order.customerInfo.name}</p>
-                    <p className="text-xs text-muted-foreground">{order.customerInfo.phone}</p>
-                    <p className="text-xs text-muted-foreground">{order.customerInfo.address}</p>
-                    {order.customerInfo.note && <p className="text-xs italic text-primary mt-2">Note: {order.customerInfo.note}</p>}
+              <Card key={order.id} className="rounded-[2rem] border-border shadow-sm bg-card overflow-hidden">
+                <div className="p-8 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/5">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                      <ShoppingBag className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-black uppercase tracking-tight">ORDER #{order.id.slice(0,8).toUpperCase()}</h3>
+                      <div className="flex items-center gap-2 text-muted-foreground text-[10px] font-black uppercase tracking-widest">
+                        <Clock className="w-3 h-3" />
+                        {new Date(order.createdAt).toLocaleString()}
+                      </div>
+                    </div>
                   </div>
-                  <div className="space-y-2 p-5 bg-muted/10 rounded-2xl border border-border">
-                    <p className="font-black text-foreground uppercase text-xs tracking-widest mb-2 border-b border-border pb-2">Cart Summary</p>
-                    {order.cartItems.map((item: any, i: number) => <div key={i} className="flex justify-between text-xs font-medium"><span>{item.name} x{item.quantity}</span><span className="font-bold">৳ {(item.price * item.quantity).toLocaleString()}</span></div>)}
-                    <Separator className="my-2" />
-                    <div className="flex justify-between font-black text-lg"><span>Grand Total</span><span className="text-primary">৳ {order.total.toLocaleString()}</span></div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="rounded-xl border-primary/20 hover:bg-primary/5 text-[10px] font-black uppercase tracking-widest h-10"
+                      onClick={() => copyOrderToClipboard(order)}
+                    >
+                      <Copy className="w-3 h-3 mr-2 text-primary" /> Copy for Courier
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="rounded-xl border-emerald-500/20 hover:bg-emerald-500/5 text-emerald-600 text-[10px] font-black uppercase tracking-widest h-10"
+                      onClick={() => sendWhatsAppNotification(order)}
+                    >
+                      <MessageCircle className="w-3 h-3 mr-2" /> Notify Customer
+                    </Button>
+                    <Select 
+                      defaultValue={order.status} 
+                      onValueChange={(val) => handleUpdateOrderStatus(order.id, val)}
+                    >
+                      <SelectTrigger className="w-36 h-10 rounded-xl font-black uppercase text-[10px] tracking-widest">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl">
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="processing">Processing</SelectItem>
+                        <SelectItem value="shipped">Shipped</SelectItem>
+                        <SelectItem value="delivered">Delivered</SelectItem>
+                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <div className="p-6 bg-muted/10 rounded-2xl border border-border/50">
+                      <p className="font-black text-primary uppercase text-[10px] tracking-[0.2em] mb-4 flex items-center gap-2">
+                        <MapPin className="w-3 h-3" /> Delivery Logistics
+                      </p>
+                      <p className="font-black text-lg text-foreground mb-1">{order.customerInfo.name}</p>
+                      <p className="font-black text-primary text-sm mb-3">{order.customerInfo.phone}</p>
+                      <p className="text-xs text-muted-foreground font-medium leading-relaxed">{order.customerInfo.address}</p>
+                      {order.customerInfo.note && (
+                        <div className="mt-4 p-3 bg-primary/5 rounded-xl border border-primary/10 italic text-xs text-primary">
+                          Note: {order.customerInfo.note}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="p-6 bg-muted/10 rounded-2xl border border-border/50">
+                      <p className="font-black text-primary uppercase text-[10px] tracking-[0.2em] mb-4 flex items-center gap-2">
+                        <Package className="w-3 h-3" /> Package Summary
+                      </p>
+                      <div className="space-y-3 mb-4">
+                        {order.cartItems.map((item: any, i: number) => (
+                          <div key={i} className="flex justify-between items-center text-xs">
+                            <span className="font-bold text-foreground">{item.name} <span className="text-muted-foreground ml-1">x{item.quantity}</span></span>
+                            <span className="font-black">৳ {(item.price * item.quantity).toLocaleString()}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <Separator className="my-4 bg-border/50" />
+                      <div className="flex justify-between items-center font-black text-xl">
+                        <span className="uppercase tracking-tight">Total Bill</span>
+                        <span className="text-primary tracking-tighter">৳ {order.total.toLocaleString()}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </Card>
             ))}
             {(!orders || orders.length === 0) && (
-              <div className="text-center py-20 bg-muted/10 rounded-[2rem] border-2 border-dashed border-border">
-                <ShoppingBag className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
-                <p className="text-muted-foreground font-black uppercase text-xs tracking-widest">No orders recorded yet.</p>
+              <div className="text-center py-32 bg-muted/5 rounded-[3rem] border-4 border-dashed border-border/50">
+                <ShoppingBag className="w-20 h-20 text-muted-foreground/10 mx-auto mb-6" />
+                <p className="text-muted-foreground font-black uppercase text-sm tracking-[0.3em]">No orders recorded in system.</p>
               </div>
             )}
           </div>
