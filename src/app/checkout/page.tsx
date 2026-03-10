@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -11,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ShieldCheck, ShoppingBag, ArrowLeft, Loader2, CheckCircle2, Truck, CreditCard, User, Phone, MapPin, MessageSquare, AlertCircle } from 'lucide-react';
+import { ShieldCheck, ShoppingBag, ArrowLeft, Loader2, CheckCircle2, Truck, CreditCard, User, Phone, MapPin, MessageSquare, AlertCircle, Package } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 export default function CheckoutPage() {
@@ -248,7 +249,13 @@ export default function CheckoutPage() {
                     {cart.map((item) => (
                       <div key={item.id} className="flex gap-5 items-center group">
                         <div className="w-20 h-20 rounded-2xl bg-muted border border-border overflow-hidden shrink-0 group-hover:border-primary/30 transition-all">
-                          <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
+                          {item.image ? (
+                            <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
+                          ) : (
+                            <div className="flex items-center justify-center w-full h-full">
+                              <Package className="w-8 h-8 text-muted-foreground/20" />
+                            </div>
+                          )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-black text-sm text-foreground line-clamp-1 uppercase tracking-tight group-hover:text-primary transition-colors">

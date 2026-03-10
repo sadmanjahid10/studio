@@ -1,7 +1,8 @@
+
 'use client';
 
 import React from 'react';
-import { ShoppingBag, Trash2, Plus, Minus, X, ArrowRight } from 'lucide-react';
+import { ShoppingBag, Trash2, Plus, Minus, X, ArrowRight, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -47,7 +48,13 @@ export default function CartDrawer() {
               {cart.map((item) => (
                 <div key={item.id} className="flex gap-5 p-4 rounded-2xl border border-border bg-muted/50 hover:bg-muted/80 hover:shadow-sm transition-all">
                   <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-background border border-border shadow-sm">
-                    <img src={item.image} alt={item.name} className="object-cover h-full w-full" />
+                    {item.image ? (
+                      <img src={item.image} alt={item.name} className="object-cover h-full w-full" />
+                    ) : (
+                      <div className="flex items-center justify-center h-full w-full">
+                        <Package className="w-8 h-8 text-muted-foreground/20" />
+                      </div>
+                    )}
                   </div>
                   <div className="flex-1 flex flex-col justify-between">
                     <div>
