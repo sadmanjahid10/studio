@@ -15,8 +15,15 @@ export default function Footer() {
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categories } = useCollection(categoriesRef);
 
+  const policyLinks = [
+    { name: 'About Us', path: '/about' },
+    { name: 'Contact', path: '/contact' },
+    { name: 'Privacy Policy', path: '/privacy' },
+    { name: 'Terms of Service', path: '/terms' },
+  ];
+
   return (
-    <footer className="bg-white border-t border-slate-200 pt-20 pb-10">
+    <footer className="bg-white dark:bg-card border-t border-slate-200 dark:border-border pt-20 pb-10">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div className="space-y-6">
@@ -26,7 +33,7 @@ export default function Footer() {
               ) : (
                 <div className="flex items-center gap-2">
                   <Cpu className="w-6 h-6 text-primary" />
-                  <span className="text-xl font-bold tracking-tight text-slate-900">
+                  <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-foreground leading-none">
                     DHAKA<span className="text-primary ml-1">WINDOWS</span>
                   </span>
                 </div>
@@ -36,42 +43,48 @@ export default function Footer() {
               {settings?.footerDescription || "Experience the future of tech with Dhaka Windows. Your premier destination for high-performance gadgets and precision hardware."}
             </p>
             <div className="flex items-center gap-4 pt-2">
-              <Link href={settings?.facebookUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+              <Link href={settings?.facebookUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
                 <Facebook className="w-4 h-4" />
               </Link>
-              <Link href={settings?.instagramUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+              <Link href={settings?.instagramUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
                 <Instagram className="w-4 h-4" />
               </Link>
-              <Link href={settings?.twitterUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+              <Link href={settings?.twitterUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
                 <Twitter className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
           <div>
-            <h4 className="text-slate-900 font-black text-xs uppercase tracking-widest mb-8">Categories</h4>
+            <h4 className="text-slate-900 dark:text-foreground font-black text-xs uppercase tracking-widest mb-8">Categories</h4>
             <ul className="space-y-4">
               {categories?.map((cat) => (
                 <li key={cat.id}>
                   <Link href="/" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{cat.name}</Link>
                 </li>
               ))}
+              {(!categories || categories.length === 0) && (
+                <>
+                  <li><Link href="/" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">Vapes</Link></li>
+                  <li><Link href="/" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">Accessories</Link></li>
+                </>
+              )}
             </ul>
           </div>
 
           <div>
-            <h4 className="text-slate-900 font-black text-xs uppercase tracking-widest mb-8">Company</h4>
+            <h4 className="text-slate-900 dark:text-foreground font-black text-xs uppercase tracking-widest mb-8">Company</h4>
             <ul className="space-y-4">
-              {['About Us', 'Contact', 'Privacy Policy', 'Terms of Service'].map((link) => (
-                <li key={link}>
-                  <Link href="#" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{link}</Link>
+              {policyLinks.map((link) => (
+                <li key={link.name}>
+                  <Link href={link.path} className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{link.name}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <h4 className="text-slate-900 font-black text-xs uppercase tracking-widest mb-8">Contact Us</h4>
+            <h4 className="text-slate-900 dark:text-foreground font-black text-xs uppercase tracking-widest mb-8">Contact Us</h4>
             <ul className="space-y-5">
               <li className="flex gap-4">
                 <MapPin className="w-5 h-5 text-primary shrink-0" />
@@ -89,7 +102,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-10 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="pt-10 border-t border-slate-100 dark:border-border flex flex-col md:flex-row justify-between items-center gap-6">
           <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em]">
             © 2024 {settings?.storeName || "Dhaka Windows"}. All Rights Reserved.
           </p>
