@@ -52,15 +52,6 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="hover:bg-muted rounded-full"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          >
-            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          </Button>
-
           <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted" onClick={() => setIsSearchOpen(!isSearchOpen)}>
             <Search className="w-4 h-4 text-foreground" />
           </Button>
@@ -76,35 +67,42 @@ export default function Navbar() {
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted">
+              <Button variant="ghost" size="icon" className="hover:bg-muted rounded-full">
                 <Menu className="w-5 h-5 text-foreground" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-background border-l border-border w-[280px]">
+            <SheetContent side="right" className="bg-background border-l border-border w-[280px] flex flex-col">
               <SheetHeader className="mb-8">
                 <SheetTitle className="text-primary font-black text-xl text-left uppercase tracking-tighter">Store Menu</SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1 flex-1">
                 {categories?.map((cat) => (
                   <Link key={cat.id} href="/" className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground hover:text-primary transition-all">
                     {cat.name}
                   </Link>
                 ))}
-                <div className="mt-8 pt-6 border-t border-border flex flex-col gap-4">
+              </div>
+              
+              <div className="mt-auto pt-6 border-t border-border flex flex-col gap-4">
+                <div className="px-2 py-1">
+                  <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-3">Preferences</p>
                   <Button 
                     variant="ghost" 
-                    className="justify-start gap-2"
+                    className="w-full justify-start gap-3 h-12 rounded-xl hover:bg-primary/5 hover:text-primary transition-all font-bold text-sm"
                     onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                   >
-                    {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center">
+                      {theme === 'dark' ? <Sun className="w-4 h-4 text-yellow-500" /> : <Moon className="w-4 h-4 text-primary" />}
+                    </div>
                     {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
                   </Button>
-                  <Link href="/admin">
-                    <Button variant="outline" className="w-full border-border rounded-xl font-black uppercase tracking-widest text-xs h-12">
-                      Admin Access
-                    </Button>
-                  </Link>
                 </div>
+
+                <Link href="/admin">
+                  <Button variant="outline" className="w-full border-border rounded-xl font-black uppercase tracking-widest text-xs h-12">
+                    Admin Access
+                  </Button>
+                </Link>
               </div>
             </SheetContent>
           </Sheet>
