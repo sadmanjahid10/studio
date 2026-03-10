@@ -279,6 +279,10 @@ export default function AdminPage() {
                   <Input type="number" value={formData.originalPrice} onChange={(e) => setFormData({...formData, originalPrice: e.target.value})} placeholder="e.g. 5000" className="h-12 rounded-xl" />
                 </div>
                 <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-400">Detailed Description</Label>
+                  <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} placeholder="Write detailed product features..." className="min-h-[100px] rounded-xl" />
+                </div>
+                <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-400">Images (4 Max)</Label>
                   <div className="grid grid-cols-4 gap-2">
                     {formData.imageUrls.map((url, i) => (
