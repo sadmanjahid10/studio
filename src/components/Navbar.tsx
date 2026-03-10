@@ -1,18 +1,19 @@
-
 'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Search, Menu, ShieldCheck, Cpu } from 'lucide-react';
+import { Search, Menu, ShieldCheck, Cpu, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import CartDrawer from './CartDrawer';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
+import { useTheme } from './ThemeProvider';
 
 export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
   const db = useFirestore();
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -21,7 +22,7 @@ export default function Navbar() {
   const { data: categories } = useCollection(categoriesRef);
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/80 backdrop-blur-xl">
+    <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 group">
           {settings?.logoUrl ? (
@@ -34,7 +35,7 @@ export default function Navbar() {
           ) : (
             <div className="flex items-center gap-2">
               <Cpu className="w-6 h-6 text-primary" />
-              <span className="text-xl font-bold tracking-tight text-slate-900 leading-none uppercase">
+              <span className="text-xl font-bold tracking-tight text-foreground leading-none uppercase">
                 {settings?.storeName?.split(' ')[0] || 'DHAKA'}
                 <span className="text-primary ml-1">{settings?.storeName?.split(' ')[1] || 'WINDOWS'}</span>
               </span>
@@ -45,20 +46,29 @@ export default function Navbar() {
         <div className="hidden md:flex flex-1 max-w-md relative">
           <Input 
             placeholder="Search products..." 
-            className="bg-slate-100 border-transparent focus:bg-white focus:border-primary/50 h-10 pl-10 rounded-full transition-all text-sm"
+            className="bg-muted border-transparent focus:bg-background focus:border-primary/50 h-10 pl-10 rounded-full transition-all text-sm"
           />
-          <Search className="absolute left-3.5 top-3.5 h-3.5 w-3.5 text-slate-400" />
+          <Search className="absolute left-3.5 top-3.5 h-3.5 w-3.5 text-muted-foreground" />
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="md:hidden hover:bg-slate-100" onClick={() => setIsSearchOpen(!isSearchOpen)}>
-            <Search className="w-4 h-4 text-slate-600" />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="hover:bg-muted rounded-full"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          >
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </Button>
+
+          <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted" onClick={() => setIsSearchOpen(!isSearchOpen)}>
+            <Search className="w-4 h-4 text-foreground" />
           </Button>
 
           <CartDrawer />
 
           <Link href="/admin">
-            <Button variant="outline" size="sm" className="hidden sm:flex border-slate-200 hover:border-primary/50 rounded-full text-xs font-semibold text-slate-600 hover:text-primary transition-all px-4">
+            <Button variant="outline" size="sm" className="hidden sm:flex border-border hover:border-primary/50 rounded-full text-xs font-semibold text-muted-foreground hover:text-primary transition-all px-4">
               <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
               Admin
             </Button>
@@ -66,23 +76,31 @@ export default function Navbar() {
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden hover:bg-slate-100">
-                <Menu className="w-5 h-5 text-slate-600" />
+              <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted">
+                <Menu className="w-5 h-5 text-foreground" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-white border-l border-slate-200 w-[280px]">
+            <SheetContent side="right" className="bg-background border-l border-border w-[280px]">
               <SheetHeader className="mb-8">
                 <SheetTitle className="text-primary font-black text-xl text-left uppercase tracking-tighter">Store Menu</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-1">
                 {categories?.map((cat) => (
-                  <Link key={cat.id} href="/" className="text-sm font-bold p-3 rounded-xl hover:bg-slate-50 text-slate-700 hover:text-primary transition-all">
+                  <Link key={cat.id} href="/" className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground hover:text-primary transition-all">
                     {cat.name}
                   </Link>
                 ))}
-                <div className="mt-8 pt-6 border-t border-slate-100">
+                <div className="mt-8 pt-6 border-t border-border flex flex-col gap-4">
+                  <Button 
+                    variant="ghost" 
+                    className="justify-start gap-2"
+                    onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                  >
+                    {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                    {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+                  </Button>
                   <Link href="/admin">
-                    <Button variant="outline" className="w-full border-slate-200 rounded-xl font-black uppercase tracking-widest text-xs h-12">
+                    <Button variant="outline" className="w-full border-border rounded-xl font-black uppercase tracking-widest text-xs h-12">
                       Admin Access
                     </Button>
                   </Link>
@@ -94,10 +112,10 @@ export default function Navbar() {
       </div>
       
       {isSearchOpen && (
-        <div className="md:hidden p-3 bg-white border-b border-slate-200">
+        <div className="md:hidden p-3 bg-background border-b border-border">
           <div className="relative">
-            <Input placeholder="Search items..." className="bg-slate-50 border-slate-200 h-11 rounded-xl text-sm" autoFocus />
-            <Search className="absolute right-3.5 top-3.5 h-4 w-4 text-slate-400" />
+            <Input placeholder="Search items..." className="bg-muted border-border h-11 rounded-xl text-sm" autoFocus />
+            <Search className="absolute right-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
           </div>
         </div>
       )}

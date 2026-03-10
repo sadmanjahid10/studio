@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -9,6 +8,7 @@ import AgeVerificationModal from "@/components/AgeVerificationModal";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/hooks/use-cart";
 import DynamicThemeListener from "@/components/DynamicThemeListener";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -23,18 +23,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} min-h-screen bg-slate-50`}>
-        <FirebaseClientProvider>
-          <CartProvider>
-            <DynamicThemeListener />
-            <Navbar />
-            <AgeVerificationModal />
-            <main className="min-h-[70vh]">{children}</main>
-            <Footer />
-            <Toaster />
-          </CartProvider>
-        </FirebaseClientProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${inter.className} min-h-screen`}>
+        <ThemeProvider defaultTheme="light">
+          <FirebaseClientProvider>
+            <CartProvider>
+              <DynamicThemeListener />
+              <Navbar />
+              <AgeVerificationModal />
+              <main className="min-h-[70vh]">{children}</main>
+              <Footer />
+              <Toaster />
+            </CartProvider>
+          </FirebaseClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
