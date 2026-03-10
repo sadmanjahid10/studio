@@ -2,10 +2,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -185,6 +185,16 @@ export default function AdminPage() {
     toast({ title: "Banner Saved", description: "The banner will now be visible on the home page." });
   };
 
+  const handleBannerEdit = (banner: any) => {
+    setBannerEditingId(banner.id);
+    setBannerFormData({
+      title: banner.title,
+      subtitle: banner.subtitle || '',
+      imageUrl: banner.imageUrl
+    });
+    window.scrollTo({ top: 200, behavior: 'smooth' });
+  };
+
   if (!isAuthorized) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
@@ -330,30 +340,82 @@ export default function AdminPage() {
         <TabsContent value="banners">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4">
-              <Card className="rounded-[2rem] overflow-hidden border-border shadow-sm">
-                <CardHeader className="bg-muted/30 border-b p-8"><CardTitle className="text-xl font-black uppercase">Banner Studio</CardTitle></CardHeader>
+              <Card className="rounded-[2rem] overflow-hidden border-border shadow-sm sticky top-24">
+                <CardHeader className="bg-muted/30 border-b p-8">
+                  <CardTitle className="text-xl font-black uppercase">{bannerEditingId ? 'Edit Banner' : 'Banner Studio'}</CardTitle>
+                  <CardDescription>Upload multiple banners for the home slider.</CardDescription>
+                </CardHeader>
                 <CardContent className="p-8 space-y-6">
-                  <div className="aspect-video relative bg-muted/10 border-2 border-dashed border-border rounded-2xl flex items-center justify-center overflow-hidden">
-                    {bannerFormData.imageUrl ? <img src={bannerFormData.imageUrl} className="w-full h-full object-cover" /> : <label className="cursor-pointer text-center flex flex-col items-center gap-2"><ImageIcon className="w-8 h-8 text-muted-foreground/30"/><span className="text-[10px] font-black uppercase text-muted-foreground">Select Banner Image</span><input type="file" className="hidden" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if(f){ const r = new FileReader(); r.onloadend = () => setBannerFormData({...bannerFormData, imageUrl: r.result as string}); r.readAsDataURL(f); }}}/></label>}
+                  <div className="aspect-video relative bg-muted/10 border-2 border-dashed border-border rounded-2xl flex items-center justify-center overflow-hidden group">
+                    {bannerFormData.imageUrl ? (
+                      <>
+                        <img src={bannerFormData.imageUrl} className="w-full h-full object-cover" />
+                        <Button 
+                          size="icon" 
+                          variant="destructive" 
+                          className="absolute top-2 right-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => setBannerFormData({...bannerFormData, imageUrl: ''})}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </>
+                    ) : (
+                      <label className="cursor-pointer text-center flex flex-col items-center gap-2 p-4">
+                        <ImageIcon className="w-10 h-10 text-muted-foreground/30" />
+                        <span className="text-[10px] font-black uppercase text-muted-foreground">Select Banner Image</span>
+                        <input type="file" className="hidden" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if(f){ const r = new FileReader(); r.onloadend = () => setBannerFormData({...bannerFormData, imageUrl: r.result as string}); r.readAsDataURL(f); }}}/>
+                      </label>
+                    )}
                   </div>
-                  <Input value={bannerFormData.title} onChange={(e) => setBannerFormData({...bannerFormData, title: e.target.value})} placeholder="Banner Headline" className="h-12 rounded-xl" />
-                  <Input value={bannerFormData.subtitle} onChange={(e) => setBannerFormData({...bannerFormData, subtitle: e.target.value})} placeholder="Subtitle / Description" className="h-12 rounded-xl" />
-                  <Button onClick={handleSaveBanner} className="w-full h-14 bg-primary text-primary-foreground font-black uppercase tracking-widest text-xs rounded-2xl">Deploy Banner</Button>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Headline</Label>
+                      <Input value={bannerFormData.title} onChange={(e) => setBannerFormData({...bannerFormData, title: e.target.value})} placeholder="Main Title" className="h-12 rounded-xl" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Subtitle</Label>
+                      <Input value={bannerFormData.subtitle} onChange={(e) => setBannerFormData({...bannerFormData, subtitle: e.target.value})} placeholder="Short Description" className="h-12 rounded-xl" />
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    {bannerEditingId && (
+                      <Button variant="outline" onClick={() => { setBannerEditingId(null); setBannerFormData({title: '', subtitle: '', imageUrl: ''}); }} className="flex-1 h-14 rounded-2xl font-black uppercase text-[10px]">Cancel</Button>
+                    )}
+                    <Button onClick={handleSaveBanner} className="flex-[2] h-14 bg-primary text-primary-foreground font-black uppercase tracking-widest text-[10px] rounded-2xl shadow-xl shadow-primary/20">
+                      {bannerEditingId ? 'Update Banner' : 'Deploy Banner'}
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </div>
             <div className="lg:col-span-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {banners?.map(b => (
-                  <div key={b.id} className="relative aspect-video rounded-[2rem] overflow-hidden group border border-border shadow-sm">
-                    <img src={b.imageUrl} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-all flex flex-col items-center justify-center p-6 text-center gap-4">
-                      <h4 className="font-black text-sm uppercase">{b.title}</h4>
-                      <Button size="sm" variant="destructive" className="rounded-xl font-black uppercase text-[10px]" onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))}><Trash2 className="w-3.5 h-3.5 mr-2"/> Remove</Button>
-                    </div>
+              <Card className="rounded-[2rem] border-border shadow-sm p-8">
+                <h3 className="text-xl font-black uppercase mb-6 flex items-center gap-2"><Monitor className="w-5 h-5 text-primary"/> Banner Gallery</h3>
+                {bannersLoading ? (
+                  <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" /></div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {banners?.map(b => (
+                      <div key={b.id} className="relative aspect-video rounded-[1.5rem] overflow-hidden group border border-border shadow-sm bg-muted">
+                        <img src={b.imageUrl} className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-all flex flex-col items-center justify-center p-6 text-center gap-4">
+                          <h4 className="font-black text-white text-sm uppercase leading-tight">{b.title}</h4>
+                          <div className="flex gap-2">
+                            <Button size="sm" onClick={() => handleBannerEdit(b)} className="bg-white text-black hover:bg-white/90 rounded-xl font-black uppercase text-[9px] px-4"><Edit2 className="w-3 h-3 mr-2"/> Edit</Button>
+                            <Button size="sm" variant="destructive" className="rounded-xl font-black uppercase text-[9px] px-4" onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))}><Trash2 className="w-3 h-3 mr-2"/> Delete</Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    {(!banners || banners.length === 0) && (
+                      <div className="col-span-2 text-center py-20 bg-muted/10 rounded-[2rem] border-2 border-dashed">
+                        <Monitor className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
+                        <p className="text-muted-foreground font-black uppercase text-xs">No banners deployed yet.</p>
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
+                )}
+              </Card>
             </div>
           </div>
         </TabsContent>
