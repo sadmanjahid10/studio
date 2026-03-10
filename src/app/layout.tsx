@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import { CartProvider } from "@/hooks/use-cart";
 import DynamicThemeListener from "@/components/DynamicThemeListener";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -32,6 +33,7 @@ export default function RootLayout({
               <Navbar />
               <AgeVerificationModal />
               <main className="min-h-[70vh]">{children}</main>
+              <WhatsAppButton />
               <Footer />
               <Toaster />
             </CartProvider>

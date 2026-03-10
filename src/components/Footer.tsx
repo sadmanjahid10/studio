@@ -1,9 +1,8 @@
-
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
-import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin } from 'lucide-react';
+import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 
@@ -21,6 +20,8 @@ export default function Footer() {
     { name: 'Privacy Policy', path: '/privacy' },
     { name: 'Terms of Service', path: '/terms' },
   ];
+
+  const whatsappNumber = '8801646161530';
 
   return (
     <footer className="bg-white dark:bg-card border-t border-slate-200 dark:border-border pt-20 pb-10">
@@ -52,6 +53,9 @@ export default function Footer() {
               <Link href={settings?.twitterUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
                 <Twitter className="w-4 h-4" />
               </Link>
+              <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-[#25D366] hover:border-[#25D366]/30 transition-all">
+                <MessageCircle className="w-4 h-4" />
+              </a>
             </div>
           </div>
 
@@ -92,7 +96,11 @@ export default function Footer() {
               </li>
               <li className="flex gap-4">
                 <Phone className="w-5 h-5 text-primary shrink-0" />
-                <span className="text-slate-500 text-sm font-medium">{settings?.phone || "+880 1XXX XXXXXX"}</span>
+                <span className="text-slate-500 text-sm font-medium">{settings?.phone || "01646161530"}</span>
+              </li>
+              <li className="flex gap-4">
+                <MessageCircle className="w-5 h-5 text-[#25D366] shrink-0" />
+                <span className="text-slate-500 text-sm font-medium">WhatsApp: 01646161530</span>
               </li>
               <li className="flex gap-4">
                 <Mail className="w-5 h-5 text-primary shrink-0" />

@@ -1,8 +1,7 @@
-
 'use client';
 
 import React from 'react';
-import { MapPin, Phone, Mail, Clock, Send } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, Send, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,6 +14,8 @@ export default function ContactPage() {
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
+  const whatsappNumber = '8801646161530';
+
   return (
     <div className="bg-background min-h-screen py-16 md:py-24">
       <div className="container mx-auto px-4 max-w-6xl">
@@ -24,8 +25,8 @@ export default function ContactPage() {
               <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter mb-6 leading-none">
                 Contact <span className="text-primary">Us</span>
               </h1>
-              <p className="text-muted-foreground font-medium">
-                Have a question about a product or order? Our team is here to help.
+              <p className="text-muted-foreground font-medium italic">
+                আপনার যেকোনো প্রয়োজনে সরাসরি আমাদের সাথে যোগাযোগ করুন।
               </p>
             </div>
 
@@ -42,7 +43,21 @@ export default function ContactPage() {
                   <Phone className="w-5 h-5" />
                   <span className="text-[10px] font-black uppercase tracking-widest">Hotline</span>
                 </div>
-                <p className="text-sm font-bold">{settings?.phone || "+880 1XXX XXXXXX"}</p>
+                <p className="text-sm font-bold">{settings?.phone || "01646161530"}</p>
+              </div>
+              <div className="space-y-4 p-6 bg-emerald-500/5 rounded-3xl border border-emerald-500/10">
+                <div className="flex items-center gap-3 text-emerald-500">
+                  <MessageCircle className="w-5 h-5" />
+                  <span className="text-[10px] font-black uppercase tracking-widest">WhatsApp Support</span>
+                </div>
+                <a 
+                  href={`https://wa.me/${whatsappNumber}`} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-sm font-black hover:underline text-emerald-600 block"
+                >
+                  Chat on WhatsApp
+                </a>
               </div>
               <div className="space-y-4">
                 <div className="flex items-center gap-3 text-primary">
@@ -50,13 +65,6 @@ export default function ContactPage() {
                   <span className="text-[10px] font-black uppercase tracking-widest">Email Support</span>
                 </div>
                 <p className="text-sm font-bold">{settings?.email || "info@dhakawindows.com"}</p>
-              </div>
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 text-primary">
-                  <Clock className="w-5 h-5" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">Business Hours</span>
-                </div>
-                <p className="text-sm font-bold">Sat - Thu: 10:00 AM - 08:00 PM</p>
               </div>
             </div>
           </div>
@@ -66,17 +74,17 @@ export default function ContactPage() {
             <form className="space-y-6">
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Your Name</Label>
-                <Input placeholder="Enter your full name" className="h-12 rounded-xl" />
+                <Input placeholder="Enter your full name" className="h-14 rounded-2xl" />
               </div>
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Phone Number</Label>
-                <Input placeholder="01XXX XXXXXX" className="h-12 rounded-xl" />
+                <Input placeholder="01XXX XXXXXX" className="h-14 rounded-2xl" />
               </div>
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Message</Label>
-                <Textarea placeholder="How can we help you?" className="min-h-[120px] rounded-xl" />
+                <Textarea placeholder="How can we help you?" className="min-h-[120px] rounded-2xl" />
               </div>
-              <Button className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 transition-all hover:scale-[1.02]">
+              <Button className="w-full h-16 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 transition-all hover:scale-[1.02]">
                 <Send className="w-4 h-4 mr-2" /> Send Message
               </Button>
             </form>
