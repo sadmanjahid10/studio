@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle, Copy, Check, MessageCircle, Truck, Clock, Send } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle, Copy, Check, MessageCircle, Truck, Clock, Send, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -81,7 +81,8 @@ export default function AdminPage() {
     address: 'Dhaka, Bangladesh',
     phone: '01646161530',
     email: 'info@dhakawindows.com',
-    deliveryCharge: 120
+    deliveryCharge: 120,
+    adminPin: '1234'
   });
 
   useEffect(() => {
@@ -98,14 +99,15 @@ export default function AdminPage() {
         address: settings.address || 'Dhaka, Bangladesh',
         phone: settings.phone || '01646161530',
         email: settings.email || 'info@dhakawindows.com',
-        deliveryCharge: settings.deliveryCharge || 120
+        deliveryCharge: settings.deliveryCharge || 120,
+        adminPin: settings.adminPin || '1234'
       });
     }
   }, [settings]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin === '1234') {
+    if (pin === siteSettings.adminPin) {
       setIsAuthorized(true);
       toast({ title: "System Unlocked", description: "Admin session initiated." });
     } else {
@@ -468,7 +470,7 @@ export default function AdminPage() {
         <TabsContent value="settings">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <Card className="rounded-[2rem] border-border shadow-sm p-8 space-y-8">
-              <h3 className="text-xl font-black uppercase flex items-center gap-2"><Palette className="w-5 h-5 text-primary"/> Identity</h3>
+              <h3 className="text-xl font-black uppercase flex items-center gap-2"><Palette className="w-5 h-5 text-primary"/> Identity & Security</h3>
               <div className="space-y-4">
                 <div className="aspect-video bg-muted/10 rounded-2xl border-2 border-dashed border-border flex items-center justify-center relative overflow-hidden">
                   {siteSettings.logoUrl ? <img src={siteSettings.logoUrl} style={{ width: `${siteSettings.logoWidth}px` }} className="object-contain" /> : <ImageIcon className="w-8 h-8 text-muted-foreground/20" />}
@@ -482,6 +484,21 @@ export default function AdminPage() {
                     <div className="w-12 h-12 rounded-xl border border-border" style={{ backgroundColor: siteSettings.primaryColor }} />
                     <Input value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="h-12 font-mono uppercase rounded-xl" />
                     <Input type="color" value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="w-12 h-12 p-1 rounded-xl cursor-pointer border-none" />
+                  </div>
+                </div>
+                <Separator className="my-6" />
+                <div className="space-y-4 bg-muted/20 p-6 rounded-2xl border border-border">
+                  <h4 className="font-black text-sm uppercase flex items-center gap-2 text-foreground"><Lock className="w-4 h-4 text-primary" /> Access Control</h4>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Admin Login PIN (4 Digits)</Label>
+                    <Input 
+                      type="password" 
+                      value={siteSettings.adminPin} 
+                      onChange={(e) => setSiteSettings({...siteSettings, adminPin: e.target.value.slice(0,4)})} 
+                      className="h-12 text-xl font-black tracking-widest rounded-xl" 
+                      maxLength={4}
+                    />
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase italic">Default is 1234. Change it for better security.</p>
                   </div>
                 </div>
               </div>
@@ -507,7 +524,10 @@ export default function AdminPage() {
                   <Input value={siteSettings.facebookUrl} onChange={(e) => setSiteSettings({...siteSettings, facebookUrl: e.target.value})} className="h-12 rounded-xl" />
                 </div>
               </div>
-              <Button onClick={() => setDocumentNonBlocking(settingsRef, siteSettings, { merge: true })} className="w-full h-14 bg-slate-900 dark:bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-primary/20"><Save className="mr-2 w-4 h-4"/> Commit Global Settings</Button>
+              <Button onClick={() => {
+                setDocumentNonBlocking(settingsRef, siteSettings, { merge: true });
+                toast({ title: "Settings Updated", description: "Identity and security changes saved." });
+              }} className="w-full h-14 bg-slate-900 dark:bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-primary/20"><Save className="mr-2 w-4 h-4"/> Commit Global Settings</Button>
             </Card>
           </div>
         </TabsContent>
