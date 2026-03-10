@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ShieldCheck, ShoppingBag, ArrowLeft, Loader2, CheckCircle2, Truck, CreditCard, User, Phone, MapPin, MessageSquare } from 'lucide-react';
+import { ShieldCheck, ShoppingBag, ArrowLeft, Loader2, CheckCircle2, Truck, CreditCard, User, Phone, MapPin, MessageSquare, AlertCircle } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 export default function CheckoutPage() {
@@ -193,6 +193,17 @@ export default function CheckoutPage() {
                       placeholder="অর্ডার সম্পর্কে কোনো বিশেষ তথ্য থাকলে লিখুন..."
                       className={inputClasses}
                     />
+                  </div>
+
+                  {/* Payment Notice */}
+                  <div className="p-5 bg-red-50 rounded-[1.5rem] border border-red-100 flex gap-4 items-start shadow-sm">
+                    <AlertCircle className="w-6 h-6 text-red-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-red-700 font-bold text-xs md:text-sm leading-relaxed">
+                        <span className="text-red-900 block mb-1 font-black underline uppercase tracking-widest">পেমেন্ট নোটিশ (Payment Notice):</span>
+                        ক্যাশঅন ডেলিভারিতে অর্ডার করতে পারবেন তবে ডেলিভারি চার্জ ১২০ টাকা অগ্রিম বিকাশ করতে হবে অর্ডার কনফার্ম করার জন্য।
+                      </p>
+                    </div>
                   </div>
 
                   <div className="pt-6">
