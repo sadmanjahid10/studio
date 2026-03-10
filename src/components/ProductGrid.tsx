@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -129,9 +130,14 @@ export default function ProductGrid({ category }: ProductGridProps) {
               <div className="flex items-center justify-between">
                 <div className="flex flex-col">
                   <span className="text-[8px] text-slate-400 font-black uppercase tracking-widest">Acquisition Value</span>
-                  <p className="text-xl font-black text-slate-900 tracking-tight">
-                    ৳ {product.price.toLocaleString()}
-                  </p>
+                  <div className="flex items-baseline gap-2">
+                    <p className="text-xl font-black text-slate-900 tracking-tight">
+                      ৳ {product.price.toLocaleString()}
+                    </p>
+                    {product.originalPrice && product.originalPrice > product.price && (
+                      <span className="text-xs text-slate-400 line-through">৳ {product.originalPrice.toLocaleString()}</span>
+                    )}
+                  </div>
                 </div>
                 <Button 
                   className="h-10 w-10 rounded-full shadow-lg shadow-primary/10 hover:shadow-primary/30 transition-all"

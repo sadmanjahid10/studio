@@ -28,7 +28,6 @@ import { collection, doc } from 'firebase/firestore';
 export default function AdminPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [pin, setPin] = useState('');
-  const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const db = useFirestore();
 
@@ -54,6 +53,7 @@ export default function AdminPage() {
     name: '',
     category: '',
     price: '',
+    originalPrice: '',
     imageUrls: ['', '', '', ''],
     description: '',
     inStock: true
@@ -152,6 +152,7 @@ export default function AdminPage() {
       name: formData.name,
       category: formData.category,
       price: Number(formData.price),
+      originalPrice: formData.originalPrice ? Number(formData.originalPrice) : null,
       imageUrls: formData.imageUrls.filter(u => u !== ''),
       description: formData.description,
       stockStatus: formData.inStock ? 'In Stock' : 'Out of Stock'
@@ -163,7 +164,7 @@ export default function AdminPage() {
       setDocumentNonBlocking(doc(db, 'products', newId), { ...productData, id: newId }, { merge: true });
     }
     setEditingId(null);
-    setFormData({ name: '', category: '', price: '', imageUrls: ['', '', '', ''], description: '', inStock: true });
+    setFormData({ name: '', category: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true });
     toast({ title: "Product Saved" });
   };
 
@@ -269,9 +270,13 @@ export default function AdminPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-400">Price</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-400">Current Price</Label>
                     <Input type="number" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="h-12 rounded-xl" />
                   </div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-400">Original Price (Old Price)</Label>
+                  <Input type="number" value={formData.originalPrice} onChange={(e) => setFormData({...formData, originalPrice: e.target.value})} placeholder="e.g. 5000" className="h-12 rounded-xl" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-400">Images (4 Max)</Label>
@@ -295,10 +300,16 @@ export default function AdminPage() {
                   <div key={p.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
                     <div className="flex items-center gap-4">
                       {p.imageUrls?.[0] ? <img src={p.imageUrls[0]} className="w-10 h-10 rounded-lg object-cover" /> : <div className="w-10 h-10 bg-slate-200 rounded-lg flex items-center justify-center"><Package className="w-4 h-4 text-slate-400"/></div>}
-                      <span className="font-bold">{p.name}</span>
+                      <div className="flex flex-col">
+                        <span className="font-bold">{p.name}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-black text-primary">৳ {p.price.toLocaleString()}</span>
+                          {p.originalPrice && <span className="text-[10px] text-slate-400 line-through">৳ {p.originalPrice.toLocaleString()}</span>}
+                        </div>
+                      </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => { setEditingId(p.id); setFormData({ name: p.name, category: p.category, price: String(p.price), imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), description: p.description || '', inStock: p.stockStatus === 'In Stock' }); }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button>
+                      <Button variant="ghost" size="icon" onClick={() => { setEditingId(p.id); setFormData({ name: p.name, category: p.category, price: String(p.price), originalPrice: p.originalPrice ? String(p.originalPrice) : '', imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), description: p.description || '', inStock: p.stockStatus === 'In Stock' }); }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button>
                       <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'products', p.id))} className="text-red-400 rounded-xl"><Trash2 className="w-4 h-4"/></Button>
                     </div>
                   </div>

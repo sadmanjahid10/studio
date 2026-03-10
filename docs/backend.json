@@ -17,7 +17,11 @@
         },
         "price": {
           "type": "number",
-          "description": "The price of the product in BDT."
+          "description": "The current selling price of the product in BDT."
+        },
+        "originalPrice": {
+          "type": "number",
+          "description": "The original price before discount (optional)."
         },
         "category": {
           "type": "string",

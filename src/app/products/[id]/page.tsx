@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -153,9 +154,16 @@ export default function ProductDetailsPage() {
                 <h1 className="text-4xl md:text-5xl font-black text-slate-900 uppercase tracking-tighter leading-none">
                   {product.name}
                 </h1>
-                <p className="text-primary font-black text-3xl tracking-tighter pt-2">
-                  ৳ {product.price.toLocaleString()}
-                </p>
+                <div className="flex items-baseline gap-4 pt-2">
+                  <p className="text-primary font-black text-3xl tracking-tighter">
+                    ৳ {product.price.toLocaleString()}
+                  </p>
+                  {product.originalPrice && product.originalPrice > product.price && (
+                    <p className="text-xl text-slate-400 font-bold line-through">
+                      ৳ {product.originalPrice.toLocaleString()}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <p className="text-slate-500 font-medium leading-relaxed mb-8">
