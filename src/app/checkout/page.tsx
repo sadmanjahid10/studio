@@ -1,9 +1,9 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCart } from '@/hooks/use-cart';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useCollection } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -23,9 +23,31 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
+  // Fetch products to check individual shipping settings
+  const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
+  const { data: products } = useCollection(productsRef);
+
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
-  const deliveryCharge = settings?.deliveryCharge || 0;
+  
+  // Logic: Only apply delivery charge if at least one product in cart has applyDeliveryCharge set to true
+  const [deliveryCharge, setDeliveryCharge] = useState(0);
+
+  useEffect(() => {
+    if (settings && products && cart.length > 0) {
+      const anyProductRequiresShipping = cart.some(item => {
+        const product = products.find(p => p.id === item.id);
+        return product?.applyDeliveryCharge !== false; // Default to true if not found or explicitly true
+      });
+
+      if (anyProductRequiresShipping) {
+        setDeliveryCharge(settings.deliveryCharge || 0);
+      } else {
+        setDeliveryCharge(0);
+      }
+    }
+  }, [settings, products, cart]);
+
   const finalTotal = totalPrice + deliveryCharge;
 
   const [formData, setFormData] = useState({

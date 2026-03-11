@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { 
   useFirestore, 
@@ -58,7 +59,8 @@ export default function AdminPage() {
     originalPrice: '',
     imageUrls: ['', '', '', ''],
     description: '',
-    inStock: true
+    inStock: true,
+    applyDeliveryCharge: true
   });
 
   const [categoryName, setCategoryName] = useState('');
@@ -202,7 +204,8 @@ export default function AdminPage() {
       originalPrice: formData.originalPrice ? Number(formData.originalPrice) : null,
       imageUrls: formData.imageUrls.filter(u => u !== ''),
       description: formData.description,
-      stockStatus: formData.inStock ? 'In Stock' : 'Out of Stock'
+      stockStatus: formData.inStock ? 'In Stock' : 'Out of Stock',
+      applyDeliveryCharge: formData.applyDeliveryCharge
     };
     if (editingId) {
       updateDocumentNonBlocking(doc(db, 'products', editingId), productData);
@@ -211,7 +214,7 @@ export default function AdminPage() {
       setDocumentNonBlocking(doc(db, 'products', newId), { ...productData, id: newId }, { merge: true });
     }
     setEditingId(null);
-    setFormData({ name: '', category: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true });
+    setFormData({ name: '', category: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true, applyDeliveryCharge: true });
     toast({ title: "Product Saved" });
   };
 
@@ -342,6 +345,20 @@ export default function AdminPage() {
                   <Label className="text-[10px] font-black uppercase text-muted-foreground">Full Description</Label>
                   <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} placeholder="Detailed specifications..." className="min-h-[100px] rounded-xl" />
                 </div>
+                
+                <div className="p-4 bg-muted/20 rounded-2xl border border-border space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className="text-[10px] font-black uppercase">Shipping Logistics</Label>
+                      <p className="text-[9px] text-muted-foreground">Apply default delivery charges?</p>
+                    </div>
+                    <Switch 
+                      checked={formData.applyDeliveryCharge} 
+                      onCheckedChange={(checked) => setFormData({...formData, applyDeliveryCharge: checked})} 
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-muted-foreground">Visual Assets (4 Max)</Label>
                   <div className="grid grid-cols-4 gap-2">
@@ -366,7 +383,10 @@ export default function AdminPage() {
                     <div className="flex items-center gap-4">
                       {p.imageUrls?.[0] ? <img src={p.imageUrls[0]} className="w-12 h-12 rounded-xl object-cover" /> : <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center"><Package className="w-5 h-5 text-muted-foreground/30"/></div>}
                       <div className="flex flex-col">
-                        <span className="font-bold text-sm uppercase tracking-tight">{p.name}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm uppercase tracking-tight">{p.name}</span>
+                          {!p.applyDeliveryCharge && <Badge className="bg-emerald-500/10 text-emerald-600 border-none text-[8px] h-4 uppercase">Free Shipping</Badge>}
+                        </div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-black text-primary">৳ {p.price.toLocaleString()}</span>
                           {p.originalPrice && <span className="text-[9px] text-muted-foreground line-through">৳ {p.originalPrice.toLocaleString()}</span>}
@@ -374,7 +394,7 @@ export default function AdminPage() {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => { setEditingId(p.id); setFormData({ name: p.name, category: p.category, price: String(p.price), originalPrice: p.originalPrice ? String(p.originalPrice) : '', imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), description: p.description || '', inStock: p.stockStatus === 'In Stock' }); window.scrollTo({ top: 200, behavior: 'smooth' }); }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button>
+                      <Button variant="ghost" size="icon" onClick={() => { setEditingId(p.id); setFormData({ name: p.name, category: p.category, price: String(p.price), originalPrice: p.originalPrice ? String(p.originalPrice) : '', imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), description: p.description || '', inStock: p.stockStatus === 'In Stock', applyDeliveryCharge: p.applyDeliveryCharge ?? true }); window.scrollTo({ top: 200, behavior: 'smooth' }); }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button>
                       <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'products', p.id))} className="text-red-400 hover:text-red-500 rounded-xl"><Trash2 className="w-4 h-4"/></Button>
                     </div>
                   </div>
