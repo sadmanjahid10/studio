@@ -1,15 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import HeroBanner from '@/components/HeroBanner';
 import ProductGrid from '@/components/ProductGrid';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LayoutGrid, Package } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
+import { useSearchParams } from 'next/navigation';
 
-export default function HomePage() {
-  const [activeCategory, setActiveCategory] = useState('All');
+function HomeContent() {
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get('category') || 'All';
+  const [activeCategory, setActiveCategory] = useState(categoryParam);
+  
   const db = useFirestore();
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categoriesData } = useCollection(categoriesRef);
@@ -18,6 +22,11 @@ export default function HomePage() {
     { id: 'all', name: 'All' },
     ...categoriesData
   ] : [{ id: 'all', name: 'All' }];
+
+  // Sync state with URL search parameters
+  useEffect(() => {
+    setActiveCategory(categoryParam);
+  }, [categoryParam]);
 
   return (
     <div className="flex flex-col bg-background">
@@ -36,7 +45,7 @@ export default function HomePage() {
               <p className="text-muted-foreground text-sm font-medium">Browse our exclusive range of precision hardware.</p>
             </div>
             
-            <Tabs defaultValue="All" onValueChange={setActiveCategory} className="w-full">
+            <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
               <div className="overflow-x-auto pb-4 -mb-4 no-scrollbar">
                 <TabsList className="bg-card border border-border p-1.5 h-14 rounded-2xl shadow-sm inline-flex flex-nowrap w-max min-w-full sm:min-w-0">
                   {categories.map((cat) => (
@@ -80,5 +89,13 @@ export default function HomePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><p className="font-black uppercase tracking-widest text-xs animate-pulse">Initializing Dhaka Windows...</p></div>}>
+      <HomeContent />
+    </Suspense>
   );
 }

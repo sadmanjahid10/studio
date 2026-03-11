@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Search, Menu, ShieldCheck, Cpu, Moon, Sun } from 'lucide-react';
+import { Search, Menu, Cpu, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import CartDrawer from './CartDrawer';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
@@ -69,10 +69,17 @@ export default function Navbar() {
                 <SheetTitle className="text-primary font-black text-xl text-left uppercase tracking-tighter">Store Menu</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-1 flex-1">
-                {categories?.map((cat) => (
-                  <Link key={cat.id} href="/" className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground hover:text-primary transition-all">
-                    {cat.name}
+                <SheetClose asChild>
+                  <Link href="/?category=All" className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground hover:text-primary transition-all">
+                    All Products
                   </Link>
+                </SheetClose>
+                {categories?.map((cat) => (
+                  <SheetClose asChild key={cat.id}>
+                    <Link href={`/?category=${encodeURIComponent(cat.name)}`} className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground hover:text-primary transition-all">
+                      {cat.name}
+                    </Link>
+                  </SheetClose>
                 ))}
               </div>
               
