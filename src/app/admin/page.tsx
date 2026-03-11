@@ -2,7 +2,38 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, Search, Filter, Copy, Check, MessageCircle, Send, Lock, Clock, Award, Zap } from 'lucide-react';
+import { 
+  Shield, 
+  Package, 
+  ShoppingBag, 
+  Plus, 
+  Trash2, 
+  Edit2, 
+  LogOut, 
+  Loader2, 
+  Image as ImageIcon, 
+  X, 
+  LayoutDashboard, 
+  Settings as SettingsIcon, 
+  Save, 
+  Palette, 
+  MapPin, 
+  Monitor, 
+  Tags, 
+  Search, 
+  Filter, 
+  Copy, 
+  Check, 
+  MessageCircle, 
+  Send, 
+  Lock, 
+  Clock, 
+  Award, 
+  Zap,
+  Users,
+  UserPlus,
+  Key
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -55,6 +86,9 @@ export default function AdminPage() {
   const ordersRef = useMemoFirebase(() => collection(db, 'orders'), [db]);
   const { data: orders, isLoading: ordersLoading } = useCollection(ordersRef);
 
+  const moderatorsRef = useMemoFirebase(() => collection(db, 'moderators'), [db]);
+  const { data: moderators, isLoading: moderatorsLoading } = useCollection(moderatorsRef);
+
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
@@ -85,6 +119,11 @@ export default function AdminPage() {
     title: '',
     subtitle: '',
     imageUrl: ''
+  });
+
+  const [moderatorFormData, setModeratorFormData] = useState({
+    name: '',
+    pin: ''
   });
 
   const [siteSettings, setSiteSettings] = useState({
@@ -137,9 +176,15 @@ export default function AdminPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin === siteSettings.adminPin) {
+    const isMainAdmin = pin === siteSettings.adminPin;
+    const isModerator = moderators?.some(m => m.pin === pin);
+
+    if (isMainAdmin || isModerator) {
       setIsAuthorized(true);
-      toast({ title: "System Unlocked", description: "Admin session initiated." });
+      toast({ 
+        title: isMainAdmin ? "Admin Unlocked" : "Moderator Unlocked", 
+        description: "Dashboard access granted." 
+      });
     } else {
       toast({ variant: "destructive", title: "Access Denied", description: "Invalid security PIN." });
       setPin('');
@@ -158,6 +203,22 @@ export default function AdminPage() {
       deleteDocumentNonBlocking(orderRef);
       toast({ title: "Order Deleted", description: "The order has been removed from the system." });
     }
+  };
+
+  const handleSaveModerator = () => {
+    if (!moderatorFormData.name || moderatorFormData.pin.length !== 4) {
+      toast({ variant: "destructive", title: "Invalid Input", description: "Name and a 4-digit PIN are required." });
+      return;
+    }
+    const newId = crypto.randomUUID();
+    const docRef = doc(db, 'moderators', newId);
+    setDocumentNonBlocking(docRef, { 
+      id: newId, 
+      ...moderatorFormData, 
+      createdAt: new Date().toISOString() 
+    }, { merge: true });
+    setModeratorFormData({ name: '', pin: '' });
+    toast({ title: "Moderator Added", description: "New access credentials registered." });
   };
 
   const copyOrderToClipboard = (order: any) => {
@@ -320,7 +381,7 @@ export default function AdminPage() {
   if (!isAuthorized) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background p-6">
-        <Card className="w-full max-sm border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
+        <Card className="w-full max-w-md border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
           <CardHeader className="text-center pt-10">
             <div className="mx-auto mb-6">
               {siteSettings.logoUrl ? (
@@ -372,7 +433,7 @@ export default function AdminPage() {
         </Button>
       </div>
 
-      {(productsLoading || bannersLoading || categoriesLoading || ordersLoading || brandsLoading) ? (
+      {(productsLoading || bannersLoading || categoriesLoading || ordersLoading || brandsLoading || moderatorsLoading) ? (
         <div className="flex items-center justify-center py-32">
           <LoadingSpinner />
         </div>
@@ -397,7 +458,89 @@ export default function AdminPage() {
             <TabsTrigger value="orders" className={tabTriggerClass}>
               <ShoppingBag className="w-3.5 h-3.5" /> Orders
             </TabsTrigger>
+            <TabsTrigger value="moderators" className={tabTriggerClass}>
+              <Users className="w-3.5 h-3.5" /> Moderators
+            </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="moderators" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-4">
+              <Card className="rounded-[2.5rem] overflow-hidden border-border shadow-sm">
+                <CardHeader className="bg-muted/30 border-b p-8">
+                  <CardTitle className="text-xl font-black uppercase flex items-center gap-2">
+                    <UserPlus className="w-5 h-5 text-primary" /> Add Moderator
+                  </CardTitle>
+                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Assign sub-admin access</CardDescription>
+                </CardHeader>
+                <CardContent className="p-8 space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Moderator Name</Label>
+                    <Input 
+                      value={moderatorFormData.name} 
+                      onChange={(e) => setModeratorFormData({...moderatorFormData, name: e.target.value})} 
+                      placeholder="e.g. Rahul Hasan" 
+                      className="h-12 rounded-xl" 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Assign 4-Digit PIN</Label>
+                    <Input 
+                      type="password" 
+                      maxLength={4}
+                      value={moderatorFormData.pin} 
+                      onChange={(e) => setModeratorFormData({...moderatorFormData, pin: e.target.value})} 
+                      placeholder="••••" 
+                      className="h-12 rounded-xl text-xl font-black tracking-widest" 
+                    />
+                  </div>
+                  <Button onClick={handleSaveModerator} className="w-full h-12 bg-primary text-primary-foreground font-black uppercase rounded-xl tracking-widest text-[10px]">Create Access</Button>
+                </CardContent>
+              </Card>
+            </div>
+            <div className="lg:col-span-8">
+              <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
+                <h3 className="text-xl font-black uppercase mb-6 flex items-center gap-2">
+                  <Shield className="w-5 h-5 text-primary" /> Active Moderators
+                </h3>
+                <div className="space-y-3">
+                  {moderators?.map(mod => (
+                    <div key={mod.id} className="flex items-center justify-between p-5 bg-muted/20 rounded-2xl border border-border group hover:border-primary/20 transition-all">
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                          <Users className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <p className="font-black text-sm uppercase tracking-tight">{mod.name}</p>
+                          <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                            <Clock className="w-3 h-3" /> Added: {new Date(mod.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <Badge variant="outline" className="h-8 rounded-lg font-mono text-xs px-3 border-primary/20 text-primary">
+                          <Key className="w-3 h-3 mr-2" /> PIN: ****
+                        </Badge>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={() => deleteDocumentNonBlocking(doc(db, 'moderators', mod.id))} 
+                          className="text-red-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  {(!moderators || moderators.length === 0) && (
+                    <div className="py-12 text-center border-2 border-dashed border-border rounded-3xl">
+                      <Users className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
+                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">No moderators assigned</p>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            </div>
+          </TabsContent>
 
           <TabsContent value="categories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4">
