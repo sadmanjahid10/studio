@@ -71,7 +71,8 @@ export default function ProductGrid({ category, limitToId }: ProductGridProps) {
     router.push('/checkout');
   };
 
-  if (isLoading) {
+  // Explicitly check if products is null (initial state) OR isLoading is true
+  if (isLoading || products === null) {
     return (
       <div className="flex flex-col items-center justify-center py-24 w-full">
         <Loader2 className="w-10 h-10 text-primary animate-spin" />
@@ -178,7 +179,7 @@ export default function ProductGrid({ category, limitToId }: ProductGridProps) {
                   <span className="hidden xs:inline">Cart</span>
                 </Button>
                 <Button 
-                  className={`h-8 md:h-11 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600' : 'bg-slate-900 dark:bg-primary'} text-white rounded-lg md:rounded-xl font-black uppercase tracking-widest text-[8px] md:text-[9px] transition-all flex items-center justify-center gap-1.5 md:gap-2 shadow-lg px-2`}
+                  className={`h-8 md:h-11 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600' : 'bg-slate-900 dark:bg-primary'} text-white rounded-lg md:rounded-xl font-black uppercase tracking-widest text-[8px] md:text-[9px] transition-all flex items-center justify-center gap-3 shadow-lg px-2`}
                   disabled={product.stockStatus === 'Out of Stock'}
                   onClick={(e) => handleBuyNow(e, product)}
                 >

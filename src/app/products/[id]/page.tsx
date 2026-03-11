@@ -73,7 +73,7 @@ export default function ProductDetailsPage() {
     router.push('/checkout');
   };
 
-  if (isLoading) {
+  if (isLoading || product === null && !isLoading) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center bg-background">
         <LoadingSpinner />
@@ -83,11 +83,11 @@ export default function ProductDetailsPage() {
 
   if (!product) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-white px-4 text-center">
-        <div className="bg-slate-50 p-6 rounded-full mb-6">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-background px-4 text-center">
+        <div className="bg-slate-50 dark:bg-muted p-6 rounded-full mb-6">
           <Package className="w-12 h-12 text-slate-200" />
         </div>
-        <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Record Not Found</h2>
+        <h2 className="text-2xl font-black text-slate-900 dark:text-foreground uppercase tracking-tight">Record Not Found</h2>
         <p className="text-slate-500 mt-2 max-w-xs mx-auto">The requested product could not be found in our database.</p>
         <Button 
           variant="outline" 
