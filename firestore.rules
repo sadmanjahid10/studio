@@ -45,14 +45,9 @@ service cloud.firestore {
       allow write: if true;
     }
     
-    // Stats rules
-    match /stats/visitors/daily/{date} {
-      allow read: if true;
-      allow write: if true;
-    }
-    match /stats/visitors/monthly/{month} {
-      allow read: if true;
-      allow write: if true;
+    // Stats rules - Recursive match to ensure all sub-paths are covered
+    match /stats/{allStats=**} {
+      allow read, write: if true;
     }
   }
 }
