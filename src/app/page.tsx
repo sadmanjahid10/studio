@@ -8,6 +8,7 @@ import { LayoutGrid, Package } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useSearchParams } from 'next/navigation';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 function HomeContent() {
   const searchParams = useSearchParams();
@@ -94,7 +95,11 @@ function HomeContent() {
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><p className="font-black uppercase tracking-widest text-xs animate-pulse">Initializing Dhaka Windows...</p></div>}>
+    <Suspense fallback={
+      <div className="flex items-center justify-center min-h-[80vh] bg-background">
+        <LoadingSpinner />
+      </div>
+    }>
       <HomeContent />
     </Suspense>
   );

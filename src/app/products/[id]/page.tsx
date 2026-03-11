@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -11,7 +10,6 @@ import {
   ShieldCheck, 
   Truck, 
   RefreshCcw, 
-  Loader2,
   Package,
   ArrowRight,
   Zap
@@ -21,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/hooks/use-cart';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
@@ -63,9 +62,8 @@ export default function ProductDetailsPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-white">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="mt-4 text-slate-400 font-bold text-xs uppercase tracking-widest">Loading Hardware...</p>
+      <div className="min-h-[80vh] flex items-center justify-center bg-background">
+        <LoadingSpinner />
       </div>
     );
   }

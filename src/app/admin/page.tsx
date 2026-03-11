@@ -1,8 +1,7 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle, Copy, Check, MessageCircle, Truck, Clock, Send, Lock, Search, Filter } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, Search, Filter, Copy, Check, MessageCircle, Send, Lock, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -26,6 +25,7 @@ import {
 } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { createSteadfastOrder } from '@/app/actions/courier';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function AdminPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -271,18 +271,33 @@ export default function AdminPage() {
 
   if (!isAuthorized) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <Card className="w-full max-sm border-border shadow-2xl rounded-[2.5rem]">
+      <div className="flex items-center justify-center min-h-screen bg-background p-6">
+        <Card className="w-full max-w-sm border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
           <CardHeader className="text-center pt-10">
-            <div className="mx-auto bg-primary/10 w-16 h-16 rounded-3xl flex items-center justify-center mb-6">
-              <Shield className="text-primary w-8 h-8" />
+            <div className="mx-auto mb-6">
+              {siteSettings.logoUrl ? (
+                <img src={siteSettings.logoUrl} alt="Store Logo" className="w-20 h-20 object-contain mx-auto animate-pulse" />
+              ) : (
+                <div className="bg-primary/10 w-16 h-16 rounded-3xl flex items-center justify-center">
+                  <Shield className="text-primary w-8 h-8" />
+                </div>
+              )}
             </div>
-            <CardTitle className="text-3xl font-black uppercase tracking-tight">Admin Access</CardTitle>
+            <CardTitle className="text-3xl font-black uppercase tracking-tight">Admin Unlock</CardTitle>
+            <CardDescription className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground mt-2">Enter Security Pin</CardDescription>
           </CardHeader>
           <CardContent className="p-8">
             <form onSubmit={handleLogin} className="space-y-6">
-              <Input type="password" placeholder="••••" className="text-center text-3xl font-black tracking-[1em] h-16 rounded-2xl" value={pin} onChange={(e) => setPin(e.target.value)} maxLength={4} autoFocus />
-              <Button type="submit" className="w-full h-14 bg-slate-900 dark:bg-primary hover:bg-primary/90 font-black rounded-2xl uppercase tracking-widest text-white">Unlock</Button>
+              <Input 
+                type="password" 
+                placeholder="••••" 
+                className="text-center text-3xl font-black tracking-[1em] h-16 rounded-2xl bg-muted/30 border-none focus:ring-2 focus:ring-primary/20" 
+                value={pin} 
+                onChange={(e) => setPin(e.target.value)} 
+                maxLength={4} 
+                autoFocus 
+              />
+              <Button type="submit" className="w-full h-14 bg-slate-900 dark:bg-primary hover:bg-primary/90 font-black rounded-2xl uppercase tracking-widest text-white shadow-xl shadow-primary/20">Access Dashboard</Button>
             </form>
           </CardContent>
         </Card>
@@ -292,199 +307,208 @@ export default function AdminPage() {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      <div className="flex flex-col md:flex-row justify-between items-center mb-10 bg-card p-8 rounded-[2rem] border border-border shadow-sm gap-6">
+      <div className="flex flex-col md:flex-row justify-between items-center mb-10 bg-card p-8 rounded-[2.5rem] border border-border shadow-sm gap-6">
         <div className="flex items-center gap-6">
-          <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center text-primary-foreground"><LayoutDashboard /></div>
-          <div><h1 className="text-2xl font-black uppercase">Admin Dashboard</h1><p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Store Orchestration</p></div>
+          <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/20">
+            <LayoutDashboard />
+          </div>
+          <div>
+            <h1 className="text-2xl font-black uppercase">{siteSettings.storeName} Admin</h1>
+            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Store Orchestration Panel</p>
+          </div>
         </div>
-        <Button variant="ghost" onClick={() => setIsAuthorized(false)} className="font-bold text-muted-foreground hover:text-red-500"><LogOut className="mr-2 w-4 h-4" /> Exit Session</Button>
+        <Button variant="ghost" onClick={() => setIsAuthorized(false)} className="font-bold text-muted-foreground hover:text-red-500 rounded-xl">
+          <LogOut className="mr-2 w-4 h-4" /> End Session
+        </Button>
       </div>
 
-      <Tabs defaultValue="inventory" className="space-y-8">
-        <TabsList className="bg-card border border-border p-1.5 rounded-2xl h-16 shadow-sm overflow-x-auto no-scrollbar w-full justify-start">
-          <TabsTrigger value="inventory" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Package className="w-3.5 h-3.5" /> Products</TabsTrigger>
-          <TabsTrigger value="categories" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Tags className="w-3.5 h-3.5" /> Categories</TabsTrigger>
-          <TabsTrigger value="banners" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Monitor className="w-3.5 h-3.5" /> Banners</TabsTrigger>
-          <TabsTrigger value="settings" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><SettingsIcon className="w-3.5 h-3.5" /> Branding</TabsTrigger>
-          <TabsTrigger value="orders" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><ShoppingBag className="w-3.5 h-3.5" /> Orders</TabsTrigger>
-        </TabsList>
+      {(productsLoading || bannersLoading || categoriesLoading || ordersLoading) ? (
+        <div className="flex items-center justify-center py-32">
+          <LoadingSpinner />
+        </div>
+      ) : (
+        <Tabs defaultValue="inventory" className="space-y-8">
+          <TabsList className="bg-card border border-border p-1.5 rounded-2xl h-16 shadow-sm overflow-x-auto no-scrollbar w-full justify-start">
+            <TabsTrigger value="inventory" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Package className="w-3.5 h-3.5" /> Products</TabsTrigger>
+            <TabsTrigger value="categories" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Tags className="w-3.5 h-3.5" /> Categories</TabsTrigger>
+            <TabsTrigger value="banners" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Monitor className="w-3.5 h-3.5" /> Banners</TabsTrigger>
+            <TabsTrigger value="settings" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><SettingsIcon className="w-3.5 h-3.5" /> Branding</TabsTrigger>
+            <TabsTrigger value="orders" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><ShoppingBag className="w-3.5 h-3.5" /> Orders</TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="categories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-4">
-            <Card className="rounded-[2rem] overflow-hidden border-border shadow-sm">
-              <CardHeader className="bg-muted/30 border-b p-8"><CardTitle className="text-xl font-black uppercase">Create Category</CardTitle></CardHeader>
-              <CardContent className="p-8 space-y-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Category Name</Label>
-                  <Input value={categoryName} onChange={(e) => setCategoryName(e.target.value)} placeholder="e.g. Vapes" className="h-12 rounded-xl" />
-                </div>
-                <Button onClick={handleSaveCategory} className="w-full h-12 bg-primary text-primary-foreground font-black uppercase rounded-xl">Add Category</Button>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="lg:col-span-8">
-            <Card className="rounded-[2rem] border-border shadow-sm p-8">
-              <h3 className="text-xl font-black uppercase mb-6">Active Categories</h3>
-              <div className="space-y-3">
-                {categoriesLoading ? <Loader2 className="animate-spin" /> : categories?.map(cat => (
-                  <div key={cat.id} className="flex items-center justify-between p-4 bg-muted/20 rounded-2xl border border-border">
-                    <span className="font-bold text-foreground">{cat.name}</span>
-                    <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', cat.id))} className="text-red-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl"><Trash2 className="w-4 h-4" /></Button>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-4">
-            <Card className="rounded-[2rem] overflow-hidden border-border shadow-sm">
-              <CardHeader className="bg-muted/30 border-b p-8"><CardTitle className="text-xl font-black uppercase">{editingId ? 'Edit Product' : 'Add Product'}</CardTitle></CardHeader>
-              <CardContent className="p-8 space-y-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Product Title</Label>
-                  <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="h-12 rounded-xl" />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Category</Label>
-                    <Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val})}>
-                      <SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Select" /></SelectTrigger>
-                      <SelectContent className="rounded-xl">
-                        {categories?.map(cat => <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Sale Price (BDT)</Label>
-                    <Input type="number" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="h-12 rounded-xl" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Original Price (Old Price)</Label>
-                  <Input type="number" value={formData.originalPrice} onChange={(e) => setFormData({...formData, originalPrice: e.target.value})} placeholder="Optional" className="h-12 rounded-xl" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Full Description</Label>
-                  <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} placeholder="Detailed specifications..." className="min-h-[100px] rounded-xl" />
-                </div>
-                
-                <div className="p-4 bg-muted/20 rounded-2xl border border-border space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-0.5">
-                      <Label className="text-[10px] font-black uppercase">Shipping Logistics</Label>
-                      <p className="text-[9px] text-muted-foreground">Apply default delivery charges?</p>
-                    </div>
-                    <Switch 
-                      checked={formData.applyDeliveryCharge} 
-                      onCheckedChange={(checked) => setFormData({...formData, applyDeliveryCharge: checked})} 
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Visual Assets (4 Max)</Label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {formData.imageUrls.map((url, i) => (
-                      <div key={i} className="aspect-square relative bg-muted/20 rounded-xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden group">
-                        {url ? <img src={url} className="w-full h-full object-cover" /> : <label className="cursor-pointer"><Plus className="w-4 h-4 text-muted-foreground/30"/><input type="file" className="hidden" accept="image/*" onChange={(e) => handleProductImageUpload(i, e)}/></label>}
-                        {url && <Button size="icon" variant="destructive" className="absolute top-1 right-1 w-6 h-6 rounded-lg opacity-0 group-hover:opacity-100 transition-all" onClick={() => { const newUrls = [...formData.imageUrls]; newUrls[i] = ''; setFormData({...formData, imageUrls: newUrls}); }}><X className="w-3 h-3"/></Button>}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <Button onClick={handleSaveProduct} className="w-full h-14 bg-primary text-primary-foreground font-black uppercase rounded-2xl tracking-widest text-xs shadow-xl shadow-primary/20">Save Product Record</Button>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="lg:col-span-8">
-            <Card className="rounded-[2rem] border-border shadow-sm p-8">
-              <h3 className="text-xl font-black uppercase mb-6">Inventory List</h3>
-              <div className="space-y-3">
-                {products?.map(p => (
-                  <div key={p.id} className="flex items-center justify-between p-4 bg-muted/10 rounded-2xl border border-transparent hover:border-primary/20 transition-all">
-                    <div className="flex items-center gap-4">
-                      {p.imageUrls?.[0] ? <img src={p.imageUrls[0]} className="w-12 h-12 rounded-xl object-cover" /> : <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center"><Package className="w-5 h-5 text-muted-foreground/30"/></div>}
-                      <div className="flex flex-col">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm uppercase tracking-tight">{p.name}</span>
-                          {!p.applyDeliveryCharge && <Badge className="bg-emerald-500/10 text-emerald-600 border-none text-[8px] h-4 uppercase">Free Shipping</Badge>}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-black text-primary">৳ {p.price.toLocaleString()}</span>
-                          {p.originalPrice && <span className="text-[9px] text-muted-foreground line-through">৳ {p.originalPrice.toLocaleString()}</span>}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => { setEditingId(p.id); setFormData({ name: p.name, category: p.category, price: String(p.price), originalPrice: p.originalPrice ? String(p.originalPrice) : '', imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), description: p.description || '', inStock: p.stockStatus === 'In Stock', applyDeliveryCharge: p.applyDeliveryCharge ?? true }); window.scrollTo({ top: 200, behavior: 'smooth' }); }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button>
-                      <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'products', p.id))} className="text-red-400 hover:text-red-500 rounded-xl"><Trash2 className="w-4 h-4"/></Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="banners">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <TabsContent value="categories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4">
-              <Card className="rounded-[2rem] overflow-hidden border-border shadow-sm sticky top-24">
-                <CardHeader className="bg-muted/30 border-b p-8">
-                  <CardTitle className="text-xl font-black uppercase">{bannerEditingId ? 'Edit Banner' : 'Banner Studio'}</CardTitle>
-                  <CardDescription>Upload multiple banners for the home slider.</CardDescription>
-                </CardHeader>
+              <Card className="rounded-[2.5rem] overflow-hidden border-border shadow-sm">
+                <CardHeader className="bg-muted/30 border-b p-8"><CardTitle className="text-xl font-black uppercase">Create Category</CardTitle></CardHeader>
                 <CardContent className="p-8 space-y-6">
-                  <div className="aspect-video relative bg-muted/10 border-2 border-dashed border-border rounded-2xl flex items-center justify-center overflow-hidden group">
-                    {bannerFormData.imageUrl ? (
-                      <>
-                        <img src={bannerFormData.imageUrl} className="w-full h-full object-cover" />
-                        <Button 
-                          size="icon" 
-                          variant="destructive" 
-                          className="absolute top-2 right-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={() => setBannerFormData({...bannerFormData, imageUrl: ''})}
-                        >
-                          <X className="w-4 h-4" />
-                        </Button>
-                      </>
-                    ) : (
-                      <label className="cursor-pointer text-center flex flex-col items-center gap-2 p-4">
-                        <ImageIcon className="w-10 h-10 text-muted-foreground/30" />
-                        <span className="text-[10px] font-black uppercase text-muted-foreground">Select Banner Image</span>
-                        <input type="file" className="hidden" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if(f){ const r = new FileReader(); r.onloadend = () => setBannerFormData({...bannerFormData, imageUrl: r.result as string}); r.readAsDataURL(f); }}}/>
-                      </label>
-                    )}
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Category Name</Label>
+                    <Input value={categoryName} onChange={(e) => setCategoryName(e.target.value)} placeholder="e.g. Vapes" className="h-12 rounded-xl" />
                   </div>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Headline</Label>
-                      <Input value={bannerFormData.title} onChange={(e) => setBannerFormData({...bannerFormData, title: e.target.value})} placeholder="Main Title" className="h-12 rounded-xl" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Subtitle</Label>
-                      <Input value={bannerFormData.subtitle} onChange={(e) => setBannerFormData({...bannerFormData, subtitle: e.target.value})} placeholder="Short Description" className="h-12 rounded-xl" />
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    {bannerEditingId && (
-                      <Button variant="outline" onClick={() => { setBannerEditingId(null); setBannerFormData({title: '', subtitle: '', imageUrl: ''}); }} className="flex-1 h-14 rounded-2xl font-black uppercase text-[10px]">Cancel</Button>
-                    )}
-                    <Button onClick={handleSaveBanner} className="flex-[2] h-14 bg-primary text-primary-foreground font-black uppercase tracking-widest text-[10px] rounded-2xl shadow-xl shadow-primary/20">
-                      {bannerEditingId ? 'Update Banner' : 'Deploy Banner'}
-                    </Button>
-                  </div>
+                  <Button onClick={handleSaveCategory} className="w-full h-12 bg-primary text-primary-foreground font-black uppercase rounded-xl">Add Category</Button>
                 </CardContent>
               </Card>
             </div>
             <div className="lg:col-span-8">
-              <Card className="rounded-[2rem] border-border shadow-sm p-8">
-                <h3 className="text-xl font-black uppercase mb-6 flex items-center gap-2"><Monitor className="w-5 h-5 text-primary"/> Banner Gallery</h3>
-                {bannersLoading ? (
-                  <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" /></div>
-                ) : (
+              <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
+                <h3 className="text-xl font-black uppercase mb-6">Active Categories</h3>
+                <div className="space-y-3">
+                  {categories?.map(cat => (
+                    <div key={cat.id} className="flex items-center justify-between p-4 bg-muted/20 rounded-2xl border border-border">
+                      <span className="font-bold text-foreground">{cat.name}</span>
+                      <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', cat.id))} className="text-red-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl"><Trash2 className="w-4 h-4" /></Button>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-4">
+              <Card className="rounded-[2.5rem] overflow-hidden border-border shadow-sm">
+                <CardHeader className="bg-muted/30 border-b p-8"><CardTitle className="text-xl font-black uppercase">{editingId ? 'Edit Product' : 'Add Product'}</CardTitle></CardHeader>
+                <CardContent className="p-8 space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Product Title</Label>
+                    <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="h-12 rounded-xl" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Category</Label>
+                      <Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val})}>
+                        <SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Select" /></SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          {categories?.map(cat => <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Sale Price (BDT)</Label>
+                      <Input type="number" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="h-12 rounded-xl" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Original Price (Old Price)</Label>
+                    <Input type="number" value={formData.originalPrice} onChange={(e) => setFormData({...formData, originalPrice: e.target.value})} placeholder="Optional" className="h-12 rounded-xl" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Full Description</Label>
+                    <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} placeholder="Detailed specifications..." className="min-h-[100px] rounded-xl" />
+                  </div>
+                  
+                  <div className="p-4 bg-muted/20 rounded-2xl border border-border space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label className="text-[10px] font-black uppercase">Shipping Logistics</Label>
+                        <p className="text-[9px] text-muted-foreground">Apply default delivery charges?</p>
+                      </div>
+                      <Switch 
+                        checked={formData.applyDeliveryCharge} 
+                        onCheckedChange={(checked) => setFormData({...formData, applyDeliveryCharge: checked})} 
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Visual Assets (4 Max)</Label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {formData.imageUrls.map((url, i) => (
+                        <div key={i} className="aspect-square relative bg-muted/20 rounded-xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden group">
+                          {url ? <img src={url} className="w-full h-full object-cover" /> : <label className="cursor-pointer"><Plus className="w-4 h-4 text-muted-foreground/30"/><input type="file" className="hidden" accept="image/*" onChange={(e) => handleProductImageUpload(i, e)}/></label>}
+                          {url && <Button size="icon" variant="destructive" className="absolute top-1 right-1 w-6 h-6 rounded-lg opacity-0 group-hover:opacity-100 transition-all" onClick={() => { const newUrls = [...formData.imageUrls]; newUrls[i] = ''; setFormData({...formData, imageUrls: newUrls}); }}><X className="w-3 h-3"/></Button>}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <Button onClick={handleSaveProduct} className="w-full h-14 bg-primary text-primary-foreground font-black uppercase rounded-2xl tracking-widest text-xs shadow-xl shadow-primary/20">Save Product Record</Button>
+                </CardContent>
+              </Card>
+            </div>
+            <div className="lg:col-span-8">
+              <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
+                <h3 className="text-xl font-black uppercase mb-6">Inventory List</h3>
+                <div className="space-y-3">
+                  {products?.map(p => (
+                    <div key={p.id} className="flex items-center justify-between p-4 bg-muted/10 rounded-2xl border border-transparent hover:border-primary/20 transition-all">
+                      <div className="flex items-center gap-4">
+                        {p.imageUrls?.[0] ? <img src={p.imageUrls[0]} className="w-12 h-12 rounded-xl object-cover" /> : <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center"><Package className="w-5 h-5 text-muted-foreground/30"/></div>}
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm uppercase tracking-tight">{p.name}</span>
+                            {!p.applyDeliveryCharge && <Badge className="bg-emerald-500/10 text-emerald-600 border-none text-[8px] h-4 uppercase">Free Shipping</Badge>}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-black text-primary">৳ {p.price.toLocaleString()}</span>
+                            {p.originalPrice && <span className="text-[9px] text-muted-foreground line-through">৳ {p.originalPrice.toLocaleString()}</span>}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => { setEditingId(p.id); setFormData({ name: p.name, category: p.category, price: String(p.price), originalPrice: p.originalPrice ? String(p.originalPrice) : '', imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), description: p.description || '', inStock: p.stockStatus === 'In Stock', applyDeliveryCharge: p.applyDeliveryCharge ?? true }); window.scrollTo({ top: 200, behavior: 'smooth' }); }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button>
+                        <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'products', p.id))} className="text-red-400 hover:text-red-500 rounded-xl"><Trash2 className="w-4 h-4"/></Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="banners">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-4">
+                <Card className="rounded-[2.5rem] overflow-hidden border-border shadow-sm sticky top-24">
+                  <CardHeader className="bg-muted/30 border-b p-8">
+                    <CardTitle className="text-xl font-black uppercase">{bannerEditingId ? 'Edit Banner' : 'Banner Studio'}</CardTitle>
+                    <CardDescription>Upload multiple banners for the home slider.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-8 space-y-6">
+                    <div className="aspect-video relative bg-muted/10 border-2 border-dashed border-border rounded-2xl flex items-center justify-center overflow-hidden group">
+                      {bannerFormData.imageUrl ? (
+                        <>
+                          <img src={bannerFormData.imageUrl} className="w-full h-full object-cover" />
+                          <Button 
+                            size="icon" 
+                            variant="destructive" 
+                            className="absolute top-2 right-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => setBannerFormData({...bannerFormData, imageUrl: ''})}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </>
+                      ) : (
+                        <label className="cursor-pointer text-center flex flex-col items-center gap-2 p-4">
+                          <ImageIcon className="w-10 h-10 text-muted-foreground/30" />
+                          <span className="text-[10px] font-black uppercase text-muted-foreground">Select Banner Image</span>
+                          <input type="file" className="hidden" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if(f){ const r = new FileReader(); r.onloadend = () => setBannerFormData({...bannerFormData, imageUrl: r.result as string}); r.readAsDataURL(f); }}}/>
+                        </label>
+                      )}
+                    </div>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground">Headline</Label>
+                        <Input value={bannerFormData.title} onChange={(e) => setBannerFormData({...bannerFormData, title: e.target.value})} placeholder="Main Title" className="h-12 rounded-xl" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground">Subtitle</Label>
+                        <Input value={bannerFormData.subtitle} onChange={(e) => setBannerFormData({...bannerFormData, subtitle: e.target.value})} placeholder="Short Description" className="h-12 rounded-xl" />
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      {bannerEditingId && (
+                        <Button variant="outline" onClick={() => { setBannerEditingId(null); setBannerFormData({title: '', subtitle: '', imageUrl: ''}); }} className="flex-1 h-14 rounded-2xl font-black uppercase text-[10px]">Cancel</Button>
+                      )}
+                      <Button onClick={handleSaveBanner} className="flex-[2] h-14 bg-primary text-primary-foreground font-black uppercase tracking-widest text-[10px] rounded-2xl shadow-xl shadow-primary/20">
+                        {bannerEditingId ? 'Update Banner' : 'Deploy Banner'}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+              <div className="lg:col-span-8">
+                <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
+                  <h3 className="text-xl font-black uppercase mb-6 flex items-center gap-2"><Monitor className="w-5 h-5 text-primary"/> Banner Gallery</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {banners?.map(b => (
                       <div key={b.id} className="relative aspect-video rounded-[1.5rem] overflow-hidden group border border-border shadow-sm bg-muted">
@@ -498,174 +522,103 @@ export default function AdminPage() {
                         </div>
                       </div>
                     ))}
-                    {(!banners || banners.length === 0) && (
-                      <div className="col-span-2 text-center py-20 bg-muted/10 rounded-[2rem] border-2 border-dashed">
-                        <Monitor className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
-                        <p className="text-muted-foreground font-black uppercase text-xs">No banners deployed yet.</p>
-                      </div>
-                    )}
                   </div>
-                )}
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <Card className="rounded-[2.5rem] border-border shadow-sm p-8 space-y-8">
+                <h3 className="text-xl font-black uppercase flex items-center gap-2"><Palette className="w-5 h-5 text-primary"/> Identity & Security</h3>
+                <div className="space-y-4">
+                  <div className="aspect-video bg-muted/10 rounded-2xl border-2 border-dashed border-border flex items-center justify-center relative overflow-hidden">
+                    {siteSettings.logoUrl ? <img src={siteSettings.logoUrl} style={{ width: `${siteSettings.logoWidth}px` }} className="object-contain" /> : <ImageIcon className="w-8 h-8 text-muted-foreground/20" />}
+                    <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={handleLogoUpload} />
+                  </div>
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Logo Width: {siteSettings.logoWidth}px</Label>
+                  <Slider value={[siteSettings.logoWidth]} min={50} max={300} step={5} onValueChange={(v) => setSiteSettings({...siteSettings, logoWidth: v[0]})} />
+                  <div className="space-y-2 pt-4">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Brand Primary Color</Label>
+                    <div className="flex gap-4">
+                      <div className="w-12 h-12 rounded-xl border border-border" style={{ backgroundColor: siteSettings.primaryColor }} />
+                      <Input value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="h-12 font-mono uppercase rounded-xl" />
+                      <Input type="color" value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="w-12 h-12 p-1 rounded-xl cursor-pointer border-none" />
+                    </div>
+                  </div>
+                  <Separator className="my-6" />
+                  <div className="space-y-4 bg-muted/20 p-6 rounded-2xl border border-border">
+                    <h4 className="font-black text-sm uppercase flex items-center gap-2 text-foreground"><Lock className="w-4 h-4 text-primary" /> Access Control</h4>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Admin Login PIN (4 Digits)</Label>
+                      <Input 
+                        type="password" 
+                        value={siteSettings.adminPin} 
+                        onChange={(e) => setSiteSettings({...siteSettings, adminPin: e.target.value.slice(0,4)})} 
+                        className="h-12 text-xl font-black tracking-widest rounded-xl" 
+                        maxLength={4}
+                      />
+                      <p className="text-[9px] font-bold text-muted-foreground uppercase italic">Default is 1234. Change it for better security.</p>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+              <Card className="rounded-[2.5rem] border-border shadow-sm p-8 space-y-6">
+                <h3 className="text-xl font-black uppercase flex items-center gap-2"><MapPin className="w-5 h-5 text-primary"/> Logistics</h3>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Delivery Charge (BDT)</Label>
+                    <Input type="number" value={siteSettings.deliveryCharge} onChange={(e) => setSiteSettings({...siteSettings, deliveryCharge: Number(e.target.value)})} className="h-12 rounded-xl" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Store Location</Label>
+                    <Input value={siteSettings.address} onChange={(e) => setSiteSettings({...siteSettings, address: e.target.value})} className="h-12 rounded-xl" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Contact Hotline</Label>
+                    <Input value={siteSettings.phone} onChange={(e) => setSiteSettings({...siteSettings, phone: e.target.value})} className="h-12 rounded-xl" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Facebook URL</Label>
+                    <Input value={siteSettings.facebookUrl} onChange={(e) => setSiteSettings({...siteSettings, facebookUrl: e.target.value})} className="h-12 rounded-xl" />
+                  </div>
+                </div>
+                <Button onClick={() => {
+                  setDocumentNonBlocking(settingsRef, siteSettings, { merge: true });
+                  toast({ title: "Settings Updated", description: "Identity and security changes saved." });
+                }} className="w-full h-14 bg-slate-900 dark:bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-primary/20"><Save className="mr-2 w-4 h-4"/> Commit Global Settings</Button>
               </Card>
             </div>
-          </div>
-        </TabsContent>
+          </TabsContent>
 
-        <TabsContent value="settings">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="rounded-[2rem] border-border shadow-sm p-8 space-y-8">
-              <h3 className="text-xl font-black uppercase flex items-center gap-2"><Palette className="w-5 h-5 text-primary"/> Identity & Security</h3>
-              <div className="space-y-4">
-                <div className="aspect-video bg-muted/10 rounded-2xl border-2 border-dashed border-border flex items-center justify-center relative overflow-hidden">
-                  {siteSettings.logoUrl ? <img src={siteSettings.logoUrl} style={{ width: `${siteSettings.logoWidth}px` }} className="object-contain" /> : <ImageIcon className="w-8 h-8 text-muted-foreground/20" />}
-                  <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={handleLogoUpload} />
-                </div>
-                <Label className="text-[10px] font-black uppercase text-muted-foreground">Logo Width: {siteSettings.logoWidth}px</Label>
-                <Slider value={[siteSettings.logoWidth]} min={50} max={300} step={5} onValueChange={(v) => setSiteSettings({...siteSettings, logoWidth: v[0]})} />
-                <div className="space-y-2 pt-4">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Brand Primary Color</Label>
-                  <div className="flex gap-4">
-                    <div className="w-12 h-12 rounded-xl border border-border" style={{ backgroundColor: siteSettings.primaryColor }} />
-                    <Input value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="h-12 font-mono uppercase rounded-xl" />
-                    <Input type="color" value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="w-12 h-12 p-1 rounded-xl cursor-pointer border-none" />
-                  </div>
-                </div>
-                <Separator className="my-6" />
-                <div className="space-y-4 bg-muted/20 p-6 rounded-2xl border border-border">
-                  <h4 className="font-black text-sm uppercase flex items-center gap-2 text-foreground"><Lock className="w-4 h-4 text-primary" /> Access Control</h4>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Admin Login PIN (4 Digits)</Label>
-                    <Input 
-                      type="password" 
-                      value={siteSettings.adminPin} 
-                      onChange={(e) => setSiteSettings({...siteSettings, adminPin: e.target.value.slice(0,4)})} 
-                      className="h-12 text-xl font-black tracking-widest rounded-xl" 
-                      maxLength={4}
-                    />
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase italic">Default is 1234. Change it for better security.</p>
-                  </div>
-                </div>
-              </div>
-            </Card>
-            <Card className="rounded-[2rem] border-border shadow-sm p-8 space-y-6">
-              <h3 className="text-xl font-black uppercase flex items-center gap-2"><MapPin className="w-5 h-5 text-primary"/> Logistics</h3>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Delivery Charge (BDT)</Label>
-                  <Input type="number" value={siteSettings.deliveryCharge} onChange={(e) => setSiteSettings({...siteSettings, deliveryCharge: Number(e.target.value)})} className="h-12 rounded-xl" />
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase">Set to 0 for Free Delivery</p>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Store Location</Label>
-                  <Input value={siteSettings.address} onChange={(e) => setSiteSettings({...siteSettings, address: e.target.value})} className="h-12 rounded-xl" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Contact Hotline</Label>
-                  <Input value={siteSettings.phone} onChange={(e) => setSiteSettings({...siteSettings, phone: e.target.value})} className="h-12 rounded-xl" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Facebook URL</Label>
-                  <Input value={siteSettings.facebookUrl} onChange={(e) => setSiteSettings({...siteSettings, facebookUrl: e.target.value})} className="h-12 rounded-xl" />
-                </div>
-              </div>
-              <Button onClick={() => {
-                setDocumentNonBlocking(settingsRef, siteSettings, { merge: true });
-                toast({ title: "Settings Updated", description: "Identity and security changes saved." });
-              }} className="w-full h-14 bg-slate-900 dark:bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-primary/20"><Save className="mr-2 w-4 h-4"/> Commit Global Settings</Button>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="orders">
-          <div className="mb-8 space-y-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-              <h3 className="text-xl font-black uppercase flex items-center gap-3">
-                <ShoppingBag className="text-primary" /> Recent Orders
-                <Badge className="ml-2 bg-primary/10 text-primary border-none">{filteredOrders.length} Found</Badge>
-              </h3>
-              
-              <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                <div className="relative group">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                  <Input 
-                    placeholder="Search Name, Phone or ID..." 
-                    className="pl-10 h-12 w-full sm:w-[300px] rounded-xl border-border bg-card shadow-sm"
-                    value={orderSearchTerm}
-                    onChange={(e) => setOrderSearchTerm(e.target.value)}
-                  />
-                </div>
+          <TabsContent value="orders">
+            <div className="mb-8 space-y-6">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <h3 className="text-xl font-black uppercase flex items-center gap-3">
+                  <ShoppingBag className="text-primary" /> Recent Orders
+                  <Badge className="ml-2 bg-primary/10 text-primary border-none">{filteredOrders.length} Found</Badge>
+                </h3>
                 
-                <div className="relative">
-                  <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                  <Select value={orderStatusFilter} onValueChange={setOrderStatusFilter}>
-                    <SelectTrigger className="pl-10 h-12 w-full sm:w-[180px] rounded-xl border-border bg-card shadow-sm">
-                      <SelectValue placeholder="Status Filter" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-xl">
-                      <SelectItem value="all">All Orders</SelectItem>
-                      <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="processing">Processing</SelectItem>
-                      <SelectItem value="shipped">Shipped</SelectItem>
-                      <SelectItem value="delivered">Delivered</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            {filteredOrders?.map((order, index) => (
-              <Card key={order.id} className="rounded-[2rem] border-border shadow-sm bg-card overflow-hidden">
-                <div className="p-8 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/5">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black">
-                      {filteredOrders.length - index}
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-black uppercase tracking-tight">ORDER #{order.id.slice(0,8).toUpperCase()}</h3>
-                      <div className="flex items-center gap-2 text-muted-foreground text-[10px] font-black uppercase tracking-widest">
-                        <Clock className="w-3 h-3" />
-                        {new Date(order.createdAt).toLocaleString()}
-                      </div>
-                    </div>
+                <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                  <div className="relative group">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                    <Input 
+                      placeholder="Search Name, Phone or ID..." 
+                      className="pl-10 h-12 w-full sm:w-[300px] rounded-xl border-border bg-card shadow-sm"
+                      value={orderSearchTerm}
+                      onChange={(e) => setOrderSearchTerm(e.target.value)}
+                    />
                   </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="rounded-xl border-primary/20 hover:bg-primary/5 text-[10px] font-black uppercase tracking-widest h-10"
-                      onClick={() => copyOrderToClipboard(order)}
-                    >
-                      <Copy className="w-3 h-3 mr-2 text-primary" /> Copy
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      disabled={isCourierLoading === order.id}
-                      className="rounded-xl border-primary/20 hover:bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest h-10"
-                      onClick={() => sendToSteadfast(order)}
-                    >
-                      {isCourierLoading === order.id ? <Loader2 className="w-3 h-3 animate-spin mr-2"/> : <Send className="w-3 h-3 mr-2" />} 
-                      Send to Steadfast
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="rounded-xl border-emerald-500/20 hover:bg-emerald-500/5 text-emerald-600 text-[10px] font-black uppercase tracking-widest h-10"
-                      onClick={() => sendWhatsAppNotification(order)}
-                    >
-                      <MessageCircle className="w-3 h-3 mr-2" /> Notify
-                    </Button>
-                    <Select 
-                      defaultValue={order.status} 
-                      onValueChange={(val) => handleUpdateOrderStatus(order.id, val)}
-                    >
-                      <SelectTrigger className="w-36 h-10 rounded-xl font-black uppercase text-[10px] tracking-widest">
-                        <SelectValue />
+                  
+                  <div className="relative">
+                    <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <Select value={orderStatusFilter} onValueChange={setOrderStatusFilter}>
+                      <SelectTrigger className="pl-10 h-12 w-full sm:w-[180px] rounded-xl border-border bg-card shadow-sm">
+                        <SelectValue placeholder="Status Filter" />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl">
+                        <SelectItem value="all">All Orders</SelectItem>
                         <SelectItem value="pending">Pending</SelectItem>
                         <SelectItem value="processing">Processing</SelectItem>
                         <SelectItem value="shipped">Shipped</SelectItem>
@@ -673,71 +626,122 @@ export default function AdminPage() {
                         <SelectItem value="cancelled">Cancelled</SelectItem>
                       </SelectContent>
                     </Select>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="rounded-xl text-red-400 hover:text-red-600 hover:bg-red-50 h-10 w-10"
-                      onClick={() => handleDeleteOrder(order.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
                   </div>
                 </div>
-                <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-4">
-                    <div className="p-6 bg-muted/10 rounded-2xl border border-border/50">
-                      <p className="font-black text-primary uppercase text-[10px] tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <MapPin className="w-3 h-3" /> Delivery Logistics
-                      </p>
-                      <p className="font-black text-lg text-foreground mb-1">{order.customerInfo.name}</p>
-                      <p className="font-black text-primary text-sm mb-3">{order.customerInfo.phone}</p>
-                      <p className="text-xs text-muted-foreground font-medium leading-relaxed">{order.customerInfo.address}</p>
-                      {order.customerInfo.note && (
-                        <div className="mt-4 p-3 bg-primary/5 rounded-xl border border-primary/10 italic text-xs text-primary">
-                          Note: {order.customerInfo.note}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="p-6 bg-muted/10 rounded-2xl border border-border/50">
-                      <p className="font-black text-primary uppercase text-[10px] tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <Package className="w-3 h-3" /> Package Summary
-                      </p>
-                      <div className="space-y-3 mb-4">
-                        {order.cartItems.map((item: any, i: number) => (
-                          <div key={i} className="flex justify-between items-center text-xs">
-                            <span className="font-bold text-foreground">{item.name} <span className="text-muted-foreground ml-1">x{item.quantity}</span></span>
-                            <span className="font-black">৳ {(item.price * item.quantity).toLocaleString()}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <Separator className="my-4 bg-border/50" />
-                      <div className="flex justify-between items-center font-black text-xl">
-                        <span className="uppercase tracking-tight">Total Bill</span>
-                        <span className="text-primary tracking-tighter">৳ {order.total.toLocaleString()}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ))}
-            {(!filteredOrders || filteredOrders.length === 0) && (
-              <div className="text-center py-32 bg-muted/5 rounded-[3rem] border-4 border-dashed border-border/50">
-                <Search className="w-20 h-20 text-muted-foreground/10 mx-auto mb-6" />
-                <p className="text-muted-foreground font-black uppercase text-sm tracking-[0.3em]">No matching orders found.</p>
-                <Button 
-                  variant="link" 
-                  className="mt-4 text-primary uppercase text-[10px] font-black"
-                  onClick={() => { setOrderSearchTerm(''); setOrderStatusFilter('all'); }}
-                >
-                  Clear All Filters
-                </Button>
               </div>
-            )}
-          </div>
-        </TabsContent>
-      </Tabs>
+            </div>
+
+            <div className="space-y-6">
+              {filteredOrders?.map((order, index) => (
+                <Card key={order.id} className="rounded-[2rem] border-border shadow-sm bg-card overflow-hidden">
+                  <div className="p-8 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/5">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black">
+                        {filteredOrders.length - index}
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-black uppercase tracking-tight">ORDER #{order.id.slice(0,8).toUpperCase()}</h3>
+                        <div className="flex items-center gap-2 text-muted-foreground text-[10px] font-black uppercase tracking-widest">
+                          <Clock className="w-3 h-3" />
+                          {new Date(order.createdAt).toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="rounded-xl border-primary/20 hover:bg-primary/5 text-[10px] font-black uppercase tracking-widest h-10"
+                        onClick={() => copyOrderToClipboard(order)}
+                      >
+                        <Copy className="w-3 h-3 mr-2 text-primary" /> Copy
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        disabled={isCourierLoading === order.id}
+                        className="rounded-xl border-primary/20 hover:bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest h-10"
+                        onClick={() => sendToSteadfast(order)}
+                      >
+                        {isCourierLoading === order.id ? <Loader2 className="w-3 h-3 animate-spin mr-2"/> : <Send className="w-3 h-3 mr-2" />} 
+                        Send to Steadfast
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="rounded-xl border-emerald-500/20 hover:bg-emerald-500/5 text-emerald-600 text-[10px] font-black uppercase tracking-widest h-10"
+                        onClick={() => sendWhatsAppNotification(order)}
+                      >
+                        <MessageCircle className="w-3 h-3 mr-2" /> Notify
+                      </Button>
+                      <Select 
+                        defaultValue={order.status} 
+                        onValueChange={(val) => handleUpdateOrderStatus(order.id, val)}
+                      >
+                        <SelectTrigger className="w-36 h-10 rounded-xl font-black uppercase text-[10px] tracking-widest">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          <SelectItem value="pending">Pending</SelectItem>
+                          <SelectItem value="processing">Processing</SelectItem>
+                          <SelectItem value="shipped">Shipped</SelectItem>
+                          <SelectItem value="delivered">Delivered</SelectItem>
+                          <SelectItem value="cancelled">Cancelled</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="rounded-xl text-red-400 hover:text-red-600 hover:bg-red-50 h-10 w-10"
+                        onClick={() => handleDeleteOrder(order.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-4">
+                      <div className="p-6 bg-muted/10 rounded-2xl border border-border/50">
+                        <p className="font-black text-primary uppercase text-[10px] tracking-[0.2em] mb-4 flex items-center gap-2">
+                          <MapPin className="w-3 h-3" /> Delivery Logistics
+                        </p>
+                        <p className="font-black text-lg text-foreground mb-1">{order.customerInfo.name}</p>
+                        <p className="font-black text-primary text-sm mb-3">{order.customerInfo.phone}</p>
+                        <p className="text-xs text-muted-foreground font-medium leading-relaxed">{order.customerInfo.address}</p>
+                        {order.customerInfo.note && (
+                          <div className="mt-4 p-3 bg-primary/5 rounded-xl border border-primary/10 italic text-xs text-primary">
+                            Note: {order.customerInfo.note}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <div className="p-6 bg-muted/10 rounded-2xl border border-border/50">
+                        <p className="font-black text-primary uppercase text-[10px] tracking-[0.2em] mb-4 flex items-center gap-2">
+                          <Package className="w-3 h-3" /> Package Summary
+                        </p>
+                        <div className="space-y-3 mb-4">
+                          {order.cartItems.map((item: any, i: number) => (
+                            <div key={i} className="flex justify-between items-center text-xs">
+                              <span className="font-bold text-foreground">{item.name} <span className="text-muted-foreground ml-1">x{item.quantity}</span></span>
+                              <span className="font-black">৳ {(item.price * item.quantity).toLocaleString()}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <Separator className="my-4 bg-border/50" />
+                        <div className="flex justify-between items-center font-black text-xl">
+                          <span className="uppercase tracking-tight">Total Bill</span>
+                          <span className="text-primary tracking-tighter">৳ {order.total.toLocaleString()}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+      )}
     </div>
   );
 }
