@@ -1,9 +1,10 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useDoc, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 import { 
   ChevronLeft, 
   ShoppingCart, 
@@ -12,7 +13,8 @@ import {
   RefreshCcw, 
   Package,
   ArrowRight,
-  Zap
+  Zap,
+  Star
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +22,7 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/hooks/use-cart';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import ReviewSection from '@/components/ReviewSection';
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
@@ -31,6 +34,9 @@ export default function ProductDetailsPage() {
   const productRef = useMemoFirebase(() => doc(db, 'products', id as string), [db, id]);
   const { data: product, isLoading } = useDoc(productRef);
   
+  const reviewsRef = useMemoFirebase(() => collection(db, 'products', id as string, 'reviews'), [db, id]);
+  const { data: reviews } = useCollection(reviewsRef);
+
   const [activeImage, setActiveImage] = useState(0);
 
   const handleAddToCart = () => {
@@ -87,6 +93,10 @@ export default function ProductDetailsPage() {
     );
   }
 
+  const averageRating = reviews && reviews.length > 0 
+    ? reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviews.length 
+    : 0;
+
   // Structured Data for SEO
   const jsonLd = {
     "@context": "https://schema.org/",
@@ -95,6 +105,11 @@ export default function ProductDetailsPage() {
     "image": product.imageUrls || [],
     "description": product.description,
     "sku": product.id,
+    "aggregateRating": reviews && reviews.length > 0 ? {
+      "@type": "AggregateRating",
+      "ratingValue": averageRating.toFixed(1),
+      "reviewCount": reviews.length
+    } : undefined,
     "offers": {
       "@type": "Offer",
       "url": `https://dhakawindows.com/products/${product.id}`,
@@ -107,14 +122,12 @@ export default function ProductDetailsPage() {
 
   return (
     <div className="bg-white dark:bg-background min-h-screen pb-20">
-      {/* Dynamic SEO Script */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       
       <div className="container mx-auto px-4 py-8 md:py-12">
-        {/* Navigation */}
         <button 
           onClick={() => router.back()}
           className="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors font-black text-[10px] uppercase tracking-widest mb-10 group"
@@ -126,7 +139,6 @@ export default function ProductDetailsPage() {
         </button>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
-          {/* Visual Assets Section */}
           <div className="lg:col-span-7 space-y-6">
             <div className="relative aspect-square rounded-[2.5rem] overflow-hidden bg-slate-50 dark:bg-muted border border-slate-100 dark:border-border shadow-sm group">
               {product.imageUrls?.[activeImage] ? (
@@ -147,7 +159,6 @@ export default function ProductDetailsPage() {
               </div>
             </div>
             
-            {/* Thumbnails */}
             {product.imageUrls && product.imageUrls.length > 1 && (
               <div className="grid grid-cols-4 gap-4">
                 {product.imageUrls.map((url, index) => (
@@ -165,13 +176,24 @@ export default function ProductDetailsPage() {
             )}
           </div>
 
-          {/* Configuration & Info Section */}
           <div className="lg:col-span-5 flex flex-col">
             <div className="sticky top-24">
               <div className="space-y-2 mb-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className={`w-2 h-2 rounded-full ${product.stockStatus === 'In Stock' ? 'bg-emerald-500' : 'bg-red-500'}`}></div>
-                  <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{product.stockStatus}</span>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${product.stockStatus === 'In Stock' ? 'bg-emerald-500' : 'bg-red-500'}`}></div>
+                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{product.stockStatus}</span>
+                  </div>
+                  {reviews && reviews.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star key={s} className={`w-3 h-3 ${s <= Math.round(averageRating) ? 'fill-primary text-primary' : 'text-slate-200'}`} />
+                        ))}
+                      </div>
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">({reviews.length} Reviews)</span>
+                    </div>
+                  )}
                 </div>
                 <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-foreground uppercase tracking-tighter leading-none">
                   {product.name}
@@ -237,16 +259,15 @@ export default function ProductDetailsPage() {
                   Buy Now
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
-                
-                <div className="p-4 bg-slate-50 dark:bg-muted rounded-2xl border border-slate-100 dark:border-border flex items-center gap-4">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                    Direct pickup available at our Dhaka Headquarters
-                  </p>
-                </div>
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Review Section */}
+        <div className="mt-24">
+          <Separator className="mb-16 bg-slate-100 dark:bg-border" />
+          <ReviewSection productId={id as string} />
         </div>
       </div>
     </div>
