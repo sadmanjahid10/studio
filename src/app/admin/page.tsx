@@ -1,7 +1,8 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, Search, Filter, Copy, Check, MessageCircle, Send, Lock, Clock } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, Search, Filter, Copy, Check, MessageCircle, Send, Lock, Clock, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -48,6 +49,9 @@ export default function AdminPage() {
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categories, isLoading: categoriesLoading } = useCollection(categoriesRef);
 
+  const brandsRef = useMemoFirebase(() => collection(db, 'brands'), [db]);
+  const { data: brands, isLoading: brandsLoading } = useCollection(brandsRef);
+
   const ordersRef = useMemoFirebase(() => collection(db, 'orders'), [db]);
   const { data: orders, isLoading: ordersLoading } = useCollection(ordersRef);
 
@@ -68,6 +72,12 @@ export default function AdminPage() {
   });
 
   const [categoryName, setCategoryName] = useState('');
+  
+  const [brandFormData, setBrandFormData] = useState({
+    name: '',
+    logoUrl: ''
+  });
+
   const [bannerEditingId, setBannerEditingId] = useState<string | null>(null);
   const [bannerFormData, setBannerFormData] = useState({
     title: '',
@@ -182,12 +192,34 @@ export default function AdminPage() {
     toast({ title: "Category Created" });
   };
 
+  const handleSaveBrand = () => {
+    if (!brandFormData.name || !brandFormData.logoUrl) {
+      toast({ variant: "destructive", title: "Missing Data", description: "Brand name and logo are required." });
+      return;
+    }
+    const newId = crypto.randomUUID();
+    const docRef = doc(db, 'brands', newId);
+    setDocumentNonBlocking(docRef, { id: newId, ...brandFormData, order: Date.now() }, { merge: true });
+    setBrandFormData({ name: '', logoUrl: '' });
+    toast({ title: "Brand Added", description: "Brand will now appear in the showcase." });
+  };
+
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onloadend = () => {
       setSiteSettings({ ...siteSettings, logoUrl: reader.result as string });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleBrandLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setBrandFormData({ ...brandFormData, logoUrl: reader.result as string });
     };
     reader.readAsDataURL(file);
   };
@@ -322,7 +354,7 @@ export default function AdminPage() {
         </Button>
       </div>
 
-      {(productsLoading || bannersLoading || categoriesLoading || ordersLoading) ? (
+      {(productsLoading || bannersLoading || categoriesLoading || ordersLoading || brandsLoading) ? (
         <div className="flex items-center justify-center py-32">
           <LoadingSpinner />
         </div>
@@ -331,6 +363,7 @@ export default function AdminPage() {
           <TabsList className="bg-card border border-border p-1.5 rounded-2xl h-16 shadow-sm overflow-x-auto no-scrollbar w-full justify-start">
             <TabsTrigger value="inventory" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Package className="w-3.5 h-3.5" /> Products</TabsTrigger>
             <TabsTrigger value="categories" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Tags className="w-3.5 h-3.5" /> Categories</TabsTrigger>
+            <TabsTrigger value="brands" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Award className="w-3.5 h-3.5" /> Brands</TabsTrigger>
             <TabsTrigger value="banners" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Monitor className="w-3.5 h-3.5" /> Banners</TabsTrigger>
             <TabsTrigger value="settings" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><SettingsIcon className="w-3.5 h-3.5" /> Branding</TabsTrigger>
             <TabsTrigger value="orders" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><ShoppingBag className="w-3.5 h-3.5" /> Orders</TabsTrigger>
@@ -357,6 +390,54 @@ export default function AdminPage() {
                     <div key={cat.id} className="flex items-center justify-between p-4 bg-muted/20 rounded-2xl border border-border">
                       <span className="font-bold text-foreground">{cat.name}</span>
                       <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', cat.id))} className="text-red-400 hover:text-red-500 hover:bg-red-500/10 rounded-xl"><Trash2 className="w-4 h-4" /></Button>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="brands" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-4">
+              <Card className="rounded-[2.5rem] overflow-hidden border-border shadow-sm">
+                <CardHeader className="bg-muted/30 border-b p-8"><CardTitle className="text-xl font-black uppercase">Add Brand Logo</CardTitle></CardHeader>
+                <CardContent className="p-8 space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Brand Name</Label>
+                    <Input value={brandFormData.name} onChange={(e) => setBrandFormData({...brandFormData, name: e.target.value})} placeholder="e.g. Apple" className="h-12 rounded-xl" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Brand Logo</Label>
+                    <div className="aspect-[2/1] relative bg-muted/20 rounded-2xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden group">
+                      {brandFormData.logoUrl ? (
+                        <>
+                          <img src={brandFormData.logoUrl} className="max-h-full max-w-full object-contain p-4" />
+                          <Button size="icon" variant="destructive" className="absolute top-2 right-2 w-6 h-6 rounded-lg opacity-0 group-hover:opacity-100" onClick={() => setBrandFormData({...brandFormData, logoUrl: ''})}><X className="w-3 h-3"/></Button>
+                        </>
+                      ) : (
+                        <label className="cursor-pointer text-center flex flex-col items-center gap-2 p-4">
+                          <ImageIcon className="w-8 h-8 text-muted-foreground/30" />
+                          <span className="text-[9px] font-black uppercase text-muted-foreground">Upload Logo</span>
+                          <input type="file" className="hidden" accept="image/*" onChange={handleBrandLogoUpload} />
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                  <Button onClick={handleSaveBrand} className="w-full h-12 bg-primary text-primary-foreground font-black uppercase rounded-xl">Register Brand</Button>
+                </CardContent>
+              </Card>
+            </div>
+            <div className="lg:col-span-8">
+              <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
+                <h3 className="text-xl font-black uppercase mb-6">Showcased Brands</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                  {brands?.map(brand => (
+                    <div key={brand.id} className="relative group p-4 bg-muted/10 rounded-2xl border border-transparent hover:border-primary/20 transition-all flex flex-col items-center gap-3">
+                      <div className="h-16 flex items-center justify-center">
+                        <img src={brand.logoUrl} alt={brand.name} className="max-h-full max-w-full object-contain grayscale group-hover:grayscale-0 transition-all" />
+                      </div>
+                      <span className="text-[10px] font-bold uppercase text-muted-foreground">{brand.name}</span>
+                      <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', brand.id))} className="absolute -top-2 -right-2 w-8 h-8 bg-red-500 text-white hover:bg-red-600 rounded-full opacity-0 group-hover:opacity-100 transition-all shadow-lg"><Trash2 className="w-3.5 h-3.5" /></Button>
                     </div>
                   ))}
                 </div>

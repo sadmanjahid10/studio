@@ -82,6 +82,17 @@
       },
       "required": ["id", "name"]
     },
+    "Brand": {
+      "title": "Brand",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "logoUrl": { "type": "string", "format": "uri" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "name", "logoUrl"]
+    },
     "SiteSettings": {
       "title": "SiteSettings",
       "type": "object",
@@ -210,6 +221,16 @@
             "$ref": "#/backend/entities/Category"
           },
           "description": "Stores product categories."
+        }
+      },
+      {
+        "path": "/brands/{brandId}",
+        "definition": {
+          "entityName": "Brand",
+          "schema": {
+            "$ref": "#/backend/entities/Brand"
+          },
+          "description": "Stores partner brand logos."
         }
       },
       {
