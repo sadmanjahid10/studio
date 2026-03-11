@@ -47,13 +47,13 @@ function HomeContent() {
             </div>
             
             <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
-              <div className="overflow-x-auto pb-4 -mb-4 no-scrollbar">
-                <TabsList className="bg-card border border-border p-1.5 h-14 rounded-2xl shadow-sm inline-flex flex-nowrap w-max min-w-full sm:min-w-0">
+              <div className="w-full">
+                <TabsList className="bg-card border border-border p-1.5 h-auto md:h-14 rounded-2xl shadow-sm flex flex-wrap md:flex-nowrap w-full justify-start gap-2">
                   {categories.map((cat) => (
                     <TabsTrigger 
                       key={cat.id} 
                       value={cat.name}
-                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold px-6 rounded-xl text-xs transition-all h-full flex items-center gap-2 whitespace-nowrap"
+                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold px-4 md:px-6 py-2 md:py-0 rounded-xl text-[10px] md:text-xs transition-all flex items-center gap-2 whitespace-nowrap min-h-[40px] md:h-full flex-1 md:flex-initial justify-center"
                     >
                       {cat.name === 'All' ? <LayoutGrid className="w-3.5 h-3.5" /> : <Package className="w-3.5 h-3.5" />}
                       {cat.name}
