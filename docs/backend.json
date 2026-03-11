@@ -101,6 +101,18 @@
       },
       "required": ["id", "name", "logoUrl"]
     },
+    "PaymentMethod": {
+      "title": "PaymentMethod",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "bgColor": { "type": "string", "description": "Background and glow color in Hex." },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "name", "logoUrl"]
+    },
     "SiteSettings": {
       "title": "SiteSettings",
       "type": "object",
@@ -250,6 +262,16 @@
             "$ref": "#/backend/entities/Brand"
           },
           "description": "Stores partner brand logos."
+        }
+      },
+      {
+        "path": "/payment-methods/{paymentMethodId}",
+        "definition": {
+          "entityName": "PaymentMethod",
+          "schema": {
+            "$ref": "#/backend/entities/PaymentMethod"
+          },
+          "description": "Stores payment method icons and colors."
         }
       },
       {

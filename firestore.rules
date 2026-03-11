@@ -24,6 +24,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if true;
     }
+    match /payment-methods/{paymentMethodId} {
+      allow read: if true;
+      allow write: if true;
+    }
     match /settings/{settingId} {
       allow read: if true;
       allow write: if true;
