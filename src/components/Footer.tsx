@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -139,7 +140,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* New Payment Methods Section - Styled like the requested image */}
+        {/* Improved Payment Methods Section */}
         <div className="border-t border-slate-100 dark:border-border py-12 flex flex-col items-center gap-10 bg-muted/5 rounded-[2.5rem] mb-10 overflow-hidden relative group">
           <button 
             onClick={scrollToTop}
@@ -155,29 +156,49 @@ export default function Footer() {
           <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 px-4">
             {/* Visa Card */}
             <div className="w-24 h-16 md:w-36 md:h-24 bg-white rounded-2xl shadow-xl flex items-center justify-center p-4 border border-slate-100 hover:scale-105 transition-transform overflow-hidden">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" alt="Visa" className="max-h-full object-contain" />
+              <img 
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Visa_2021.svg/1200px-Visa_2021.svg.png" 
+                alt="Visa" 
+                className="max-h-full object-contain" 
+              />
             </div>
             
             {/* Mastercard Card */}
             <div className="w-24 h-16 md:w-36 md:h-24 bg-[#00d4ff] rounded-2xl shadow-xl flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden relative">
               <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent"></div>
-              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1200px-Mastercard-logo.svg.png" alt="Mastercard" className="max-h-full object-contain relative z-10" />
+              <img 
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1200px-Mastercard-logo.svg.png" 
+                alt="Mastercard" 
+                className="max-h-full object-contain relative z-10" 
+              />
             </div>
             
             {/* Nagad Card */}
             <div className="w-24 h-16 md:w-36 md:h-24 bg-[#ed1c24] rounded-2xl shadow-xl flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/d/de/Nagad_Logo.svg" alt="Nagad" className="max-h-full object-contain brightness-0 invert" />
+              <img 
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Nagad_Logo.svg/1200px-Nagad_Logo.svg.png" 
+                alt="Nagad" 
+                className="max-h-full object-contain brightness-0 invert" 
+              />
             </div>
             
             {/* aamarPay Card */}
             <div className="w-24 h-16 md:w-36 md:h-24 bg-black rounded-2xl shadow-xl flex flex-col items-center justify-center p-4 hover:scale-105 transition-transform border border-white/10">
               <span className="text-[8px] text-white/60 font-black uppercase tracking-widest mb-1">Verified By</span>
-              <img src="https://www.aamarpay.com/images/logo.png" alt="aamarPay" className="max-h-full object-contain" />
+              <img 
+                src="https://www.aamarpay.com/images/logo.png" 
+                alt="aamarPay" 
+                className="max-h-full object-contain" 
+              />
             </div>
             
             {/* Rocket Card */}
             <div className="w-24 h-16 md:w-36 md:h-24 bg-[#8c3494] rounded-2xl shadow-xl flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Dutch-Bangla_Bank_Logo.svg/1200px-Dutch-Bangla_Bank_Logo.svg.png" alt="Rocket" className="max-h-full object-contain brightness-0 invert" />
+              <img 
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Dutch-Bangla_Bank_Logo.svg/1200px-Dutch-Bangla_Bank_Logo.svg.png" 
+                alt="Rocket" 
+                className="max-h-full object-contain brightness-0 invert" 
+              />
             </div>
           </div>
         </div>
