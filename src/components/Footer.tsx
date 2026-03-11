@@ -148,29 +148,23 @@ export default function Footer() {
             <ChevronUp className="w-4 h-4" />
           </button>
           
-          <div className="flex flex-wrap justify-center items-center gap-3 md:gap-5 px-4">
-            {/* Security Seal */}
+          <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 px-4">
+            {/* Security SSL */}
             <div className="h-8 md:h-10 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center shadow-sm">
-              <img src="https://i.ibb.co/mFBTXvY/sectigo.png" alt="Sectigo" className="h-4 md:h-5" />
+              <span className="text-[8px] font-black uppercase text-emerald-500 mr-2">Secured by</span>
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Sectigo_logo.svg/1200px-Sectigo_logo.svg.png" alt="Sectigo" className="h-3 md:h-4" />
             </div>
             
-            {/* Cards */}
-            <img src="https://i.ibb.co/VWV3vRW/amex.png" alt="AMEX" className="h-8 md:h-10 object-contain" />
-            <img src="https://i.ibb.co/0fCcRLz/visa.png" alt="Visa" className="h-8 md:h-10 object-contain" />
-            <img src="https://i.ibb.co/XWp9YyV/unionpay.png" alt="UnionPay" className="h-8 md:h-10 object-contain" />
-            <img src="https://i.ibb.co/wp0v0vG/mastercard.png" alt="Mastercard" className="h-8 md:h-10 object-contain" />
-            <img src="https://i.ibb.co/QNv0v0v/nexus.png" alt="Nexus" className="h-8 md:h-10 object-contain" />
-            
-            {/* Local MFS */}
-            <img src="https://i.ibb.co/QNv0v0v/nagad.png" alt="Nagad" className="h-8 md:h-10 object-contain" />
-            <img src="https://i.ibb.co/QNv0v0v/upay.png" alt="Upay" className="h-8 md:h-10 object-contain" />
-            <img src="https://i.ibb.co/Zhc9Z9v/bkash.png" alt="bKash" className="h-8 md:h-10 object-contain" />
-            <img src="https://i.ibb.co/QNv0v0v/rocket.png" alt="Rocket" className="h-8 md:h-10 object-contain" />
+            {/* Payment Icons */}
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/200px-Visa_Inc._logo.svg.png" alt="Visa" className="h-5 md:h-7 object-contain grayscale hover:grayscale-0 transition-all" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/200px-Mastercard-logo.svg.png" alt="Mastercard" className="h-6 md:h-8 object-contain grayscale hover:grayscale-0 transition-all" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/200px-PayPal.svg.png" alt="PayPal" className="h-5 md:h-7 object-contain grayscale hover:grayscale-0 transition-all" />
+            <img src="https://i.ibb.co/Zhc9Z9v/bkash.png" alt="bKash" className="h-6 md:h-8 object-contain grayscale hover:grayscale-0 transition-all" />
             
             {/* aamarPay Verification */}
             <div className="h-8 md:h-10 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex flex-col items-start justify-center shadow-sm">
               <span className="text-[6px] font-black uppercase text-slate-400 leading-none mb-0.5">Verified by</span>
-              <img src="https://i.ibb.co/QNv0v0v/aamarpay.png" alt="aamarPay" className="h-3 md:h-4" />
+              <img src="https://www.aamarpay.com/images/logo.png" alt="aamarPay" className="h-3 md:h-4 object-contain" />
             </div>
           </div>
         </div>
