@@ -15,13 +15,21 @@ import MessengerButton from "@/components/MessengerButton";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://dhakawindows.com'),
   title: {
     default: "Dhaka Windows | Premium Gadgets & High-Performance Hardware in Bangladesh",
     template: "%s | Dhaka Windows"
   },
-  description: "Experience the future of tech with Dhaka Windows. We provide authentic, high-end gadgets, tech accessories, and precision hardware delivered across Bangladesh.",
-  keywords: ["vape dhaka", "gadgets bangladesh", "tech accessories dhaka", "dhaka windows", "premium hardware bangladesh"],
+  description: "Experience the future of tech with Dhaka Windows. We provide authentic, high-end gadgets, tech accessories, and precision hardware delivered across Bangladesh. Buy premium vapes, mods, and accessories at the best prices.",
+  keywords: ["vape dhaka", "gadgets bangladesh", "tech accessories dhaka", "dhaka windows", "premium hardware bangladesh", "vape price in bd", "e-juice dhaka", "best gadget shop bangladesh"],
   authors: [{ name: "Dhaka Windows" }],
+  creator: "Dhaka Windows",
+  publisher: "Dhaka Windows",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -42,11 +50,19 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Dhaka Windows | Premium Gadgets & Hardware",
     description: "Your premier destination for high-performance gadgets and precision hardware in Bangladesh.",
+    images: ["/og-image.jpg"],
   },
   robots: {
     index: true,
     follow: true,
-  }
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function RootLayout({

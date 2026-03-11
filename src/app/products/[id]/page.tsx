@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -38,6 +37,13 @@ export default function ProductDetailsPage() {
   const { data: reviews } = useCollection(reviewsRef);
 
   const [activeImage, setActiveImage] = useState(0);
+
+  // Synchronize document title with product name for client-side SEO
+  useEffect(() => {
+    if (product?.name) {
+      document.title = `${product.name} | Dhaka Windows`;
+    }
+  }, [product]);
 
   const handleAddToCart = () => {
     if (!product) return;
@@ -97,26 +103,37 @@ export default function ProductDetailsPage() {
     ? reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviews.length 
     : 0;
 
-  // Structured Data for SEO
+  // Structured Data for SEO (JSON-LD)
   const jsonLd = {
     "@context": "https://schema.org/",
     "@type": "Product",
     "name": product.name,
     "image": product.imageUrls || [],
-    "description": product.description,
+    "description": product.description || `Buy ${product.name} at the best price in Bangladesh from Dhaka Windows.`,
     "sku": product.id,
+    "brand": {
+      "@type": "Brand",
+      "name": "Dhaka Windows"
+    },
     "aggregateRating": reviews && reviews.length > 0 ? {
       "@type": "AggregateRating",
       "ratingValue": averageRating.toFixed(1),
-      "reviewCount": reviews.length
+      "reviewCount": reviews.length,
+      "bestRating": "5",
+      "worstRating": "1"
     } : undefined,
     "offers": {
       "@type": "Offer",
       "url": `https://dhakawindows.com/products/${product.id}`,
       "priceCurrency": "BDT",
       "price": product.price,
+      "priceValidUntil": "2025-12-31",
       "availability": product.stockStatus === "In Stock" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      "itemCondition": "https://schema.org/NewCondition"
+      "itemCondition": "https://schema.org/NewCondition",
+      "seller": {
+        "@type": "Organization",
+        "name": "Dhaka Windows"
+      }
     }
   };
 
