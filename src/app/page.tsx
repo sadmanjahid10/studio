@@ -6,11 +6,12 @@ import HeroBanner from '@/components/HeroBanner';
 import ProductGrid from '@/components/ProductGrid';
 import BrandShowcase from '@/components/BrandShowcase';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LayoutGrid, Package } from 'lucide-react';
+import { LayoutGrid, Package, Zap, ArrowRight } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useSearchParams } from 'next/navigation';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import Link from 'next/link';
 
 function HomeContent() {
   const searchParams = useSearchParams();
@@ -20,6 +21,11 @@ function HomeContent() {
   const db = useFirestore();
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categoriesData } = useCollection(categoriesRef);
+
+  const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
+  const { data: allProducts } = useCollection(productsRef);
+
+  const flashSaleProducts = allProducts?.filter(p => p.isFlashSale && p.stockStatus !== 'Out of Stock') || [];
 
   const categories = categoriesData ? [
     { id: 'all', name: 'All' },
@@ -36,6 +42,34 @@ function HomeContent() {
       <HeroBanner />
       
       <BrandShowcase />
+
+      {/* Flash Sale Section */}
+      {flashSaleProducts.length > 0 && (
+        <div className="bg-amber-500/5 py-16 md:py-24 border-y border-amber-500/10 overflow-hidden">
+          <div className="container mx-auto px-4">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500 text-white text-[10px] font-black rounded-full uppercase tracking-widest mb-2 animate-pulse">
+                  <Zap className="w-3.5 h-3.5 fill-current" /> LIMITED TIME OFFER
+                </div>
+                <h2 className="text-3xl md:text-6xl font-black tracking-tighter text-foreground uppercase leading-none">
+                  Flash <span className="text-amber-500">Deals</span>
+                </h2>
+                <p className="text-muted-foreground text-sm md:text-lg font-medium">Grab these high-performance gadgets before they're gone!</p>
+              </div>
+              <Link href="/?category=All" className="group flex items-center gap-2 text-xs font-black uppercase tracking-widest text-amber-600 hover:text-amber-700 transition-colors">
+                View All Deals <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+            
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
+              {flashSaleProducts.slice(0, 4).map((product) => (
+                <ProductGrid key={product.id} category={product.category} limitToId={product.id} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       
       <div id="shop-section" className="container mx-auto px-4 mt-12 md:mt-20">
         <div className="flex flex-col gap-8 md:gap-12">

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -169,11 +170,24 @@ export default function ProductDetailsPage() {
                   <Package className="w-20 h-20 text-slate-100" />
                 </div>
               )}
-              <div className="absolute top-6 left-6">
-                <Badge className="bg-white/90 dark:bg-black/90 backdrop-blur-md text-slate-900 dark:text-white border-none font-black px-4 py-1.5 rounded-full shadow-sm uppercase text-[10px] tracking-widest">
+              <div className="absolute top-6 left-6 flex flex-col gap-3">
+                <Badge className="bg-white/90 dark:bg-black/90 backdrop-blur-md text-slate-900 dark:text-white border-none font-black px-4 py-1.5 rounded-full shadow-sm uppercase text-[10px] tracking-widest w-fit">
                   {product.category}
                 </Badge>
+                {product.isFlashSale && (
+                  <Badge className="bg-amber-500 text-white border-none font-black px-4 py-1.5 rounded-full shadow-lg shadow-amber-500/20 uppercase text-[10px] tracking-widest animate-pulse flex items-center gap-2">
+                    <Zap className="w-3 h-3 fill-current" /> FLASH SALE DEAL
+                  </Badge>
+                )}
               </div>
+              {product.discountPercentage > 0 && (
+                <div className="absolute top-6 right-6">
+                  <div className="bg-red-600 text-white w-16 h-16 rounded-full flex flex-col items-center justify-center shadow-2xl border-4 border-white/20 rotate-12">
+                    <span className="text-[10px] font-bold uppercase leading-none">Save</span>
+                    <span className="text-xl font-black">{product.discountPercentage}%</span>
+                  </div>
+                </div>
+              )}
             </div>
             
             {product.imageUrls && product.imageUrls.length > 1 && (
@@ -216,15 +230,20 @@ export default function ProductDetailsPage() {
                   {product.name}
                 </h1>
                 <div className="flex items-baseline gap-4 pt-2">
-                  <p className="text-primary font-black text-3xl tracking-tighter">
+                  <p className="text-primary font-black text-3xl md:text-5xl tracking-tighter">
                     ৳ {product.price.toLocaleString()}
                   </p>
                   {product.originalPrice && product.originalPrice > product.price && (
-                    <p className="text-xl text-slate-400 font-bold line-through">
+                    <p className="text-xl md:text-2xl text-slate-400 font-bold line-through">
                       ৳ {product.originalPrice.toLocaleString()}
                     </p>
                   )}
                 </div>
+                {product.isFlashSale && product.discountPercentage > 0 && (
+                  <p className="text-[10px] font-black uppercase text-emerald-600 bg-emerald-500/10 px-3 py-1 rounded-full w-fit mt-2">
+                    You save ৳ {(product.originalPrice - product.price).toLocaleString()} with this deal!
+                  </p>
+                )}
               </div>
 
               <p className="text-slate-500 font-medium leading-relaxed mb-8">
@@ -270,7 +289,7 @@ export default function ProductDetailsPage() {
                 <Button 
                   onClick={handleBuyNow}
                   disabled={product.stockStatus === 'Out of Stock'}
-                  className="w-full h-16 bg-slate-900 dark:bg-primary hover:bg-primary dark:hover:bg-primary/90 text-white font-black rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3 group"
+                  className={`w-full h-16 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600' : 'bg-slate-900 dark:bg-primary hover:bg-primary'} dark:hover:bg-primary/90 text-white font-black rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3 group`}
                 >
                   <Zap className="w-4 h-4 group-hover:scale-110 transition-transform" />
                   Buy Now

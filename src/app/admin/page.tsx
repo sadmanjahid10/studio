@@ -1,7 +1,8 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, Search, Filter, Copy, Check, MessageCircle, Send, Lock, Clock, Award } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, Search, Filter, Copy, Check, MessageCircle, Send, Lock, Clock, Award, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -67,7 +68,9 @@ export default function AdminPage() {
     imageUrls: ['', '', '', ''],
     description: '',
     inStock: true,
-    applyDeliveryCharge: true
+    applyDeliveryCharge: true,
+    isFlashSale: false,
+    discountPercentage: ''
   });
 
   const [categoryName, setCategoryName] = useState('');
@@ -119,6 +122,18 @@ export default function AdminPage() {
       });
     }
   }, [settings]);
+
+  // Auto-calculate price when discount % is changed
+  useEffect(() => {
+    if (formData.isFlashSale && formData.discountPercentage && formData.originalPrice) {
+      const original = Number(formData.originalPrice);
+      const discount = Number(formData.discountPercentage);
+      if (!isNaN(original) && !isNaN(discount)) {
+        const discountedPrice = Math.round(original - (original * discount / 100));
+        setFormData(prev => ({ ...prev, price: String(discountedPrice) }));
+      }
+    }
+  }, [formData.discountPercentage, formData.originalPrice, formData.isFlashSale]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -248,7 +263,9 @@ export default function AdminPage() {
       imageUrls: formData.imageUrls.filter(u => u !== ''),
       description: formData.description,
       stockStatus: formData.inStock ? 'In Stock' : 'Out of Stock',
-      applyDeliveryCharge: formData.applyDeliveryCharge
+      applyDeliveryCharge: formData.applyDeliveryCharge,
+      isFlashSale: formData.isFlashSale,
+      discountPercentage: formData.isFlashSale ? Number(formData.discountPercentage) : null
     };
     if (editingId) {
       updateDocumentNonBlocking(doc(db, 'products', editingId), productData);
@@ -257,7 +274,7 @@ export default function AdminPage() {
       setDocumentNonBlocking(doc(db, 'products', newId), { ...productData, id: newId }, { merge: true });
     }
     setEditingId(null);
-    setFormData({ name: '', category: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true, applyDeliveryCharge: true });
+    setFormData({ name: '', category: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true, applyDeliveryCharge: true, isFlashSale: false, discountPercentage: '' });
     toast({ title: "Product Saved" });
   };
 
@@ -361,7 +378,7 @@ export default function AdminPage() {
         <Tabs defaultValue="inventory" className="space-y-8">
           <TabsList className="bg-card border border-border p-1.5 rounded-2xl h-16 shadow-sm overflow-x-auto no-scrollbar w-full justify-start">
             <TabsTrigger value="inventory" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Package className="w-3.5 h-3.5" /> Products</TabsTrigger>
-            <TabsTrigger value="categories" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Tags className="w-3.5 h-3.5" /> Categories</TabsTrigger>
+            <TabsTrigger value="categories" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Tags className="w-3.5 h-3.5" /> Categories</TagsTrigger>
             <TabsTrigger value="brands" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Award className="w-3.5 h-3.5" /> Brands</TabsTrigger>
             <TabsTrigger value="banners" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Monitor className="w-3.5 h-3.5" /> Banners</TabsTrigger>
             <TabsTrigger value="settings" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><SettingsIcon className="w-3.5 h-3.5" /> Branding</TabsTrigger>
@@ -464,14 +481,41 @@ export default function AdminPage() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Sale Price (BDT)</Label>
-                      <Input type="number" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="h-12 rounded-xl" />
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Original Price (Old Price)</Label>
+                      <Input type="number" value={formData.originalPrice} onChange={(e) => setFormData({...formData, originalPrice: e.target.value})} className="h-12 rounded-xl" />
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Original Price (Old Price)</Label>
-                    <Input type="number" value={formData.originalPrice} onChange={(e) => setFormData({...formData, originalPrice: e.target.value})} placeholder="Optional" className="h-12 rounded-xl" />
+
+                  <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label className="text-[10px] font-black uppercase flex items-center gap-2"><Zap className="w-3 h-3 text-primary" /> Flash Sale / Deal of Day</Label>
+                        <p className="text-[9px] text-muted-foreground">Highlight this product with a special offer badge.</p>
+                      </div>
+                      <Switch 
+                        checked={formData.isFlashSale} 
+                        onCheckedChange={(checked) => setFormData({...formData, isFlashSale: checked})} 
+                      />
+                    </div>
+                    {formData.isFlashSale && (
+                      <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground">Discount Percentage (%)</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="e.g. 20" 
+                          value={formData.discountPercentage} 
+                          onChange={(e) => setFormData({...formData, discountPercentage: e.target.value})} 
+                          className="h-10 rounded-xl"
+                        />
+                      </div>
+                    )}
                   </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Sale Price (Calculated BDT)</Label>
+                    <Input type="number" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="h-12 rounded-xl font-black text-primary" />
+                  </div>
+
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase text-muted-foreground">Full Description</Label>
                     <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} placeholder="Detailed specifications..." className="min-h-[100px] rounded-xl" />
@@ -516,6 +560,7 @@ export default function AdminPage() {
                         <div className="flex flex-col">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-sm uppercase tracking-tight">{p.name}</span>
+                            {p.isFlashSale && <Badge className="bg-amber-500 text-white border-none text-[8px] h-4 uppercase px-1"><Zap className="w-2 h-2 mr-0.5 fill-current"/>Flash Sale</Badge>}
                             {!p.applyDeliveryCharge && <Badge className="bg-emerald-500/10 text-emerald-600 border-none text-[8px] h-4 uppercase">Free Shipping</Badge>}
                           </div>
                           <div className="flex items-center gap-2">
@@ -525,7 +570,7 @@ export default function AdminPage() {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => { setEditingId(p.id); setFormData({ name: p.name, category: p.category, price: String(p.price), originalPrice: p.originalPrice ? String(p.originalPrice) : '', imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), description: p.description || '', inStock: p.stockStatus === 'In Stock', applyDeliveryCharge: p.applyDeliveryCharge ?? true }); window.scrollTo({ top: 200, behavior: 'smooth' }); }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button>
+                        <Button variant="ghost" size="icon" onClick={() => { setEditingId(p.id); setFormData({ name: p.name, category: p.category, price: String(p.price), originalPrice: p.originalPrice ? String(p.originalPrice) : '', imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), description: p.description || '', inStock: p.stockStatus === 'In Stock', applyDeliveryCharge: p.applyDeliveryCharge ?? true, isFlashSale: p.isFlashSale ?? false, discountPercentage: p.discountPercentage ? String(p.discountPercentage) : '' }); window.scrollTo({ top: 200, behavior: 'smooth' }); }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button>
                         <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'products', p.id))} className="text-red-400 hover:text-red-500 rounded-xl"><Trash2 className="w-4 h-4"/></Button>
                       </div>
                     </div>
