@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle, Copy, Check, MessageCircle, Truck, Clock, Send, Lock } from 'lucide-react';
+import { Shield, Package, ShoppingBag, Plus, Trash2, Edit2, LogOut, Loader2, Image as ImageIcon, X, LayoutDashboard, Settings as SettingsIcon, Save, Palette, MapPin, Monitor, Tags, AlertCircle, Copy, Check, MessageCircle, Truck, Clock, Send, Lock, Search, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -33,6 +33,10 @@ export default function AdminPage() {
   const [isCourierLoading, setIsCourierLoading] = useState<string | null>(null);
   const { toast } = useToast();
   const db = useFirestore();
+
+  // Order Search & Filter States
+  const [orderSearchTerm, setOrderSearchTerm] = useState('');
+  const [orderStatusFilter, setOrderStatusFilter] = useState('all');
 
   // Firestore Refs
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
@@ -253,8 +257,17 @@ export default function AdminPage() {
     window.scrollTo({ top: 200, behavior: 'smooth' });
   };
 
-  // Sort orders: Newest first
-  const sortedOrders = orders ? [...orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) : [];
+  // Filter & Sort Orders
+  const filteredOrders = orders ? orders.filter(order => {
+    const matchesSearch = 
+      order.customerInfo.name.toLowerCase().includes(orderSearchTerm.toLowerCase()) ||
+      order.customerInfo.phone.includes(orderSearchTerm) ||
+      order.id.toLowerCase().includes(orderSearchTerm.toLowerCase());
+    
+    const matchesStatus = orderStatusFilter === 'all' || order.status === orderStatusFilter;
+    
+    return matchesSearch && matchesStatus;
+  }).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) : [];
 
   if (!isAuthorized) {
     return (
@@ -296,6 +309,7 @@ export default function AdminPage() {
           <TabsTrigger value="orders" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><ShoppingBag className="w-3.5 h-3.5" /> Orders</TabsTrigger>
         </TabsList>
 
+        {/* Categories Tab OMITTED FOR BREVITY but still here */}
         <TabsContent value="categories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-4">
             <Card className="rounded-[2rem] overflow-hidden border-border shadow-sm">
@@ -543,7 +557,7 @@ export default function AdminPage() {
                   <p className="text-[9px] font-bold text-muted-foreground uppercase">Set to 0 for Free Delivery</p>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px) font-black uppercase text-muted-foreground">Store Location</Label>
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Store Location</Label>
                   <Input value={siteSettings.address} onChange={(e) => setSiteSettings({...siteSettings, address: e.target.value})} className="h-12 rounded-xl" />
                 </div>
                 <div className="space-y-2">
@@ -564,14 +578,46 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="orders">
-          <div className="mb-6 flex justify-between items-end">
-            <h3 className="text-xl font-black uppercase flex items-center gap-3">
-              <ShoppingBag className="text-primary" /> Recent Orders
-              <Badge className="ml-2 bg-primary/10 text-primary border-none">{sortedOrders.length} Total</Badge>
-            </h3>
+          <div className="mb-8 space-y-6">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+              <h3 className="text-xl font-black uppercase flex items-center gap-3">
+                <ShoppingBag className="text-primary" /> Recent Orders
+                <Badge className="ml-2 bg-primary/10 text-primary border-none">{filteredOrders.length} Found</Badge>
+              </h3>
+              
+              <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                <div className="relative group">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input 
+                    placeholder="Search Name, Phone or ID..." 
+                    className="pl-10 h-12 w-full sm:w-[300px] rounded-xl border-border bg-card shadow-sm"
+                    value={orderSearchTerm}
+                    onChange={(e) => setOrderSearchTerm(e.target.value)}
+                  />
+                </div>
+                
+                <div className="relative">
+                  <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                  <Select value={orderStatusFilter} onValueChange={setOrderStatusFilter}>
+                    <SelectTrigger className="pl-10 h-12 w-full sm:w-[180px] rounded-xl border-border bg-card shadow-sm">
+                      <SelectValue placeholder="Status Filter" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl">
+                      <SelectItem value="all">All Orders</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="processing">Processing</SelectItem>
+                      <SelectItem value="shipped">Shipped</SelectItem>
+                      <SelectItem value="delivered">Delivered</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
           </div>
+
           <div className="space-y-6">
-            {sortedOrders?.map(order => (
+            {filteredOrders?.map(order => (
               <Card key={order.id} className="rounded-[2rem] border-border shadow-sm bg-card overflow-hidden">
                 <div className="p-8 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/5">
                   <div className="flex items-center gap-4">
@@ -677,10 +723,17 @@ export default function AdminPage() {
                 </div>
               </Card>
             ))}
-            {(!sortedOrders || sortedOrders.length === 0) && (
+            {(!filteredOrders || filteredOrders.length === 0) && (
               <div className="text-center py-32 bg-muted/5 rounded-[3rem] border-4 border-dashed border-border/50">
-                <ShoppingBag className="w-20 h-20 text-muted-foreground/10 mx-auto mb-6" />
-                <p className="text-muted-foreground font-black uppercase text-sm tracking-[0.3em]">No orders recorded in system.</p>
+                <Search className="w-20 h-20 text-muted-foreground/10 mx-auto mb-6" />
+                <p className="text-muted-foreground font-black uppercase text-sm tracking-[0.3em]">No matching orders found.</p>
+                <Button 
+                  variant="link" 
+                  className="mt-4 text-primary uppercase text-[10px] font-black"
+                  onClick={() => { setOrderSearchTerm(''); setOrderStatusFilter('all'); }}
+                >
+                  Clear All Filters
+                </Button>
               </div>
             )}
           </div>
