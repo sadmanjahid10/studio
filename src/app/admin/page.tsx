@@ -621,7 +621,7 @@ export default function AdminPage() {
                 <div className="p-8 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/5">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black">
-                      {index + 1}
+                      {filteredOrders.length - index}
                     </div>
                     <div>
                       <h3 className="text-xl font-black uppercase tracking-tight">ORDER #{order.id.slice(0,8).toUpperCase()}</h3>
