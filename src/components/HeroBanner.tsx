@@ -1,7 +1,7 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
@@ -32,6 +32,13 @@ export default function HeroBanner() {
       setCurrent(api.selectedScrollSnap());
     });
   }, [api]);
+
+  const handleGetStarted = () => {
+    const shopSection = document.getElementById('shop-section');
+    if (shopSection) {
+      shopSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -84,14 +91,20 @@ export default function HeroBanner() {
                       {banner.subtitle}
                     </p>
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                      <Button size="lg" className="bg-primary hover:scale-105 text-primary-foreground font-black rounded-2xl px-10 h-16 text-sm transition-all shadow-2xl shadow-primary/30 uppercase tracking-widest">
+                      <Button 
+                        size="lg" 
+                        onClick={handleGetStarted}
+                        className="bg-primary hover:scale-105 text-primary-foreground font-black rounded-2xl px-10 h-16 text-sm transition-all shadow-2xl shadow-primary/30 uppercase tracking-widest"
+                      >
                         Get Started
                         <ChevronRight className="ml-2 w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="lg" className="text-foreground hover:text-primary transition-all text-sm font-black flex items-center gap-2 uppercase tracking-widest">
-                        Learn More
-                        <ArrowUpRight className="w-4 h-4" />
-                      </Button>
+                      <Link href="/about">
+                        <Button variant="ghost" size="lg" className="text-foreground hover:text-primary transition-all text-sm font-black flex items-center gap-2 uppercase tracking-widest">
+                          Learn More
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Button>
+                      </Link>
                     </div>
                   </div>
                 </div>

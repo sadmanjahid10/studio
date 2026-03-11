@@ -33,7 +33,7 @@ function HomeContent() {
     <div className="flex flex-col bg-background">
       <HeroBanner />
       
-      <div className="container mx-auto px-4 mt-12 md:mt-20">
+      <div id="shop-section" className="container mx-auto px-4 mt-12 md:mt-20">
         <div className="flex flex-col gap-8 md:gap-12">
           <div className="flex flex-col gap-6 pb-6 md:pb-10 border-b border-border">
             <div className="space-y-2">
