@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -23,6 +22,7 @@ export default function Footer() {
   ];
 
   const whatsappNumber = '8801646161530';
+  const messengerUrl = 'https://m.me/453298084525761';
   const hotlineNumber = settings?.phone || '01646161530';
   const defaultFacebookUrl = 'https://www.facebook.com/share/1XkiaQXQPM/';
 
@@ -55,6 +55,16 @@ export default function Footer() {
               >
                 <Facebook className="w-4 h-4" />
               </Link>
+              <a 
+                href={messengerUrl} 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-blue-500 hover:border-blue-500/30 transition-all"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.908 1.463 5.503 3.746 7.218v3.524l3.33-1.826c.928.257 1.91.397 2.924.397 5.523 0 10-4.145 10-9.258C22 6.145 17.523 2 12 2zm1.06 12.016l-2.583-2.752-5.043 2.752 5.545-5.888 2.583 2.752 5.043-2.752-5.545 5.888z" />
+                </svg>
+              </a>
               <Link href={settings?.instagramUrl || "#"} className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
                 <Instagram className="w-4 h-4" />
               </Link>
@@ -109,6 +119,12 @@ export default function Footer() {
               <li className="flex gap-4">
                 <MessageCircle className="w-5 h-5 text-[#25D366] shrink-0" />
                 <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-slate-500 text-sm font-medium hover:text-[#25D366] transition-colors">Chat on WhatsApp</a>
+              </li>
+              <li className="flex gap-4">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-blue-500 shrink-0" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.908 1.463 5.503 3.746 7.218v3.524l3.33-1.826c.928.257 1.91.397 2.924.397 5.523 0 10-4.145 10-9.258C22 6.145 17.523 2 12 2zm1.06 12.016l-2.583-2.752-5.043 2.752 5.545-5.888 2.583 2.752 5.043-2.752-5.545 5.888z" />
+                </svg>
+                <a href={messengerUrl} target="_blank" rel="noopener noreferrer" className="text-slate-500 text-sm font-medium hover:text-blue-500 transition-colors">Chat on Messenger</a>
               </li>
               <li className="flex gap-4">
                 <Mail className="w-5 h-5 text-primary shrink-0" />

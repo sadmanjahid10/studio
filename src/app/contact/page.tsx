@@ -1,8 +1,7 @@
-
 'use client';
 
 import React from 'react';
-import { MapPin, Phone, Mail, Clock, Send, MessageCircle } from 'lucide-react';
+import { MapPin, Phone, Mail, Send, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +15,7 @@ export default function ContactPage() {
   const { data: settings } = useDoc(settingsRef);
 
   const whatsappNumber = '8801646161530';
+  const messengerUrl = 'https://m.me/453298084525761';
   const hotlineNumber = settings?.phone || '01646161530';
 
   return (
@@ -63,6 +63,23 @@ export default function ContactPage() {
                   className="text-sm font-black hover:underline text-emerald-600 block"
                 >
                   Chat on WhatsApp
+                </a>
+              </div>
+
+              <div className="space-y-4 p-6 bg-blue-500/5 rounded-3xl border border-blue-500/10">
+                <div className="flex items-center gap-3 text-blue-500">
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.908 1.463 5.503 3.746 7.218v3.524l3.33-1.826c.928.257 1.91.397 2.924.397 5.523 0 10-4.145 10-9.258C22 6.145 17.523 2 12 2zm1.06 12.016l-2.583-2.752-5.043 2.752 5.545-5.888 2.583 2.752 5.043-2.752-5.545 5.888z" />
+                  </svg>
+                  <span className="text-[10px] font-black uppercase tracking-widest">Messenger Support</span>
+                </div>
+                <a 
+                  href={messengerUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-sm font-black hover:underline text-blue-600 block"
+                >
+                  Chat on Messenger
                 </a>
               </div>
 
