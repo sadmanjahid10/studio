@@ -12,8 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ShieldCheck, ShoppingBag, ArrowLeft, Loader2, CheckCircle2, Truck, CreditCard, User, Phone, MapPin, MessageSquare, AlertCircle, Package } from 'lucide-react';
+import { ShieldCheck, ShoppingBag, ArrowLeft, Loader2, CheckCircle2, Truck, CreditCard, User, Phone, MapPin, MessageSquare, AlertCircle, Package, Zap } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 
 export default function CheckoutPage() {
   const { cart, totalPrice, clearCart } = useCart();
@@ -148,7 +149,7 @@ export default function CheckoutPage() {
     );
   }
 
-  const inputClasses = "h-14 bg-background border-red-500 focus:border-red-600 focus:ring-1 focus:ring-red-500/20 rounded-2xl font-bold transition-all shadow-sm";
+  const inputClasses = "h-14 bg-background border-border focus:border-primary/50 focus:ring-1 focus:ring-primary/10 rounded-2xl font-bold transition-all shadow-sm";
 
   return (
     <div className="bg-background min-h-screen">
@@ -166,18 +167,22 @@ export default function CheckoutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
           <div className="lg:col-span-7">
             <div className="space-y-8">
-              <div className="pb-6 border-b border-border flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6">
+              <div className="pb-6 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
                 <div>
-                  <h1 className="text-3xl md:text-5xl font-black text-foreground uppercase tracking-tighter leading-tight mb-2">
-                    Secure <span className="text-primary">Checkout</span>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Zap className="w-4 h-4 text-primary animate-pulse" />
+                    <span className="text-primary font-black text-[10px] uppercase tracking-[0.3em]">Fast Checkout</span>
+                  </div>
+                  <h1 className="text-3xl md:text-5xl font-black text-foreground uppercase tracking-tighter leading-none mb-2">
+                    Guest <span className="text-primary">Checkout</span>
                   </h1>
-                  <p className="text-muted-foreground font-black text-[10px] md:text-xs uppercase tracking-[0.2em]">নিরাপদ চেকআউট ও ডেলিভারি</p>
+                  <p className="text-muted-foreground font-black text-[10px] md:text-xs uppercase tracking-[0.2em]">দ্রুত অর্ডার করুন (গেস্ট হিসেবে) / No Account Needed</p>
                 </div>
                 {!user && (
                   <Button 
                     variant="outline" 
                     onClick={() => router.push('/login')}
-                    className="text-[9px] md:text-[10px] font-black uppercase text-primary border-primary/20 tracking-widest hover:bg-primary/5 h-10 px-4 rounded-xl w-full sm:w-auto"
+                    className="text-[9px] md:text-[10px] font-black uppercase text-primary border-primary/20 tracking-widest hover:bg-primary/5 h-10 px-4 rounded-xl w-full md:w-auto"
                   >
                     Already have an account? Login
                   </Button>
@@ -189,7 +194,7 @@ export default function CheckoutPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3">
                       <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                        <User className="w-3.5 h-3.5 text-red-500" /> Full Name / পূর্ণ নাম *
+                        <User className="w-3.5 h-3.5 text-primary" /> Full Name / পূর্ণ নাম *
                       </Label>
                       <Input 
                         value={formData.name}
@@ -200,7 +205,7 @@ export default function CheckoutPage() {
                     </div>
                     <div className="space-y-3">
                       <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                        <Phone className="w-3.5 h-3.5 text-red-500" /> Phone Number / ফোন নম্বর *
+                        <Phone className="w-3.5 h-3.5 text-primary" /> Phone Number / ফোন নম্বর *
                       </Label>
                       <Input 
                         value={formData.phone}
@@ -213,7 +218,7 @@ export default function CheckoutPage() {
                   
                   <div className="space-y-3">
                     <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                      <MapPin className="w-3.5 h-3.5 text-red-500" /> Delivery Address / ঠিকানা *
+                      <MapPin className="w-3.5 h-3.5 text-primary" /> Delivery Address / ঠিকানা *
                     </Label>
                     <Input 
                       value={formData.address}
@@ -225,7 +230,7 @@ export default function CheckoutPage() {
 
                   <div className="space-y-3">
                     <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                      <MessageSquare className="w-3.5 h-3.5 text-red-500" /> Special Note / নোট (ঐচ্ছিক)
+                      <MessageSquare className="w-3.5 h-3.5 text-primary" /> Special Note / নোট (ঐচ্ছিক)
                     </Label>
                     <Input 
                       value={formData.note}
@@ -235,11 +240,11 @@ export default function CheckoutPage() {
                     />
                   </div>
 
-                  <div className="p-5 bg-red-500/10 rounded-[1.5rem] border border-red-500/20 flex gap-4 items-start shadow-sm">
-                    <AlertCircle className="w-6 h-6 text-red-500 shrink-0 mt-0.5" />
+                  <div className="p-5 bg-primary/5 rounded-[1.5rem] border border-primary/10 flex gap-4 items-start shadow-sm">
+                    <AlertCircle className="w-6 h-6 text-primary shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-red-600 dark:text-red-400 font-bold text-xs md:text-sm leading-relaxed">
-                        <span className="text-red-700 dark:text-red-300 block mb-1 font-black underline uppercase tracking-widest">Payment Notice / পেমেন্ট নোটিশ:</span>
+                      <p className="text-primary font-bold text-xs md:text-sm leading-relaxed">
+                        <span className="text-primary block mb-1 font-black underline uppercase tracking-widest">Payment Notice / পেমেন্ট নোটিশ:</span>
                         You can order via Cash on Delivery, but a delivery charge of 120 BDT must be paid in advance via bKash to confirm the order. <br />
                         ক্যাশ অন ডেলিভারিতে অর্ডার করতে পারবেন তবে ডেলিভারি চার্জ ১২০ টাকা অগ্রিম বিকাশ করতে হবে অর্ডার কনফার্ম করার জন্য।
                       </p>
