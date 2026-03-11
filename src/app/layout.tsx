@@ -73,7 +73,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.className} min-h-screen`}>
-        <ThemeProvider defaultTheme="light">
+        <ThemeProvider defaultTheme="light" storageKey="dhaka-windows-theme">
           <FirebaseClientProvider>
             <CartProvider>
               <DynamicThemeListener />

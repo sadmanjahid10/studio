@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -140,22 +139,25 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Improved Payment Methods Section - Styled to match the requested image */}
-        <div className="border-t border-slate-100 dark:border-border py-12 flex flex-col items-center gap-10 bg-muted/5 rounded-[2.5rem] mb-10 overflow-hidden relative group">
+        {/* Improved Payment Methods Section - Hailing from the user's reference image */}
+        <div className="border-t border-slate-100 dark:border-border py-16 flex flex-col items-center bg-black rounded-[3rem] mb-12 shadow-2xl relative overflow-hidden group">
           <button 
             onClick={scrollToTop}
-            className="absolute -top-5 left-1/2 -translate-x-1/2 bg-white dark:bg-card border border-border p-2 rounded-full shadow-sm hover:text-primary transition-all group-hover:-translate-y-1"
+            className="absolute -top-5 left-1/2 -translate-x-1/2 bg-slate-900 border border-white/10 p-2 rounded-full shadow-lg text-white/50 hover:text-primary transition-all group-hover:-translate-y-1"
           >
             <ChevronUp className="w-4 h-4" />
           </button>
           
-          <div className="text-center space-y-2">
-            <h3 className="text-2xl md:text-4xl font-black uppercase tracking-tighter text-foreground/80">We Accept Payments</h3>
+          <div className="text-center space-y-4 mb-12">
+            <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
+              WE ACCEPT <span className="text-[#f1a21e]">PAYMENTS</span>
+            </h3>
+            <div className="w-32 h-1 bg-[#f1a21e] mx-auto rounded-full"></div>
           </div>
 
           <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 px-4">
             {/* Visa Card */}
-            <div className="w-24 h-16 md:w-36 md:h-24 bg-white rounded-2xl shadow-xl flex items-center justify-center p-4 border border-slate-100 hover:scale-105 transition-transform overflow-hidden">
+            <div className="w-28 h-20 md:w-40 md:h-28 bg-white rounded-2xl shadow-[0_10px_30px_-10px_rgba(255,255,255,0.3)] flex items-center justify-center p-4 border border-white/10 hover:scale-105 transition-transform overflow-hidden relative">
               <img 
                 src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Visa_2021.svg/1200px-Visa_2021.svg.png" 
                 alt="Visa" 
@@ -164,17 +166,16 @@ export default function Footer() {
             </div>
             
             {/* Mastercard Card */}
-            <div className="w-24 h-16 md:w-36 md:h-24 bg-[#00d4ff] rounded-2xl shadow-xl flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent"></div>
+            <div className="w-28 h-20 md:w-40 md:h-28 bg-[#00d4ff] rounded-2xl shadow-[0_10px_30px_-10px_rgba(0,212,255,0.5)] flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden relative border border-white/10">
               <img 
                 src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1200px-Mastercard-logo.svg.png" 
                 alt="Mastercard" 
-                className="max-h-full object-contain relative z-10" 
+                className="max-h-full object-contain" 
               />
             </div>
             
             {/* Nagad Card */}
-            <div className="w-24 h-16 md:w-36 md:h-24 bg-[#ed1c24] rounded-2xl shadow-xl flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden">
+            <div className="w-28 h-20 md:w-40 md:h-28 bg-[#ed1c24] rounded-2xl shadow-[0_10px_30px_-10px_rgba(237,28,36,0.5)] flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden border border-white/10">
               <img 
                 src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Nagad_Logo.svg/1200px-Nagad_Logo.svg.png" 
                 alt="Nagad" 
@@ -182,8 +183,17 @@ export default function Footer() {
               />
             </div>
             
+            {/* Rocket Card */}
+            <div className="w-28 h-20 md:w-40 md:h-28 bg-[#8c3494] rounded-2xl shadow-[0_10px_30px_-10px_rgba(140,52,148,0.5)] flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden border border-white/10">
+              <img 
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Dutch-Bangla_Bank_Logo.svg/1200px-Dutch-Bangla_Bank_Logo.svg.png" 
+                alt="Rocket" 
+                className="max-h-full object-contain brightness-0 invert" 
+              />
+            </div>
+
             {/* aamarPay Card */}
-            <div className="w-24 h-16 md:w-36 md:h-24 bg-black rounded-2xl shadow-xl flex flex-col items-center justify-center p-4 hover:scale-105 transition-transform border border-white/10">
+            <div className="w-28 h-20 md:w-40 md:h-28 bg-slate-900 rounded-2xl shadow-[0_10px_30px_-10px_rgba(255,255,255,0.1)] flex flex-col items-center justify-center p-4 hover:scale-105 transition-transform border border-white/10 overflow-hidden">
               <span className="text-[8px] text-white/60 font-black uppercase tracking-widest mb-1">Verified By</span>
               <img 
                 src="https://www.aamarpay.com/images/logo.png" 
@@ -191,14 +201,26 @@ export default function Footer() {
                 className="max-h-full object-contain" 
               />
             </div>
-            
-            {/* Rocket Card */}
-            <div className="w-24 h-16 md:w-36 md:h-24 bg-[#8c3494] rounded-2xl shadow-xl flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden">
+
+            {/* bKash Card */}
+            <div className="w-28 h-20 md:w-40 md:h-28 bg-[#e2136e] rounded-2xl shadow-[0_10px_30px_-10px_rgba(226,19,110,0.5)] flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden border border-white/10">
               <img 
-                src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Dutch-Bangla_Bank_Logo.svg/1200px-Dutch-Bangla_Bank_Logo.svg.png" 
-                alt="Rocket" 
+                src="https://upload.wikimedia.org/wikipedia/en/thumb/8/8b/Bkash_Logo.svg/1200px-Bkash_Logo.svg.png" 
+                alt="bKash" 
                 className="max-h-full object-contain brightness-0 invert" 
               />
+            </div>
+          </div>
+
+          <div className="mt-16 w-full max-w-lg">
+            <div className="h-px bg-white/10 w-full mb-8 relative">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex gap-3">
+                  <div className="w-3 h-3 rounded-full bg-[#00d4ff]"></div>
+                  <div className="w-3 h-3 rounded-full bg-[#ed1c24]"></div>
+                  <div className="w-3 h-3 rounded-full bg-[#e2136e]"></div>
+                  <div className="w-3 h-3 rounded-full bg-[#8c3494]"></div>
+                  <div className="w-3 h-3 rounded-full bg-[#f1a21e]"></div>
+                </div>
             </div>
           </div>
         </div>
