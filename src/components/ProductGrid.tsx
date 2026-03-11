@@ -1,9 +1,8 @@
-
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
-import { ShoppingCart, Loader2, Info, Zap } from 'lucide-react';
+import { ShoppingCart, Loader2, Info, Zap, SearchX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useCart } from '@/hooks/use-cart';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 interface ProductGridProps {
   category: string;
@@ -22,13 +21,22 @@ export default function ProductGrid({ category }: ProductGridProps) {
   const db = useFirestore();
   const { addToCart } = useCart();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const searchQuery = searchParams.get('search')?.toLowerCase() || '';
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products, isLoading } = useCollection(productsRef);
 
-  const filteredProducts = products?.filter(p => 
-    category === 'All' ? true : p.category === category
-  );
+  const filteredProducts = products?.filter(p => {
+    const matchesCategory = category === 'All' ? true : p.category === category;
+    const matchesSearch = searchQuery 
+      ? p.name.toLowerCase().includes(searchQuery) || 
+        p.category.toLowerCase().includes(searchQuery) ||
+        p.description?.toLowerCase().includes(searchQuery)
+      : true;
+    
+    return matchesCategory && matchesSearch;
+  });
 
   const handleAddToCart = (e: React.MouseEvent, product: any) => {
     e.preventDefault();
@@ -70,17 +78,27 @@ export default function ProductGrid({ category }: ProductGridProps) {
 
   if (!filteredProducts || filteredProducts.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 w-full text-center">
-        <div className="bg-muted p-4 rounded-full mb-4">
-          <Info className="w-8 h-8 text-muted-foreground" />
+      <div className="flex flex-col items-center justify-center py-32 w-full text-center animate-in fade-in duration-700">
+        <div className="bg-muted/50 p-8 rounded-[2.5rem] border border-dashed border-border mb-6">
+          <SearchX className="w-16 h-16 text-muted-foreground/30" />
         </div>
-        <p className="text-muted-foreground font-bold text-lg">No Products Found</p>
+        <h3 className="text-xl font-black uppercase tracking-tight text-foreground">No matches found</h3>
+        <p className="text-muted-foreground text-sm font-medium mt-2 max-w-xs mx-auto">
+          We couldn't find any items matching "{searchQuery || category}". Try adjusting your search or category.
+        </p>
+        <Button 
+          variant="outline" 
+          onClick={() => router.push('/', { scroll: false })}
+          className="mt-8 rounded-xl font-black uppercase text-[10px] tracking-widest border-primary/20 text-primary hover:bg-primary/5"
+        >
+          Reset Filters
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full pb-20">
+    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {filteredProducts.map((product) => (
         <Card key={product.id} className="bg-card border-border shadow-sm rounded-xl md:rounded-2xl overflow-hidden group hover:shadow-xl hover:border-primary/20 transition-all duration-500 flex flex-col">
           <Link href={`/products/${product.id}`} className="block relative aspect-square bg-muted overflow-hidden border-b border-border/50">

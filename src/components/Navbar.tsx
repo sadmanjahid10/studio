@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Search, Menu, Cpu, Moon, Sun } from 'lucide-react';
+import { Search, Menu, Cpu, Moon, Sun, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
@@ -10,16 +10,51 @@ import CartDrawer from './CartDrawer';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { useTheme } from './ThemeProvider';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const db = useFirestore();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categories } = useCollection(categoriesRef);
+
+  // Debounced search function
+  const createQueryString = useCallback(
+    (name: string, value: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (value) {
+        params.set(name, value);
+      } else {
+        params.delete(name);
+      }
+      return params.toString();
+    },
+    [searchParams]
+  );
+
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      if (searchQuery !== (searchParams.get('search') || '')) {
+        router.push(`/?${createQueryString('search', searchQuery)}`, { scroll: false });
+      }
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery, router, createQueryString, searchParams]);
+
+  const clearSearch = () => {
+    setSearchQuery('');
+    router.push(`/?${createQueryString('search', '')}`, { scroll: false });
+  };
 
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
@@ -43,17 +78,28 @@ export default function Navbar() {
           )}
         </Link>
 
-        <div className="hidden md:flex flex-1 max-w-md relative">
+        {/* Desktop Search */}
+        <div className="hidden md:flex flex-1 max-w-md relative group">
           <Input 
-            placeholder="Search products..." 
-            className="bg-muted border-transparent focus:bg-background focus:border-primary/50 h-10 pl-10 rounded-full transition-all text-sm"
+            placeholder="Search premium gadgets..." 
+            className="bg-muted/50 border-transparent focus:bg-background focus:border-primary/50 h-11 pl-11 pr-10 rounded-2xl transition-all text-sm shadow-sm"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <Search className="absolute left-3.5 top-3.5 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          {searchQuery && (
+            <button 
+              onClick={clearSearch}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-all"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted" onClick={() => setIsSearchOpen(!isSearchOpen)}>
-            <Search className="w-4 h-4 text-foreground" />
+            {isSearchOpen ? <X className="w-4 h-4 text-foreground" /> : <Search className="w-4 h-4 text-foreground" />}
           </Button>
 
           <CartDrawer />
@@ -103,11 +149,26 @@ export default function Navbar() {
         </div>
       </div>
       
+      {/* Mobile Search Overlay */}
       {isSearchOpen && (
-        <div className="md:hidden p-3 bg-background border-b border-border">
+        <div className="md:hidden p-4 bg-background border-b border-border animate-in slide-in-from-top duration-300">
           <div className="relative">
-            <Input placeholder="Search items..." className="bg-muted border-border h-11 rounded-xl text-sm" autoFocus />
-            <Search className="absolute right-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
+            <Input 
+              placeholder="What are you looking for?" 
+              className="bg-muted border-none h-12 pl-12 pr-10 rounded-xl text-sm shadow-inner" 
+              autoFocus 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            {searchQuery && (
+              <button 
+                onClick={clearSearch}
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-background/50 text-muted-foreground"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         </div>
       )}
