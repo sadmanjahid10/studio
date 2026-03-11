@@ -7,8 +7,6 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Publicly readable, writeable by anyone (for MVP/Demo purposes, 
-    // in production you would restrict write access to Admin/Moderators)
     match /products/{productId} {
       allow read: if true;
       allow write: if true;
@@ -43,6 +41,16 @@ service cloud.firestore {
       allow write: if true;
     }
     match /moderators/{moderatorId} {
+      allow read: if true;
+      allow write: if true;
+    }
+    
+    // Stats rules
+    match /stats/visitors/daily/{date} {
+      allow read: if true;
+      allow write: if true;
+    }
+    match /stats/visitors/monthly/{month} {
       allow read: if true;
       allow write: if true;
     }

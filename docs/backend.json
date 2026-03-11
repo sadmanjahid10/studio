@@ -193,6 +193,13 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "name", "pin", "createdAt"]
+    },
+    "VisitorStats": {
+      "title": "VisitorStats",
+      "type": "object",
+      "properties": {
+        "count": { "type": "number" }
+      }
     }
   },
   "auth": {
@@ -234,6 +241,14 @@
     "/moderators/{moderatorId}": {
       "schema": { "$ref": "#/backend/entities/Moderator" },
       "description": "Stores moderator PINs and names."
+    },
+    "/stats/visitors/daily/{date}": {
+      "schema": { "$ref": "#/backend/entities/VisitorStats" },
+      "description": "Stores daily visitor counts."
+    },
+    "/stats/visitors/monthly/{month}": {
+      "schema": { "$ref": "#/backend/entities/VisitorStats" },
+      "description": "Stores monthly visitor counts."
     }
   }
 }

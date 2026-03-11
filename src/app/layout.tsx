@@ -12,6 +12,7 @@ import DynamicThemeListener from "@/components/DynamicThemeListener";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import MessengerButton from "@/components/MessengerButton";
+import VisitorTracker from "@/components/VisitorTracker";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -77,6 +78,7 @@ export default function RootLayout({
         <ThemeProvider defaultTheme="light" storageKey="dhaka-windows-theme">
           <FirebaseClientProvider>
             <CartProvider>
+              <VisitorTracker />
               <DynamicThemeListener />
               <Navbar />
               <AgeVerificationModal />
