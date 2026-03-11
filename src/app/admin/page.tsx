@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Shield, 
   Package, 
@@ -37,7 +37,9 @@ import {
   Target,
   BarChart3,
   TrendingUp,
-  Calendar
+  Calendar,
+  Upload,
+  UploadCloud
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -108,6 +110,47 @@ export default function AdminPage() {
   
   const monthlyStatsRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'monthly', thisMonth), [db, thisMonth]);
   const { data: monthlyStats } = useDoc(monthlyStatsRef);
+
+  // Helper for image compression to ~200-300KB
+  const compressImage = async (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target?.result as string;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          // Limit max dimension to 1200px for balance between quality and size
+          const maxDim = 1200;
+          if (width > height) {
+            if (width > maxDim) {
+              height *= maxDim / width;
+              width = maxDim;
+            }
+          } else {
+            if (height > maxDim) {
+              width *= maxDim / height;
+              height = maxDim;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, width, height);
+          
+          // Quality 0.7 usually results in 150-300KB for 1200px images
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          resolve(dataUrl);
+        };
+      };
+      reader.onerror = (err) => reject(err);
+    });
+  };
 
   // States for Editing
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -272,6 +315,36 @@ export default function AdminPage() {
     toast({ title: "Moderator Added" });
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: 'product' | 'banner' | 'brand' | 'payment' | 'logo' | 'favicon', index?: number) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      toast({ title: "Processing Image...", description: "Compressing for optimized performance." });
+      const compressed = await compressImage(file);
+      
+      if (target === 'product' && typeof index === 'number') {
+        const newUrls = [...formData.imageUrls];
+        newUrls[index] = compressed;
+        setFormData({ ...formData, imageUrls: newUrls });
+      } else if (target === 'banner') {
+        setBannerFormData({ ...bannerFormData, imageUrl: compressed });
+      } else if (target === 'brand') {
+        setBrandFormData({ ...brandFormData, logoUrl: compressed });
+      } else if (target === 'payment') {
+        setPaymentFormData({ ...paymentFormData, logoUrl: compressed });
+      } else if (target === 'logo') {
+        setSiteSettings({ ...siteSettings, logoUrl: compressed });
+      } else if (target === 'favicon') {
+        setSiteSettings({ ...siteSettings, faviconUrl: compressed });
+      }
+      
+      toast({ title: "Image Uploaded Successfully" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed", description: "Could not process image." });
+    }
+  };
+
   const copyOrderToClipboard = (order: any) => {
     const text = `Customer: ${order.customerInfo.name}\nPhone: ${order.customerInfo.phone}\nAddress: ${order.customerInfo.address}\nTotal: ৳${order.total}`;
     navigator.clipboard.writeText(text);
@@ -344,7 +417,7 @@ export default function AdminPage() {
       {(productsLoading || bannersLoading || categoriesLoading || ordersLoading || brandsLoading || moderatorsLoading || paymentsLoading) ? (
         <div className="flex items-center justify-center py-32"><LoadingSpinner /></div>
       ) : (
-        <Tabs defaultValue="analytics" className="space-y-8">
+        <Tabs defaultValue="inventory" className="space-y-8">
           <TabsList className="bg-card border border-border p-1.5 rounded-2xl h-16 shadow-sm overflow-x-auto no-scrollbar w-full justify-start">
             <TabsTrigger value="analytics" className={tabTriggerClass}><BarChart3 className="w-3.5 h-3.5" /> Analytics</TabsTrigger>
             <TabsTrigger value="inventory" className={tabTriggerClass}><Package className="w-3.5 h-3.5" /> Products</TabsTrigger>
@@ -430,22 +503,39 @@ export default function AdminPage() {
                   </div>
 
                   <div className="space-y-4">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Image URLs (up to 4)</Label>
-                    {formData.imageUrls.map((url, i) => (
-                      <div key={i} className="flex gap-2">
-                        <Input 
-                          placeholder={`Image URL ${i+1}`} 
-                          value={url} 
-                          onChange={(e) => {
-                            const newUrls = [...formData.imageUrls];
-                            newUrls[i] = e.target.value;
-                            setFormData({...formData, imageUrls: newUrls});
-                          }} 
-                          className="h-10 rounded-xl" 
-                        />
-                        {url && <img src={url} className="w-10 h-10 object-cover rounded-lg border" />}
-                      </div>
-                    ))}
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Upload Images (Up to 4)</Label>
+                    <div className="grid grid-cols-2 gap-4">
+                      {formData.imageUrls.map((url, i) => (
+                        <div key={i} className="relative group aspect-square rounded-2xl border-2 border-dashed border-muted-foreground/20 hover:border-primary/50 transition-all overflow-hidden bg-muted/5">
+                          {url ? (
+                            <>
+                              <img src={url} className="w-full h-full object-cover" />
+                              <button 
+                                onClick={() => {
+                                  const newUrls = [...formData.imageUrls];
+                                  newUrls[i] = '';
+                                  setFormData({...formData, imageUrls: newUrls});
+                                }}
+                                className="absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </>
+                          ) : (
+                            <label className="flex flex-col items-center justify-center h-full w-full cursor-pointer hover:bg-primary/5 transition-colors">
+                              <UploadCloud className="w-6 h-6 text-muted-foreground/40 mb-2" />
+                              <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground/60">Upload Photo {i+1}</span>
+                              <input 
+                                type="file" 
+                                accept="image/*" 
+                                className="hidden" 
+                                onChange={(e) => handleFileUpload(e, 'product', i)} 
+                              />
+                            </label>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="space-y-2">
@@ -553,7 +643,14 @@ export default function AdminPage() {
                   <h4 className="text-sm font-black uppercase">Store Banners</h4>
                   <div className="space-y-3">
                     <Input placeholder="Banner Title" value={bannerFormData.title} onChange={(e) => setBannerFormData({...bannerFormData, title: e.target.value})} className="h-9 text-xs" />
-                    <Input placeholder="Banner Image URL" value={bannerFormData.imageUrl} onChange={(e) => setBannerFormData({...bannerFormData, imageUrl: e.target.value})} className="h-9 text-xs" />
+                    <div className="flex gap-2 items-center">
+                      <label className="flex-1 h-9 border rounded-md flex items-center px-3 cursor-pointer hover:bg-muted transition-colors text-[10px] font-bold text-muted-foreground overflow-hidden">
+                        <Upload className="w-3 h-3 mr-2 shrink-0" />
+                        {bannerFormData.imageUrl ? 'Image Selected' : 'Upload Banner Image'}
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, 'banner')} />
+                      </label>
+                      {bannerFormData.imageUrl && <img src={bannerFormData.imageUrl} className="w-9 h-9 object-cover rounded" />}
+                    </div>
                     <Button onClick={handleSaveBanner} className="w-full h-9 text-xs">Add Banner</Button>
                   </div>
                   <div className="space-y-2">
@@ -578,27 +675,50 @@ export default function AdminPage() {
                     <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Store Display Name</Label>
                     <Input value={siteSettings.storeName} onChange={(e) => setSiteSettings({...siteSettings, storeName: e.target.value})} className="h-12 rounded-xl" />
                   </div>
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Logo URL</Label>
-                      <Input value={siteSettings.logoUrl} onChange={(e) => setSiteSettings({...siteSettings, logoUrl: e.target.value})} className="h-12 rounded-xl" />
+                  
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Store Logo</Label>
+                    <div className="flex gap-4 items-center">
+                      <label className="flex-1 h-14 rounded-2xl border-2 border-dashed border-muted-foreground/20 flex items-center justify-center cursor-pointer hover:bg-muted transition-all">
+                        <UploadCloud className="w-5 h-5 mr-3 text-muted-foreground/40" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Select Logo File</span>
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, 'logo')} />
+                      </label>
+                      {siteSettings.logoUrl && (
+                        <div className="w-16 h-16 rounded-2xl border flex items-center justify-center p-2 bg-muted/20 overflow-hidden">
+                          <img src={siteSettings.logoUrl} className="max-w-full max-h-full object-contain" />
+                        </div>
+                      )}
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Tab Favicon</Label>
+                    <div className="flex gap-4 items-center">
+                      <label className="flex-1 h-14 rounded-2xl border-2 border-dashed border-muted-foreground/20 flex items-center justify-center cursor-pointer hover:bg-muted transition-all">
+                        <ImageIcon className="w-5 h-5 mr-3 text-muted-foreground/40" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Select Favicon File</span>
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, 'favicon')} />
+                      </label>
+                      {siteSettings.faviconUrl && (
+                        <div className="w-16 h-16 rounded-2xl border flex items-center justify-center p-2 bg-muted/20 overflow-hidden">
+                          <img src={siteSettings.faviconUrl} className="max-w-full max-h-full object-contain" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Logo Width (px)</Label>
                       <Input type="number" value={siteSettings.logoWidth} onChange={(e) => setSiteSettings({...siteSettings, logoWidth: Number(e.target.value)})} className="h-12 rounded-xl" />
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Favicon (Tab Icon)</Label>
-                    <div className="flex gap-4 items-center">
-                      <Input value={siteSettings.faviconUrl} onChange={(e) => setSiteSettings({...siteSettings, faviconUrl: e.target.value})} placeholder="Favicon Image URL" className="h-12 rounded-xl flex-1" />
-                      {siteSettings.faviconUrl && <div className="w-12 h-12 rounded-xl border flex items-center justify-center p-2 bg-muted/20"><img src={siteSettings.faviconUrl} className="max-w-full max-h-full object-contain" /></div>}
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Delivery Charge (BDT)</Label>
+                      <Input type="number" value={siteSettings.deliveryCharge} onChange={(e) => setSiteSettings({...siteSettings, deliveryCharge: Number(e.target.value)})} className="h-12 rounded-xl" />
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Delivery Charge (BDT)</Label>
-                    <Input type="number" value={siteSettings.deliveryCharge} onChange={(e) => setSiteSettings({...siteSettings, deliveryCharge: Number(e.target.value)})} className="h-12 rounded-xl" />
-                  </div>
+
                   <Button onClick={handleSaveGlobalSettings} className="w-full h-14 bg-primary text-white font-black uppercase rounded-2xl shadow-lg">Commit Global Settings</Button>
                 </div>
               </Card>
@@ -608,7 +728,16 @@ export default function AdminPage() {
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 gap-4">
                     <Input placeholder="Method Name (e.g. bKash)" value={paymentFormData.name} onChange={(e) => setPaymentFormData({...paymentFormData, name: e.target.value})} />
-                    <Input placeholder="Logo URL" value={paymentFormData.logoUrl} onChange={(e) => setPaymentFormData({...paymentFormData, logoUrl: e.target.value})} />
+                    
+                    <div className="flex gap-4 items-center">
+                      <label className="flex-1 h-10 border rounded-md flex items-center justify-center cursor-pointer hover:bg-muted transition-all text-[10px] font-bold text-muted-foreground">
+                        <Upload className="w-3 h-3 mr-2" />
+                        {paymentFormData.logoUrl ? 'Logo Selected' : 'Upload Method Logo'}
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, 'payment')} />
+                      </label>
+                      {paymentFormData.logoUrl && <img src={paymentFormData.logoUrl} className="h-10 w-10 object-contain rounded border" />}
+                    </div>
+
                     <div className="flex gap-4 items-center">
                       <Label className="text-xs">Card Color:</Label>
                       <Input type="color" value={paymentFormData.bgColor} onChange={(e) => setPaymentFormData({...paymentFormData, bgColor: e.target.value})} className="w-16 h-10 p-1" />
