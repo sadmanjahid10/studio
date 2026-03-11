@@ -1,10 +1,12 @@
+
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
 import HeroBanner from '@/components/HeroBanner';
 import ProductGrid from '@/components/ProductGrid';
+import BrandShowcase from '@/components/BrandShowcase';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LayoutGrid, Package, ChevronDown } from 'lucide-react';
+import { LayoutGrid, Package } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useSearchParams } from 'next/navigation';
@@ -33,6 +35,8 @@ function HomeContent() {
     <div className="flex flex-col bg-background">
       <HeroBanner />
       
+      <BrandShowcase />
+      
       <div id="shop-section" className="container mx-auto px-4 mt-12 md:mt-20">
         <div className="flex flex-col gap-8 md:gap-12">
           <div className="flex flex-col gap-6 pb-6 md:pb-10 border-b border-border">
@@ -54,8 +58,7 @@ function HomeContent() {
             </div>
             
             <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
-              {/* Smart Category Grid for Mobile, Sleek List for Desktop */}
-              <TabsList className="bg-transparent h-auto p-0 flex flex-wrap md:flex-nowrap w-full justify-start gap-2 md:gap-3">
+              <TabsList className="bg-transparent h-auto p-0 flex flex-wrap w-full justify-start gap-2 md:gap-3">
                 {categories.map((cat) => (
                   <TabsTrigger 
                     key={cat.id} 
@@ -69,7 +72,7 @@ function HomeContent() {
                       text-[10px] md:text-xs 
                       transition-all flex items-center gap-2 
                       whitespace-nowrap min-h-[48px] md:h-14 
-                      flex-1 md:flex-initial justify-center
+                      basis-[calc(33.333%-8px)] sm:basis-auto
                       hover:border-primary/50 hover:bg-muted/50
                     "
                   >

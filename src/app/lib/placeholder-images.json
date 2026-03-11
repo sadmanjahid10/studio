@@ -1,0 +1,40 @@
+
+{
+  "brands": [
+    {
+      "id": "brand-apple",
+      "url": "https://picsum.photos/seed/apple-logo/200/100",
+      "hint": "apple logo"
+    },
+    {
+      "id": "brand-samsung",
+      "url": "https://picsum.photos/seed/samsung-logo/200/100",
+      "hint": "samsung logo"
+    },
+    {
+      "id": "brand-razer",
+      "url": "https://picsum.photos/seed/razer-logo/200/100",
+      "hint": "razer logo"
+    },
+    {
+      "id": "brand-dji",
+      "url": "https://picsum.photos/seed/dji-logo/200/100",
+      "hint": "dji logo"
+    },
+    {
+      "id": "brand-smok",
+      "url": "https://picsum.photos/seed/smok-logo/200/100",
+      "hint": "vape logo"
+    },
+    {
+      "id": "brand-sony",
+      "url": "https://picsum.photos/seed/sony-logo/200/100",
+      "hint": "sony logo"
+    },
+    {
+      "id": "brand-logitech",
+      "url": "https://picsum.photos/seed/logitech-logo/200/100",
+      "hint": "logitech logo"
+    }
+  ]
+}
