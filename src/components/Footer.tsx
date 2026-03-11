@@ -139,8 +139,8 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Payment Methods Section */}
-        <div className="border-t border-slate-100 dark:border-border py-12 flex flex-col items-center gap-8 bg-muted/5 rounded-[2.5rem] mb-10 overflow-hidden relative group">
+        {/* New Payment Methods Section - Styled like the requested image */}
+        <div className="border-t border-slate-100 dark:border-border py-12 flex flex-col items-center gap-10 bg-muted/5 rounded-[2.5rem] mb-10 overflow-hidden relative group">
           <button 
             onClick={scrollToTop}
             className="absolute -top-5 left-1/2 -translate-x-1/2 bg-white dark:bg-card border border-border p-2 rounded-full shadow-sm hover:text-primary transition-all group-hover:-translate-y-1"
@@ -148,23 +148,36 @@ export default function Footer() {
             <ChevronUp className="w-4 h-4" />
           </button>
           
+          <div className="text-center space-y-2">
+            <h3 className="text-2xl md:text-4xl font-black uppercase tracking-tighter text-foreground/80">We Accept Payments</h3>
+          </div>
+
           <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 px-4">
-            {/* Security SSL */}
-            <div className="h-8 md:h-10 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center shadow-sm">
-              <span className="text-[8px] font-black uppercase text-emerald-500 mr-2">Secured by</span>
-              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Sectigo_logo.svg/1200px-Sectigo_logo.svg.png" alt="Sectigo" className="h-3 md:h-4" />
+            {/* Visa Card */}
+            <div className="w-24 h-16 md:w-36 md:h-24 bg-white rounded-2xl shadow-xl flex items-center justify-center p-4 border border-slate-100 hover:scale-105 transition-transform overflow-hidden">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" alt="Visa" className="max-h-full object-contain" />
             </div>
             
-            {/* Payment Icons */}
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/200px-Visa_Inc._logo.svg.png" alt="Visa" className="h-5 md:h-7 object-contain grayscale hover:grayscale-0 transition-all" />
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/200px-Mastercard-logo.svg.png" alt="Mastercard" className="h-6 md:h-8 object-contain grayscale hover:grayscale-0 transition-all" />
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/200px-PayPal.svg.png" alt="PayPal" className="h-5 md:h-7 object-contain grayscale hover:grayscale-0 transition-all" />
-            <img src="https://i.ibb.co/Zhc9Z9v/bkash.png" alt="bKash" className="h-6 md:h-8 object-contain grayscale hover:grayscale-0 transition-all" />
+            {/* Mastercard Card */}
+            <div className="w-24 h-16 md:w-36 md:h-24 bg-[#00d4ff] rounded-2xl shadow-xl flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden relative">
+              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent"></div>
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1200px-Mastercard-logo.svg.png" alt="Mastercard" className="max-h-full object-contain relative z-10" />
+            </div>
             
-            {/* aamarPay Verification */}
-            <div className="h-8 md:h-10 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex flex-col items-start justify-center shadow-sm">
-              <span className="text-[6px] font-black uppercase text-slate-400 leading-none mb-0.5">Verified by</span>
-              <img src="https://www.aamarpay.com/images/logo.png" alt="aamarPay" className="h-3 md:h-4 object-contain" />
+            {/* Nagad Card */}
+            <div className="w-24 h-16 md:w-36 md:h-24 bg-[#ed1c24] rounded-2xl shadow-xl flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/d/de/Nagad_Logo.svg" alt="Nagad" className="max-h-full object-contain brightness-0 invert" />
+            </div>
+            
+            {/* aamarPay Card */}
+            <div className="w-24 h-16 md:w-36 md:h-24 bg-black rounded-2xl shadow-xl flex flex-col items-center justify-center p-4 hover:scale-105 transition-transform border border-white/10">
+              <span className="text-[8px] text-white/60 font-black uppercase tracking-widest mb-1">Verified By</span>
+              <img src="https://www.aamarpay.com/images/logo.png" alt="aamarPay" className="max-h-full object-contain" />
+            </div>
+            
+            {/* Rocket Card */}
+            <div className="w-24 h-16 md:w-36 md:h-24 bg-[#8c3494] rounded-2xl shadow-xl flex items-center justify-center p-4 hover:scale-105 transition-transform overflow-hidden">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Dutch-Bangla_Bank_Logo.svg/1200px-Dutch-Bangla_Bank_Logo.svg.png" alt="Rocket" className="max-h-full object-contain brightness-0 invert" />
             </div>
           </div>
         </div>
