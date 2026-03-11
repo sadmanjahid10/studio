@@ -33,7 +33,8 @@ import {
   Users,
   UserPlus,
   Key,
-  CreditCard
+  CreditCard,
+  Target
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -138,6 +139,7 @@ export default function AdminPage() {
 
   const [siteSettings, setSiteSettings] = useState({
     logoUrl: '',
+    faviconUrl: '',
     logoWidth: 120,
     primaryColor: '#3b82f6',
     storeName: 'Dhaka Windows',
@@ -156,6 +158,7 @@ export default function AdminPage() {
     if (settings) {
       setSiteSettings({
         logoUrl: settings.logoUrl || '',
+        faviconUrl: settings.faviconUrl || '',
         logoWidth: settings.logoWidth || 120,
         primaryColor: settings.primaryColor || '#3b82f6',
         storeName: settings.storeName || 'Dhaka Windows',
@@ -320,6 +323,14 @@ export default function AdminPage() {
     if (file) {
       const optimized = await optimizeImage(file, 400, 400);
       setSiteSettings({ ...siteSettings, logoUrl: optimized });
+    }
+  };
+
+  const handleFaviconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const optimized = await optimizeImage(file, 128, 128, 1);
+      setSiteSettings({ ...siteSettings, faviconUrl: optimized });
     }
   };
 
@@ -584,8 +595,30 @@ export default function AdminPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <Card className="rounded-[2.5rem] border-border shadow-sm p-8 space-y-8">
                 <h3 className="text-xl font-black uppercase">Identity & Security</h3>
-                <div className="space-y-4">
-                  <div className="aspect-video bg-muted/10 rounded-2xl border-2 border-dashed border-border flex items-center justify-center relative overflow-hidden">{siteSettings.logoUrl ? <img src={siteSettings.logoUrl} style={{ width: `${siteSettings.logoWidth}px` }} /> : <ImageIcon className="w-8 h-8 text-muted-foreground/20" />}<input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={handleLogoUpload} /></div>
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Main Logo</Label>
+                    <div className="aspect-video bg-muted/10 rounded-2xl border-2 border-dashed border-border flex items-center justify-center relative overflow-hidden group">
+                      {siteSettings.logoUrl ? <img src={siteSettings.logoUrl} style={{ width: `${siteSettings.logoWidth}px` }} /> : <ImageIcon className="w-8 h-8 text-muted-foreground/20" />}
+                      <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={handleLogoUpload} />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                        <span className="text-white text-[10px] font-black uppercase">Change Logo</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Favicon (Tab Icon)</Label>
+                    <div className="w-20 h-20 bg-muted/10 rounded-2xl border-2 border-dashed border-border flex items-center justify-center relative overflow-hidden group">
+                      {siteSettings.faviconUrl ? <img src={siteSettings.faviconUrl} className="w-10 h-10 object-contain" /> : <Target className="w-6 h-6 text-muted-foreground/20" />}
+                      <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={handleFaviconUpload} />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                        <Plus className="text-white w-4 h-4" />
+                      </div>
+                    </div>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase">Recommended: 128x128 Transparent PNG</p>
+                  </div>
+
                   <Label className="text-[10px] font-black uppercase text-muted-foreground">Logo Width: {siteSettings.logoWidth}px</Label><Slider value={[siteSettings.logoWidth]} min={50} max={300} step={5} onValueChange={(v) => setSiteSettings({...siteSettings, logoWidth: v[0]})} />
                   <div className="space-y-2 pt-4"><Label className="text-[10px] font-black uppercase text-muted-foreground">Brand Primary Color</Label><div className="flex gap-4"><div className="w-12 h-12 rounded-xl border" style={{ backgroundColor: siteSettings.primaryColor }} /><Input value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="h-12 font-mono uppercase" /><Input type="color" value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="w-12 h-12 p-1 rounded-xl cursor-pointer" /></div></div>
                   <div className="space-y-4 bg-muted/20 p-6 rounded-2xl border border-border"><h4 className="font-black text-sm uppercase">Access Control</h4><div className="space-y-2"><Label className="text-[10px] font-black uppercase text-muted-foreground">Admin Login PIN (4 Digits)</Label><Input type="password" value={siteSettings.adminPin} onChange={(e) => setSiteSettings({...siteSettings, adminPin: e.target.value.slice(0,4)})} className="h-12 text-xl font-black tracking-widest rounded-xl" maxLength={4} /></div></div>
