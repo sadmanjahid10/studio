@@ -353,6 +353,8 @@ export default function AdminPage() {
     );
   }
 
+  const tabTriggerClass = "px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2";
+
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="flex flex-col md:flex-row justify-between items-center mb-10 bg-card p-8 rounded-[2.5rem] border border-border shadow-sm gap-6">
@@ -377,12 +379,24 @@ export default function AdminPage() {
       ) : (
         <Tabs defaultValue="inventory" className="space-y-8">
           <TabsList className="bg-card border border-border p-1.5 rounded-2xl h-16 shadow-sm overflow-x-auto no-scrollbar w-full justify-start">
-            <TabsTrigger value="inventory" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Package className="w-3.5 h-3.5" /> Products</TabsTrigger>
-            <TabsTrigger value="categories" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Tags className="w-3.5 h-3.5" /> Categories</TagsTrigger>
-            <TabsTrigger value="brands" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Award className="w-3.5 h-3.5" /> Brands</TabsTrigger>
-            <TabsTrigger value="banners" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><Monitor className="w-3.5 h-3.5" /> Banners</TabsTrigger>
-            <TabsTrigger value="settings" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><SettingsIcon className="w-3.5 h-3.5" /> Branding</TabsTrigger>
-            <TabsTrigger value="orders" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><ShoppingBag className="w-3.5 h-3.5" /> Orders</TabsTrigger>
+            <TabsTrigger value="inventory" className={tabTriggerClass}>
+              <Package className="w-3.5 h-3.5" /> Products
+            </TabsTrigger>
+            <TabsTrigger value="categories" className={tabTriggerClass}>
+              <Tags className="w-3.5 h-3.5" /> Categories
+            </TabsTrigger>
+            <TabsTrigger value="brands" className={tabTriggerClass}>
+              <Award className="w-3.5 h-3.5" /> Brands
+            </TabsTrigger>
+            <TabsTrigger value="banners" className={tabTriggerClass}>
+              <Monitor className="w-3.5 h-3.5" /> Banners
+            </TabsTrigger>
+            <TabsTrigger value="settings" className={tabTriggerClass}>
+              <SettingsIcon className="w-3.5 h-3.5" /> Branding
+            </TabsTrigger>
+            <TabsTrigger value="orders" className={tabTriggerClass}>
+              <ShoppingBag className="w-3.5 h-3.5" /> Orders
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="categories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
