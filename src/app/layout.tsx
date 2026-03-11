@@ -14,8 +14,38 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Dhaka Windows | Premium Gadgets & Vapes",
-  description: "Experience the future of tech with Dhaka Windows.",
+  title: {
+    default: "Dhaka Windows | Premium Gadgets & High-Performance Hardware in Bangladesh",
+    template: "%s | Dhaka Windows"
+  },
+  description: "Experience the future of tech with Dhaka Windows. We provide authentic, high-end gadgets, tech accessories, and precision hardware delivered across Bangladesh.",
+  keywords: ["vape dhaka", "gadgets bangladesh", "tech accessories dhaka", "dhaka windows", "premium hardware bangladesh"],
+  authors: [{ name: "Dhaka Windows" }],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://dhakawindows.com",
+    siteName: "Dhaka Windows",
+    title: "Dhaka Windows | Premium Gadgets & Hardware",
+    description: "Your premier destination for high-performance gadgets and precision hardware in Bangladesh.",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Dhaka Windows Store"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Dhaka Windows | Premium Gadgets & Hardware",
+    description: "Your premier destination for high-performance gadgets and precision hardware in Bangladesh.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  }
 };
 
 export default function RootLayout({

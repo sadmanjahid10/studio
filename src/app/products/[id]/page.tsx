@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -87,8 +87,32 @@ export default function ProductDetailsPage() {
     );
   }
 
+  // Structured Data for SEO
+  const jsonLd = {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": product.name,
+    "image": product.imageUrls || [],
+    "description": product.description,
+    "sku": product.id,
+    "offers": {
+      "@type": "Offer",
+      "url": `https://dhakawindows.com/products/${product.id}`,
+      "priceCurrency": "BDT",
+      "price": product.price,
+      "availability": product.stockStatus === "In Stock" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      "itemCondition": "https://schema.org/NewCondition"
+    }
+  };
+
   return (
-    <div className="bg-white min-h-screen pb-20">
+    <div className="bg-white dark:bg-background min-h-screen pb-20">
+      {/* Dynamic SEO Script */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      
       <div className="container mx-auto px-4 py-8 md:py-12">
         {/* Navigation */}
         <button 
@@ -104,7 +128,7 @@ export default function ProductDetailsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
           {/* Visual Assets Section */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="relative aspect-square rounded-[2.5rem] overflow-hidden bg-slate-50 border border-slate-100 shadow-sm group">
+            <div className="relative aspect-square rounded-[2.5rem] overflow-hidden bg-slate-50 dark:bg-muted border border-slate-100 dark:border-border shadow-sm group">
               {product.imageUrls?.[activeImage] ? (
                 <img 
                   src={product.imageUrls[activeImage]} 
@@ -117,7 +141,7 @@ export default function ProductDetailsPage() {
                 </div>
               )}
               <div className="absolute top-6 left-6">
-                <Badge className="bg-white/90 backdrop-blur-md text-slate-900 border-none font-black px-4 py-1.5 rounded-full shadow-sm uppercase text-[10px] tracking-widest">
+                <Badge className="bg-white/90 dark:bg-black/90 backdrop-blur-md text-slate-900 dark:text-white border-none font-black px-4 py-1.5 rounded-full shadow-sm uppercase text-[10px] tracking-widest">
                   {product.category}
                 </Badge>
               </div>
@@ -131,10 +155,10 @@ export default function ProductDetailsPage() {
                     key={index}
                     onClick={() => setActiveImage(index)}
                     className={`aspect-square rounded-2xl overflow-hidden border-2 transition-all ${
-                      activeImage === index ? 'border-primary shadow-lg shadow-primary/10' : 'border-slate-100 hover:border-slate-200 opacity-60 hover:opacity-100'
+                      activeImage === index ? 'border-primary shadow-lg shadow-primary/10' : 'border-slate-100 dark:border-border hover:border-slate-200 opacity-60 hover:opacity-100'
                     }`}
                   >
-                    <img src={url} alt="" className="object-cover w-full h-full" />
+                    <img src={url} alt={`${product.name} view ${index + 1}`} className="object-cover w-full h-full" />
                   </button>
                 ))}
               </div>
@@ -146,10 +170,10 @@ export default function ProductDetailsPage() {
             <div className="sticky top-24">
               <div className="space-y-2 mb-6">
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                  <div className={`w-2 h-2 rounded-full ${product.stockStatus === 'In Stock' ? 'bg-emerald-500' : 'bg-red-500'}`}></div>
                   <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{product.stockStatus}</span>
                 </div>
-                <h1 className="text-4xl md:text-5xl font-black text-slate-900 uppercase tracking-tighter leading-none">
+                <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-foreground uppercase tracking-tighter leading-none">
                   {product.name}
                 </h1>
                 <div className="flex items-baseline gap-4 pt-2">
@@ -168,28 +192,28 @@ export default function ProductDetailsPage() {
                 {product.description || "Experience the next level of precision hardware with this high-performance gadget, curated exclusively for the Dhaka Windows collection."}
               </p>
 
-              <Separator className="bg-slate-100 mb-8" />
+              <Separator className="bg-slate-100 dark:bg-border mb-8" />
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
                 <div className="flex flex-col gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-primary border border-slate-100">
+                  <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-muted flex items-center justify-center text-primary border border-slate-100 dark:border-border">
                     <Truck className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] font-black uppercase text-slate-900 tracking-widest">Fast Transit</span>
+                  <span className="text-[10px] font-black uppercase text-slate-900 dark:text-foreground tracking-widest">Fast Transit</span>
                   <span className="text-[9px] font-bold text-slate-400 uppercase leading-none">Global Coverage</span>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-primary border border-slate-100">
+                  <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-muted flex items-center justify-center text-primary border border-slate-100 dark:border-border">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] font-black uppercase text-slate-900 tracking-widest">Certified</span>
+                  <span className="text-[10px] font-black uppercase text-slate-900 dark:text-foreground tracking-widest">Certified</span>
                   <span className="text-[9px] font-bold text-slate-400 uppercase leading-none">100% Authentic</span>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-primary border border-slate-100">
+                  <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-muted flex items-center justify-center text-primary border border-slate-100 dark:border-border">
                     <RefreshCcw className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] font-black uppercase text-slate-900 tracking-widest">Support</span>
+                  <span className="text-[10px] font-black uppercase text-slate-900 dark:text-foreground tracking-widest">Support</span>
                   <span className="text-[9px] font-bold text-slate-400 uppercase leading-none">24/7 Hotline</span>
                 </div>
               </div>
@@ -198,7 +222,7 @@ export default function ProductDetailsPage() {
                 <Button 
                   onClick={handleAddToCart}
                   disabled={product.stockStatus === 'Out of Stock'}
-                  className="w-full h-16 bg-white border-2 border-slate-900 text-slate-900 hover:bg-slate-50 font-black rounded-2xl uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-3 group"
+                  className="w-full h-16 bg-white dark:bg-background border-2 border-slate-900 dark:border-foreground text-slate-900 dark:text-foreground hover:bg-slate-50 dark:hover:bg-muted font-black rounded-2xl uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-3 group"
                 >
                   <ShoppingCart className="w-4 h-4 group-hover:scale-110 transition-transform" />
                   Add to Cart
@@ -207,14 +231,14 @@ export default function ProductDetailsPage() {
                 <Button 
                   onClick={handleBuyNow}
                   disabled={product.stockStatus === 'Out of Stock'}
-                  className="w-full h-16 bg-slate-900 hover:bg-primary text-white font-black rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3 group"
+                  className="w-full h-16 bg-slate-900 dark:bg-primary hover:bg-primary dark:hover:bg-primary/90 text-white font-black rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-slate-900/10 transition-all flex items-center justify-center gap-3 group"
                 >
                   <Zap className="w-4 h-4 group-hover:scale-110 transition-transform" />
                   Buy Now
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
                 
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center gap-4">
+                <div className="p-4 bg-slate-50 dark:bg-muted rounded-2xl border border-slate-100 dark:border-border flex items-center gap-4">
                   <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
                     Direct pickup available at our Dhaka Headquarters
