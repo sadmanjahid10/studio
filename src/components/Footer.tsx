@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
+import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin, MessageCircle, ChevronUp } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 
@@ -26,6 +26,10 @@ export default function Footer() {
   const messengerUrl = 'https://m.me/453298084525761';
   const hotlineNumber = settings?.phone || '01646161530';
   const defaultFacebookUrl = 'https://www.facebook.com/share/1XkiaQXQPM/';
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <footer className="bg-white dark:bg-card border-t border-slate-200 dark:border-border pt-20 pb-10">
@@ -135,9 +139,48 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-10 border-t border-slate-100 dark:border-border flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em]">
-            © 2024 {settings?.storeName || "Dhaka Windows"}. All Rights Reserved.
+        {/* Payment Methods Section */}
+        <div className="border-t border-slate-100 dark:border-border py-12 flex flex-col items-center gap-8 bg-muted/5 rounded-[2.5rem] mb-10 overflow-hidden relative group">
+          <button 
+            onClick={scrollToTop}
+            className="absolute -top-5 left-1/2 -translate-x-1/2 bg-white dark:bg-card border border-border p-2 rounded-full shadow-sm hover:text-primary transition-all group-hover:-translate-y-1"
+          >
+            <ChevronUp className="w-4 h-4" />
+          </button>
+          
+          <div className="flex flex-wrap justify-center items-center gap-3 md:gap-5 px-4">
+            {/* Security Seal */}
+            <div className="h-8 md:h-10 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center shadow-sm">
+              <img src="https://i.ibb.co/mFBTXvY/sectigo.png" alt="Sectigo" className="h-4 md:h-5" />
+            </div>
+            
+            {/* Cards */}
+            <img src="https://i.ibb.co/VWV3vRW/amex.png" alt="AMEX" className="h-8 md:h-10 object-contain" />
+            <img src="https://i.ibb.co/0fCcRLz/visa.png" alt="Visa" className="h-8 md:h-10 object-contain" />
+            <img src="https://i.ibb.co/XWp9YyV/unionpay.png" alt="UnionPay" className="h-8 md:h-10 object-contain" />
+            <img src="https://i.ibb.co/wp0v0vG/mastercard.png" alt="Mastercard" className="h-8 md:h-10 object-contain" />
+            <img src="https://i.ibb.co/QNv0v0v/nexus.png" alt="Nexus" className="h-8 md:h-10 object-contain" />
+            
+            {/* Local MFS */}
+            <img src="https://i.ibb.co/QNv0v0v/nagad.png" alt="Nagad" className="h-8 md:h-10 object-contain" />
+            <img src="https://i.ibb.co/QNv0v0v/upay.png" alt="Upay" className="h-8 md:h-10 object-contain" />
+            <img src="https://i.ibb.co/Zhc9Z9v/bkash.png" alt="bKash" className="h-8 md:h-10 object-contain" />
+            <img src="https://i.ibb.co/QNv0v0v/rocket.png" alt="Rocket" className="h-8 md:h-10 object-contain" />
+            
+            {/* aamarPay Verification */}
+            <div className="h-8 md:h-10 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex flex-col items-start justify-center shadow-sm">
+              <span className="text-[6px] font-black uppercase text-slate-400 leading-none mb-0.5">Verified by</span>
+              <img src="https://i.ibb.co/QNv0v0v/aamarpay.png" alt="aamarPay" className="h-3 md:h-4" />
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-10 border-t border-slate-100 dark:border-border flex flex-col items-center text-center gap-6">
+          <p className="text-slate-900 dark:text-foreground text-sm font-black uppercase tracking-widest">
+            Copyright © {new Date().getFullYear()} {settings?.storeName || "Dhaka Windows"}
+          </p>
+          <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] max-w-md leading-relaxed">
+            Leading Premium Gadgets & High-Performance Hardware Store in Bangladesh. Authentic Quality Guaranteed.
           </p>
         </div>
       </div>
