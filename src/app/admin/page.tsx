@@ -109,7 +109,7 @@ export default function AdminPage() {
   const monthlyStatsRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'monthly', thisMonth), [db, thisMonth]);
   const { data: monthlyStats } = useDoc(monthlyStatsRef);
 
-  // States
+  // States for Editing
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -137,7 +137,6 @@ export default function AdminPage() {
     bgColor: '#ffffff'
   });
 
-  const [bannerEditingId, setBannerEditingId] = useState<string | null>(null);
   const [bannerFormData, setBannerFormData] = useState({
     title: '',
     subtitle: '',
@@ -208,13 +207,16 @@ export default function AdminPage() {
   };
 
   const handleSaveProduct = () => {
-    if (!formData.name || !formData.price || !formData.category) return;
+    if (!formData.name || !formData.price || !formData.category) {
+      toast({ variant: "destructive", title: "Incomplete Form", description: "Please fill Name, Price, and Category." });
+      return;
+    }
     const productData = {
       name: formData.name,
       category: formData.category,
       price: Number(formData.price),
       originalPrice: formData.originalPrice ? Number(formData.originalPrice) : null,
-      imageUrls: formData.imageUrls.filter(u => u !== ''),
+      imageUrls: formData.imageUrls.filter(u => u.trim() !== ''),
       description: formData.description,
       stockStatus: formData.inStock ? 'In Stock' : 'Out of Stock',
       applyDeliveryCharge: formData.applyDeliveryCharge,
@@ -223,27 +225,49 @@ export default function AdminPage() {
     };
     if (editingId) {
       updateDocumentNonBlocking(doc(db, 'products', editingId), productData);
+      toast({ title: "Product Updated" });
     } else {
       const newId = crypto.randomUUID();
       setDocumentNonBlocking(doc(db, 'products', newId), { ...productData, id: newId }, { merge: true });
+      toast({ title: "Product Created" });
     }
     setEditingId(null);
     setFormData({ name: '', category: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true, applyDeliveryCharge: true, isFlashSale: false, discountPercentage: '' });
-    toast({ title: "Product Saved" });
+  };
+
+  const handleSaveCategory = () => {
+    if (!categoryName) return;
+    const id = crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'categories', id), { id, name: categoryName }, { merge: true });
+    setCategoryName('');
+    toast({ title: "Category Added" });
+  };
+
+  const handleSaveBanner = () => {
+    if (!bannerFormData.imageUrl || !bannerFormData.title) return;
+    const id = crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'banners', id), { id, ...bannerFormData }, { merge: true });
+    setBannerFormData({ title: '', subtitle: '', imageUrl: '' });
+    toast({ title: "Banner Added" });
+  };
+
+  const handleSavePayment = () => {
+    if (!paymentFormData.name || !paymentFormData.logoUrl) return;
+    const id = crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'payment-methods', id), { id, ...paymentFormData }, { merge: true });
+    setPaymentFormData({ name: '', logoUrl: '', bgColor: '#ffffff' });
+    toast({ title: "Payment Method Added" });
   };
 
   const handleSaveGlobalSettings = () => {
     setDocumentNonBlocking(settingsRef, siteSettings, { merge: true });
-    toast({ title: "Settings Updated", description: "Site branding has been synchronized." });
+    toast({ title: "Settings Updated" });
   };
 
   const handleSaveModerator = () => {
-    if (!moderatorFormData.name || moderatorFormData.pin.length !== 4) {
-      toast({ variant: "destructive", title: "Invalid Input" });
-      return;
-    }
-    const newId = crypto.randomUUID();
-    setDocumentNonBlocking(doc(db, 'moderators', newId), { id: newId, ...moderatorFormData, createdAt: new Date().toISOString() }, { merge: true });
+    if (!moderatorFormData.name || moderatorFormData.pin.length !== 4) return;
+    const id = crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'moderators', id), { id, ...moderatorFormData, createdAt: new Date().toISOString() }, { merge: true });
     setModeratorFormData({ name: '', pin: '' });
     toast({ title: "Moderator Added" });
   };
@@ -370,19 +394,179 @@ export default function AdminPage() {
           </TabsContent>
 
           <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-4">
+            {/* Left side: Product Form */}
+            <div className="lg:col-span-5">
               <Card className="rounded-[2.5rem] overflow-hidden border-border shadow-sm">
-                <CardHeader className="bg-muted/30 border-b p-8"><CardTitle className="text-xl font-black uppercase">{editingId ? 'Edit Product' : 'Add Product'}</CardTitle></CardHeader>
+                <CardHeader className="bg-muted/30 border-b p-8">
+                  <CardTitle className="text-xl font-black uppercase">{editingId ? 'Edit Product' : 'Add Product'}</CardTitle>
+                </CardHeader>
                 <CardContent className="p-8 space-y-6">
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-muted-foreground">Product Title</Label><Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="h-12 rounded-xl" /></div>
-                  <div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label className="text-[10px] font-black uppercase text-muted-foreground">Category</Label><Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val})}><SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Select" /></SelectTrigger><SelectContent className="rounded-xl">{categories?.map(cat => <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label className="text-[10px] font-black uppercase text-muted-foreground">Original Price</Label><Input type="number" value={formData.originalPrice} onChange={(e) => setFormData({...formData, originalPrice: e.target.value})} className="h-12 rounded-xl" /></div></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-muted-foreground">Sale Price</Label><Input type="number" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="h-12 rounded-xl font-black text-primary" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-muted-foreground">Description</Label><Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} className="min-h-[100px] rounded-xl" /></div>
-                  <Button onClick={handleSaveProduct} className="w-full h-14 bg-primary text-primary-foreground font-black uppercase rounded-2xl tracking-widest text-xs shadow-xl">Save Product Record</Button>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Product Title</Label>
+                    <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="h-12 rounded-xl" />
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Category</Label>
+                      <Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val})}>
+                        <SelectTrigger className="h-12 rounded-xl">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          {categories?.map(cat => <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground">Original Price</Label>
+                      <Input type="number" value={formData.originalPrice} onChange={(e) => setFormData({...formData, originalPrice: e.target.value})} className="h-12 rounded-xl" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Sale Price</Label>
+                    <Input type="number" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="h-12 rounded-xl font-black text-primary" />
+                  </div>
+
+                  <div className="space-y-4">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Image URLs (up to 4)</Label>
+                    {formData.imageUrls.map((url, i) => (
+                      <div key={i} className="flex gap-2">
+                        <Input 
+                          placeholder={`Image URL ${i+1}`} 
+                          value={url} 
+                          onChange={(e) => {
+                            const newUrls = [...formData.imageUrls];
+                            newUrls[i] = e.target.value;
+                            setFormData({...formData, imageUrls: newUrls});
+                          }} 
+                          className="h-10 rounded-xl" 
+                        />
+                        {url && <img src={url} className="w-10 h-10 object-cover rounded-lg border" />}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Description</Label>
+                    <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} className="min-h-[100px] rounded-xl" />
+                  </div>
+
+                  <div className="flex flex-wrap gap-6 pt-2">
+                    <div className="flex items-center space-x-2">
+                      <Switch checked={formData.inStock} onCheckedChange={(val) => setFormData({...formData, inStock: val})} />
+                      <Label className="text-[10px] font-black uppercase">In Stock</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Switch checked={formData.applyDeliveryCharge} onCheckedChange={(val) => setFormData({...formData, applyDeliveryCharge: val})} />
+                      <Label className="text-[10px] font-black uppercase">Apply Delivery Charge</Label>
+                    </div>
+                  </div>
+
+                  <div className="p-6 bg-amber-500/5 rounded-2xl border border-amber-500/10 space-y-4">
+                    <div className="flex items-center space-x-2">
+                      <Switch checked={formData.isFlashSale} onCheckedChange={(val) => setFormData({...formData, isFlashSale: val})} />
+                      <Label className="text-[10px] font-black uppercase text-amber-600">Flash Sale Active</Label>
+                    </div>
+                    {formData.isFlashSale && (
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase">Discount Percentage</Label>
+                        <Input type="number" value={formData.discountPercentage} onChange={(e) => setFormData({...formData, discountPercentage: e.target.value})} className="h-10 rounded-xl" />
+                      </div>
+                    )}
+                  </div>
+
+                  <Button onClick={handleSaveProduct} className="w-full h-14 bg-primary text-primary-foreground font-black uppercase rounded-2xl tracking-widest text-xs shadow-xl">
+                    {editingId ? 'Update Product' : 'Save Product Record'}
+                  </Button>
                 </CardContent>
               </Card>
             </div>
-            <div className="lg:col-span-8"><Card className="rounded-[2.5rem] border-border shadow-sm p-8"><h3 className="text-xl font-black uppercase mb-6">Inventory List</h3><div className="space-y-3">{products?.map(p => (<div key={p.id} className="flex items-center justify-between p-4 bg-muted/10 rounded-2xl border border-transparent hover:border-primary/20 transition-all"><div className="flex items-center gap-4">{p.imageUrls?.[0] ? <img src={p.imageUrls[0]} className="w-12 h-12 rounded-xl object-cover" /> : <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center"><Package className="w-5 h-5 text-muted-foreground/30"/></div>}<div><div className="flex items-center gap-2"><span className="font-bold text-sm uppercase tracking-tight">{p.name}</span>{p.isFlashSale && <Badge className="bg-amber-500 text-white border-none text-[8px] h-4 uppercase px-1">Flash Sale</Badge>}</div><div className="flex items-center gap-2"><span className="text-xs font-black text-primary">৳ {p.price.toLocaleString()}</span>{p.originalPrice && <span className="text-[9px] text-muted-foreground line-through">৳ {p.originalPrice.toLocaleString()}</span>}</div></div></div><div className="flex gap-2"><Button variant="ghost" size="icon" onClick={() => { setEditingId(p.id); setFormData({ name: p.name, category: p.category, price: String(p.price), originalPrice: p.originalPrice ? String(p.originalPrice) : '', imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), description: p.description || '', inStock: p.stockStatus === 'In Stock', applyDeliveryCharge: p.applyDeliveryCharge ?? true, isFlashSale: p.isFlashSale ?? false, discountPercentage: p.discountPercentage ? String(p.discountPercentage) : '' }); window.scrollTo({ top: 200, behavior: 'smooth' }); }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button><Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'products', p.id))} className="text-red-400 hover:text-red-500 rounded-xl"><Trash2 className="w-4 h-4"/></Button></div></div>))}</div></Card></div>
+
+            {/* Right side: Product List & Categories */}
+            <div className="lg:col-span-7 space-y-8">
+              <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="text-xl font-black uppercase">Inventory List</h3>
+                  <Badge variant="outline">{products?.length || 0} Items</Badge>
+                </div>
+                <div className="space-y-3 max-h-[800px] overflow-y-auto pr-2 no-scrollbar">
+                  {products?.map(p => (
+                    <div key={p.id} className="flex items-center justify-between p-4 bg-muted/10 rounded-2xl border border-transparent hover:border-primary/20 transition-all">
+                      <div className="flex items-center gap-4">
+                        {p.imageUrls?.[0] ? <img src={p.imageUrls[0]} className="w-12 h-12 rounded-xl object-cover" /> : <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center"><Package className="w-5 h-5 text-muted-foreground/30"/></div>}
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm uppercase tracking-tight">{p.name}</span>
+                            {p.isFlashSale && <Badge className="bg-amber-500 text-white border-none text-[8px] h-4 uppercase px-1">Flash Sale</Badge>}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-black text-primary">৳ {p.price.toLocaleString()}</span>
+                            {p.originalPrice && <span className="text-[9px] text-muted-foreground line-through">৳ {p.originalPrice.toLocaleString()}</span>}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => { 
+                          setEditingId(p.id); 
+                          setFormData({ 
+                            name: p.name, 
+                            category: p.category, 
+                            price: String(p.price), 
+                            originalPrice: p.originalPrice ? String(p.originalPrice) : '', 
+                            imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4), 
+                            description: p.description || '', 
+                            inStock: p.stockStatus === 'In Stock', 
+                            applyDeliveryCharge: p.applyDeliveryCharge ?? true, 
+                            isFlashSale: p.isFlashSale ?? false, 
+                            discountPercentage: p.discountPercentage ? String(p.discountPercentage) : '' 
+                          }); 
+                          window.scrollTo({ top: 200, behavior: 'smooth' }); 
+                        }} className="hover:text-primary rounded-xl"><Edit2 className="w-4 h-4"/></Button>
+                        <Button variant="ghost" size="icon" onClick={() => { if(confirm('Delete this product?')) deleteDocumentNonBlocking(doc(db, 'products', p.id)) }} className="text-red-400 hover:text-red-500 rounded-xl"><Trash2 className="w-4 h-4"/></Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+
+              {/* Quick Add Section for Categories, Brands, Banners */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card className="rounded-[2rem] p-6 space-y-4">
+                  <h4 className="text-sm font-black uppercase">Categories</h4>
+                  <div className="flex gap-2">
+                    <Input placeholder="Category Name" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} className="h-10" />
+                    <Button size="icon" onClick={handleSaveCategory}><Plus className="w-4 h-4"/></Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {categories?.map(c => (
+                      <Badge key={c.id} variant="secondary" className="pl-3 pr-1 flex items-center gap-2 h-8">
+                        {c.name}
+                        <button onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', c.id))} className="text-muted-foreground hover:text-red-500"><X className="w-3 h-3"/></button>
+                      </Badge>
+                    ))}
+                  </div>
+                </Card>
+
+                <Card className="rounded-[2rem] p-6 space-y-4">
+                  <h4 className="text-sm font-black uppercase">Store Banners</h4>
+                  <div className="space-y-3">
+                    <Input placeholder="Banner Title" value={bannerFormData.title} onChange={(e) => setBannerFormData({...bannerFormData, title: e.target.value})} className="h-9 text-xs" />
+                    <Input placeholder="Banner Image URL" value={bannerFormData.imageUrl} onChange={(e) => setBannerFormData({...bannerFormData, imageUrl: e.target.value})} className="h-9 text-xs" />
+                    <Button onClick={handleSaveBanner} className="w-full h-9 text-xs">Add Banner</Button>
+                  </div>
+                  <div className="space-y-2">
+                    {banners?.map(b => (
+                      <div key={b.id} className="flex items-center justify-between p-2 bg-muted/20 rounded-lg">
+                        <span className="text-xs font-bold truncate max-w-[100px]">{b.title}</span>
+                        <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))} className="h-6 w-6"><Trash2 className="w-3 h-3"/></Button>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </div>
+            </div>
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-8">
@@ -411,22 +595,35 @@ export default function AdminPage() {
                       {siteSettings.faviconUrl && <div className="w-12 h-12 rounded-xl border flex items-center justify-center p-2 bg-muted/20"><img src={siteSettings.faviconUrl} className="max-w-full max-h-full object-contain" /></div>}
                     </div>
                   </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Delivery Charge (BDT)</Label>
+                    <Input type="number" value={siteSettings.deliveryCharge} onChange={(e) => setSiteSettings({...siteSettings, deliveryCharge: Number(e.target.value)})} className="h-12 rounded-xl" />
+                  </div>
                   <Button onClick={handleSaveGlobalSettings} className="w-full h-14 bg-primary text-white font-black uppercase rounded-2xl shadow-lg">Commit Global Settings</Button>
                 </div>
               </Card>
-              
+
               <Card className="rounded-[2.5rem] border-border shadow-sm p-8 space-y-8">
-                <h3 className="text-xl font-black uppercase">Visual Theme</h3>
+                <h3 className="text-xl font-black uppercase">Payment Methods</h3>
                 <div className="space-y-6">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Primary Brand Color</Label>
-                    <div className="flex gap-4">
-                      <div className="w-14 h-14 rounded-2xl border-4 border-muted" style={{ backgroundColor: siteSettings.primaryColor }} />
-                      <Input type="color" value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="h-14 w-14 p-1 rounded-2xl cursor-pointer" />
-                      <Input value={siteSettings.primaryColor} onChange={(e) => setSiteSettings({...siteSettings, primaryColor: e.target.value})} className="h-14 rounded-2xl font-mono uppercase" maxLength={7} />
+                  <div className="grid grid-cols-1 gap-4">
+                    <Input placeholder="Method Name (e.g. bKash)" value={paymentFormData.name} onChange={(e) => setPaymentFormData({...paymentFormData, name: e.target.value})} />
+                    <Input placeholder="Logo URL" value={paymentFormData.logoUrl} onChange={(e) => setPaymentFormData({...paymentFormData, logoUrl: e.target.value})} />
+                    <div className="flex gap-4 items-center">
+                      <Label className="text-xs">Card Color:</Label>
+                      <Input type="color" value={paymentFormData.bgColor} onChange={(e) => setPaymentFormData({...paymentFormData, bgColor: e.target.value})} className="w-16 h-10 p-1" />
                     </div>
+                    <Button onClick={handleSavePayment}>Add Payment Method</Button>
                   </div>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">This color will be used for buttons, links, and accents across the entire site.</p>
+                  <Separator />
+                  <div className="grid grid-cols-2 gap-4">
+                    {paymentMethods?.map(p => (
+                      <div key={p.id} className="p-4 rounded-xl border flex items-center justify-between" style={{ backgroundColor: p.bgColor + '10' }}>
+                        <img src={p.logoUrl} className="h-6 object-contain" />
+                        <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'payment-methods', p.id))} className="h-8 w-8 text-red-400"><Trash2 className="w-4 h-4"/></Button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </Card>
             </div>
@@ -435,9 +632,88 @@ export default function AdminPage() {
           <TabsContent value="orders">
             <div className="mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
               <h3 className="text-xl font-black uppercase">Recent Orders <Badge className="ml-2">{filteredOrders.length}</Badge></h3>
-              <div className="flex gap-3 w-full md:w-auto"><Input placeholder="Search orders..." className="h-12 w-full md:w-64 rounded-xl" value={orderSearchTerm} onChange={(e) => setOrderSearchTerm(e.target.value)} /><Select value={orderStatusFilter} onValueChange={setOrderStatusFilter}><SelectTrigger className="h-12 w-44 rounded-xl"><SelectValue placeholder="Status" /></SelectTrigger><SelectContent className="rounded-xl"><SelectItem value="all">All</SelectItem><SelectItem value="pending">Pending</SelectItem><SelectItem value="processing">Processing</SelectItem><SelectItem value="shipped">Shipped</SelectItem><SelectItem value="delivered">Delivered</SelectItem></SelectContent></Select></div>
+              <div className="flex gap-3 w-full md:w-auto">
+                <Input placeholder="Search orders..." className="h-12 w-full md:w-64 rounded-xl" value={orderSearchTerm} onChange={(e) => setOrderSearchTerm(e.target.value)} />
+                <Select value={orderStatusFilter} onValueChange={setOrderStatusFilter}>
+                  <SelectTrigger className="h-12 w-44 rounded-xl">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl">
+                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="processing">Processing</SelectItem>
+                    <SelectItem value="shipped">Shipped</SelectItem>
+                    <SelectItem value="delivered">Delivered</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-            <div className="space-y-6">{filteredOrders?.map((order, index) => (<Card key={order.id} className="rounded-[2rem] overflow-hidden"><div className="p-8 border-b border-border flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/5"><div><h3 className="text-xl font-black uppercase">ORDER #{order.id.slice(0,8).toUpperCase()}</h3><p className="text-[10px] font-black text-muted-foreground uppercase">{new Date(order.createdAt).toLocaleString()}</p></div><div className="flex gap-3"><Button variant="outline" onClick={() => copyOrderToClipboard(order)} className="rounded-xl h-10">Copy</Button><Button variant="outline" disabled={isCourierLoading === order.id} onClick={() => sendToSteadfast(order)} className="rounded-xl h-10">{isCourierLoading === order.id ? <Loader2 className="animate-spin w-4 h-4"/> : <Send className="w-4 h-4 mr-2" />} Steadfast</Button><Select defaultValue={order.status} onValueChange={(val) => handleUpdateOrderStatus(order.id, val)}><SelectTrigger className="w-36 h-10 rounded-xl font-black uppercase text-[10px]"><SelectValue /></SelectTrigger><SelectContent className="rounded-xl"><SelectItem value="pending">Pending</SelectItem><SelectItem value="processing">Processing</SelectItem><SelectItem value="shipped">Shipped</SelectItem><SelectItem value="delivered">Delivered</SelectItem></SelectContent></Select></div></div></Card>))}</div>
+            <div className="space-y-6">
+              {filteredOrders?.map((order) => (
+                <Card key={order.id} className="rounded-[2rem] overflow-hidden">
+                  <div className="p-8 border-b border-border flex flex-col md:flex-row justify-between items-center gap-4 bg-muted/5">
+                    <div>
+                      <h3 className="text-xl font-black uppercase">ORDER #{order.id.slice(0,8).toUpperCase()}</h3>
+                      <p className="text-[10px] font-black text-muted-foreground uppercase">{new Date(order.createdAt).toLocaleString()}</p>
+                    </div>
+                    <div className="flex gap-3">
+                      <Button variant="outline" onClick={() => copyOrderToClipboard(order)} className="rounded-xl h-10">Copy</Button>
+                      <Button variant="outline" disabled={isCourierLoading === order.id} onClick={() => sendToSteadfast(order)} className="rounded-xl h-10">
+                        {isCourierLoading === order.id ? <Loader2 className="animate-spin w-4 h-4"/> : <Send className="w-4 h-4 mr-2" />} Steadfast
+                      </Button>
+                      <Select defaultValue={order.status} onValueChange={(val) => handleUpdateOrderStatus(order.id, val)}>
+                        <SelectTrigger className="w-36 h-10 rounded-xl font-black uppercase text-[10px]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          <SelectItem value="pending">Pending</SelectItem>
+                          <SelectItem value="processing">Processing</SelectItem>
+                          <SelectItem value="shipped">Shipped</SelectItem>
+                          <SelectItem value="delivered">Delivered</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <CardContent className="p-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-4">
+                        <div className="flex items-start gap-4">
+                          <MapPin className="w-4 h-4 text-primary shrink-0 mt-1" />
+                          <div>
+                            <p className="text-[10px] font-black uppercase text-muted-foreground">Shipping Address</p>
+                            <p className="font-bold">{order.customerInfo.name}</p>
+                            <p className="text-sm">{order.customerInfo.address}</p>
+                            <p className="text-sm font-bold text-primary">{order.customerInfo.phone}</p>
+                          </div>
+                        </div>
+                        {order.customerInfo.note && (
+                          <div className="p-4 bg-amber-500/5 rounded-xl border border-amber-500/10">
+                            <p className="text-[10px] font-black uppercase text-amber-600">Note:</p>
+                            <p className="text-xs italic">{order.customerInfo.note}</p>
+                          </div>
+                        )}
+                      </div>
+                      <div className="bg-muted/10 p-6 rounded-2xl">
+                        <p className="text-[10px] font-black uppercase text-muted-foreground mb-4">Cart Items</p>
+                        <div className="space-y-2">
+                          {order.cartItems.map((item: any, i: number) => (
+                            <div key={i} className="flex justify-between text-sm">
+                              <span>{item.name} x{item.quantity}</span>
+                              <span className="font-bold">৳{(item.price * item.quantity).toLocaleString()}</span>
+                            </div>
+                          ))}
+                          <Separator className="my-2" />
+                          <div className="flex justify-between font-black text-lg text-primary">
+                            <span>Total</span>
+                            <span>৳{order.total.toLocaleString()}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </TabsContent>
 
           <TabsContent value="moderators" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -455,6 +731,22 @@ export default function AdminPage() {
                   </div>
                   <Button onClick={handleSaveModerator} className="w-full h-12 bg-primary text-primary-foreground font-black uppercase rounded-xl tracking-widest text-[10px]">Create Access</Button>
                 </CardContent>
+              </Card>
+            </div>
+            <div className="lg:col-span-8">
+               <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
+                <h3 className="text-xl font-black uppercase mb-6">Active Moderators</h3>
+                <div className="space-y-3">
+                  {moderators?.map(m => (
+                    <div key={m.id} className="flex items-center justify-between p-4 bg-muted/10 rounded-2xl">
+                      <div>
+                        <p className="font-black uppercase text-sm">{m.name}</p>
+                        <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">PIN: **** | Added: {new Date(m.createdAt).toLocaleDateString()}</p>
+                      </div>
+                      <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'moderators', m.id))} className="text-red-400"><Trash2 className="w-4 h-4"/></Button>
+                    </div>
+                  ))}
+                </div>
               </Card>
             </div>
           </TabsContent>
