@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -15,6 +16,7 @@ export default function ContactPage() {
   const { data: settings } = useDoc(settingsRef);
 
   const whatsappNumber = '8801646161530';
+  const hotlineNumber = settings?.phone || '01646161530';
 
   return (
     <div className="bg-background min-h-screen py-16 md:py-24">
@@ -38,13 +40,17 @@ export default function ContactPage() {
                 </div>
                 <p className="text-sm font-bold">{settings?.address || "Dhaka, Bangladesh"}</p>
               </div>
+              
               <div className="space-y-4">
                 <div className="flex items-center gap-3 text-primary">
                   <Phone className="w-5 h-5" />
                   <span className="text-[10px] font-black uppercase tracking-widest">Hotline</span>
                 </div>
-                <p className="text-sm font-bold">{settings?.phone || "01646161530"}</p>
+                <a href={`tel:${hotlineNumber}`} className="text-sm font-bold hover:text-primary transition-colors block">
+                  Click to Call Hotline
+                </a>
               </div>
+
               <div className="space-y-4 p-6 bg-emerald-500/5 rounded-3xl border border-emerald-500/10">
                 <div className="flex items-center gap-3 text-emerald-500">
                   <MessageCircle className="w-5 h-5" />
@@ -59,6 +65,7 @@ export default function ContactPage() {
                   Chat on WhatsApp
                 </a>
               </div>
+
               <div className="space-y-4">
                 <div className="flex items-center gap-3 text-primary">
                   <Mail className="w-5 h-5" />

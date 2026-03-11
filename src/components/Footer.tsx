@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -22,6 +23,7 @@ export default function Footer() {
   ];
 
   const whatsappNumber = '8801646161530';
+  const hotlineNumber = settings?.phone || '01646161530';
   const defaultFacebookUrl = 'https://www.facebook.com/share/1XkiaQXQPM/';
 
   return (
@@ -70,13 +72,13 @@ export default function Footer() {
             <ul className="space-y-4">
               {categories?.map((cat) => (
                 <li key={cat.id}>
-                  <Link href="/" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{cat.name}</Link>
+                  <Link href={`/?category=${encodeURIComponent(cat.name)}`} className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{cat.name}</Link>
                 </li>
               ))}
               {(!categories || categories.length === 0) && (
                 <>
-                  <li><Link href="/" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">Vapes</Link></li>
-                  <li><Link href="/" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">Accessories</Link></li>
+                  <li><Link href="/?category=Vapes" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">Vapes</Link></li>
+                  <li><Link href="/?category=Accessories" className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">Accessories</Link></li>
                 </>
               )}
             </ul>
@@ -102,11 +104,11 @@ export default function Footer() {
               </li>
               <li className="flex gap-4">
                 <Phone className="w-5 h-5 text-primary shrink-0" />
-                <span className="text-slate-500 text-sm font-medium">{settings?.phone || "01646161530"}</span>
+                <a href={`tel:${hotlineNumber}`} className="text-slate-500 text-sm font-medium hover:text-primary transition-colors">Call Hotline</a>
               </li>
               <li className="flex gap-4">
                 <MessageCircle className="w-5 h-5 text-[#25D366] shrink-0" />
-                <span className="text-slate-500 text-sm font-medium">WhatsApp: 01646161530</span>
+                <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-slate-500 text-sm font-medium hover:text-[#25D366] transition-colors">Chat on WhatsApp</a>
               </li>
               <li className="flex gap-4">
                 <Mail className="w-5 h-5 text-primary shrink-0" />
