@@ -124,6 +124,14 @@ export default function AdminPage() {
     toast({ title: `Order ${newStatus}`, description: `Order status has been updated.` });
   };
 
+  const handleDeleteOrder = (orderId: string) => {
+    if (confirm("Are you sure you want to delete this order? This action cannot be undone.")) {
+      const orderRef = doc(db, 'orders', orderId);
+      deleteDocumentNonBlocking(orderRef);
+      toast({ title: "Order Deleted", description: "The order has been removed from the system." });
+    }
+  };
+
   const copyOrderToClipboard = (order: any) => {
     const text = `Customer: ${order.customerInfo.name}\nPhone: ${order.customerInfo.phone}\nAddress: ${order.customerInfo.address}\nTotal: ৳${order.total}\nItems: ${order.cartItems.map((i: any) => i.name).join(', ')}`;
     navigator.clipboard.writeText(text);
@@ -244,6 +252,9 @@ export default function AdminPage() {
     });
     window.scrollTo({ top: 200, behavior: 'smooth' });
   };
+
+  // Sort orders: Newest first
+  const sortedOrders = orders ? [...orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) : [];
 
   if (!isAuthorized) {
     return (
@@ -532,7 +543,7 @@ export default function AdminPage() {
                   <p className="text-[9px] font-bold text-muted-foreground uppercase">Set to 0 for Free Delivery</p>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Store Location</Label>
+                  <Label className="text-[10px) font-black uppercase text-muted-foreground">Store Location</Label>
                   <Input value={siteSettings.address} onChange={(e) => setSiteSettings({...siteSettings, address: e.target.value})} className="h-12 rounded-xl" />
                 </div>
                 <div className="space-y-2">
@@ -553,8 +564,14 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="orders">
+          <div className="mb-6 flex justify-between items-end">
+            <h3 className="text-xl font-black uppercase flex items-center gap-3">
+              <ShoppingBag className="text-primary" /> Recent Orders
+              <Badge className="ml-2 bg-primary/10 text-primary border-none">{sortedOrders.length} Total</Badge>
+            </h3>
+          </div>
           <div className="space-y-6">
-            {orders?.map(order => (
+            {sortedOrders?.map(order => (
               <Card key={order.id} className="rounded-[2rem] border-border shadow-sm bg-card overflow-hidden">
                 <div className="p-8 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/5">
                   <div className="flex items-center gap-4">
@@ -611,6 +628,14 @@ export default function AdminPage() {
                         <SelectItem value="cancelled">Cancelled</SelectItem>
                       </SelectContent>
                     </Select>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="rounded-xl text-red-400 hover:text-red-600 hover:bg-red-50 h-10 w-10"
+                      onClick={() => handleDeleteOrder(order.id)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
                   </div>
                 </div>
                 <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -652,7 +677,7 @@ export default function AdminPage() {
                 </div>
               </Card>
             ))}
-            {(!orders || orders.length === 0) && (
+            {(!sortedOrders || sortedOrders.length === 0) && (
               <div className="text-center py-32 bg-muted/5 rounded-[3rem] border-4 border-dashed border-border/50">
                 <ShoppingBag className="w-20 h-20 text-muted-foreground/10 mx-auto mb-6" />
                 <p className="text-muted-foreground font-black uppercase text-sm tracking-[0.3em]">No orders recorded in system.</p>
