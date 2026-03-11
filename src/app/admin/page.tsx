@@ -309,7 +309,6 @@ export default function AdminPage() {
           <TabsTrigger value="orders" className="px-6 py-2 rounded-xl font-black text-[10px] uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground h-full flex items-center gap-2"><ShoppingBag className="w-3.5 h-3.5" /> Orders</TabsTrigger>
         </TabsList>
 
-        {/* Categories Tab OMITTED FOR BREVITY but still here */}
         <TabsContent value="categories" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-4">
             <Card className="rounded-[2rem] overflow-hidden border-border shadow-sm">
@@ -617,12 +616,12 @@ export default function AdminPage() {
           </div>
 
           <div className="space-y-6">
-            {filteredOrders?.map(order => (
+            {filteredOrders?.map((order, index) => (
               <Card key={order.id} className="rounded-[2rem] border-border shadow-sm bg-card overflow-hidden">
                 <div className="p-8 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/5">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-                      <ShoppingBag className="w-6 h-6" />
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black">
+                      {index + 1}
                     </div>
                     <div>
                       <h3 className="text-xl font-black uppercase tracking-tight">ORDER #{order.id.slice(0,8).toUpperCase()}</h3>
