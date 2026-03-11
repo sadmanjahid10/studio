@@ -17,6 +17,7 @@ export default function Footer() {
   const policyLinks = [
     { name: 'About Us', path: '/about' },
     { name: 'Contact', path: '/contact' },
+    { name: 'FAQ', path: '/faq' },
     { name: 'Privacy Policy', path: '/privacy' },
     { name: 'Terms of Service', path: '/terms' },
   ];
@@ -57,7 +58,7 @@ export default function Footer() {
               </Link>
               <a 
                 href={messengerUrl} 
-                target="_blank"
+                target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full border border-slate-100 dark:border-border flex items-center justify-center text-slate-400 hover:text-blue-500 hover:border-blue-500/30 transition-all"
               >
