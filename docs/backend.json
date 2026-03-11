@@ -2,7 +2,6 @@
 {
   "entities": {
     "Product": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Product",
       "type": "object",
       "description": "Represents a product in the Dhaka Windows inventory.",
@@ -145,19 +144,12 @@
       "required": ["id", "imageUrl", "title"]
     },
     "Order": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Order",
       "type": "object",
       "description": "Represents an order placed by a customer.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Order entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "The UID of the authenticated user (optional for guest checkout)."
-        },
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
         "customerInfo": {
           "type": "object",
           "properties": {
@@ -180,29 +172,15 @@
             }
           }
         },
-        "total": {
-          "type": "number",
-          "description": "The total price of the order including delivery."
-        },
+        "total": { "type": "number" },
         "deliveryCharge": { "type": "number" },
         "status": {
           "type": "string",
-          "description": "The current status of the order.",
           "enum": ["pending", "processing", "shipped", "delivered", "cancelled"]
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "customerInfo",
-        "cartItems",
-        "total",
-        "status",
-        "createdAt"
-      ]
+      "required": ["id", "customerInfo", "cartItems", "total", "status", "createdAt"]
     },
     "Moderator": {
       "title": "Moderator",
@@ -217,103 +195,44 @@
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/products/{productId}",
-        "definition": {
-          "entityName": "Product",
-          "schema": {
-            "$ref": "#/backend/entities/Product"
-          },
-          "description": "Stores product information."
-        }
-      },
-      {
-        "path": "/products/{productId}/reviews/{reviewId}",
-        "definition": {
-          "entityName": "Review",
-          "schema": {
-            "$ref": "#/backend/entities/Review"
-          },
-          "description": "Stores customer reviews for a specific product."
-        }
-      },
-      {
-        "path": "/categories/{categoryId}",
-        "definition": {
-          "entityName": "Category",
-          "schema": {
-            "$ref": "#/backend/entities/Category"
-          },
-          "description": "Stores product categories."
-        }
-      },
-      {
-        "path": "/brands/{brandId}",
-        "definition": {
-          "entityName": "Brand",
-          "schema": {
-            "$ref": "#/backend/entities/Brand"
-          },
-          "description": "Stores partner brand logos."
-        }
-      },
-      {
-        "path": "/payment-methods/{paymentMethodId}",
-        "definition": {
-          "entityName": "PaymentMethod",
-          "schema": {
-            "$ref": "#/backend/entities/PaymentMethod"
-          },
-          "description": "Stores payment method icons and colors."
-        }
-      },
-      {
-        "path": "/settings/{settingId}",
-        "definition": {
-          "entityName": "SiteSettings",
-          "schema": {
-            "$ref": "#/backend/entities/SiteSettings"
-          },
-          "description": "Stores site-wide settings like logo and footer info."
-        }
-      },
-      {
-        "path": "/banners/{bannerId}",
-        "definition": {
-          "entityName": "Banner",
-          "schema": {
-            "$ref": "#/backend/entities/Banner"
-          },
-          "description": "Stores hero banners."
-        }
-      },
-      {
-        "path": "/orders/{orderId}",
-        "definition": {
-          "entityName": "Order",
-          "schema": {
-            "$ref": "#/backend/entities/Order"
-          },
-          "description": "Stores order information."
-        }
-      },
-      {
-        "path": "/moderators/{moderatorId}",
-        "definition": {
-          "entityName": "Moderator",
-          "schema": {
-            "$ref": "#/backend/entities/Moderator"
-          },
-          "description": "Stores moderator PINs and names."
-        }
-      }
-    ]
+    "/products/{productId}": {
+      "schema": { "$ref": "#/backend/entities/Product" },
+      "description": "Stores product information."
+    },
+    "/products/{productId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/backend/entities/Review" },
+      "description": "Stores customer reviews for a specific product."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/backend/entities/Category" },
+      "description": "Stores product categories."
+    },
+    "/brands/{brandId}": {
+      "schema": { "$ref": "#/backend/entities/Brand" },
+      "description": "Stores partner brand logos."
+    },
+    "/payment-methods/{paymentMethodId}": {
+      "schema": { "$ref": "#/backend/entities/PaymentMethod" },
+      "description": "Stores payment method icons and colors."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/backend/entities/SiteSettings" },
+      "description": "Stores site-wide settings like logo and footer info."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/backend/entities/Banner" },
+      "description": "Stores hero banners."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/backend/entities/Order" },
+      "description": "Stores order information."
+    },
+    "/moderators/{moderatorId}": {
+      "schema": { "$ref": "#/backend/entities/Moderator" },
+      "description": "Stores moderator PINs and names."
+    }
   }
 }
