@@ -91,7 +91,7 @@ export default function CheckoutPage() {
 
     const orderData = {
       id: orderId,
-      userId: user?.uid || null, // Attach UID if logged in
+      userId: user?.uid || null, // Attach UID if logged in (Supports Guest Checkout if null)
       customerInfo: {
         name: formData.name,
         phone: formData.phone,
@@ -166,18 +166,18 @@ export default function CheckoutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
           <div className="lg:col-span-7">
             <div className="space-y-8">
-              <div className="pb-6 border-b border-border flex justify-between items-end">
+              <div className="pb-6 border-b border-border flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6">
                 <div>
-                  <h1 className="text-4xl md:text-5xl font-black text-foreground uppercase tracking-tighter leading-none mb-4">
+                  <h1 className="text-3xl md:text-5xl font-black text-foreground uppercase tracking-tighter leading-tight mb-2">
                     Secure <span className="text-primary">Checkout</span>
                   </h1>
-                  <p className="text-muted-foreground font-black text-xs uppercase tracking-[0.2em]">নিরাপদ চেকআউট ও ডেলিভারি</p>
+                  <p className="text-muted-foreground font-black text-[10px] md:text-xs uppercase tracking-[0.2em]">নিরাপদ চেকআউট ও ডেলিভারি</p>
                 </div>
                 {!user && (
                   <Button 
-                    variant="ghost" 
+                    variant="outline" 
                     onClick={() => router.push('/login')}
-                    className="text-[10px] font-black uppercase text-primary tracking-widest hover:bg-primary/5 h-10 px-4 rounded-xl"
+                    className="text-[9px] md:text-[10px] font-black uppercase text-primary border-primary/20 tracking-widest hover:bg-primary/5 h-10 px-4 rounded-xl w-full sm:w-auto"
                   >
                     Already have an account? Login
                   </Button>
@@ -185,7 +185,7 @@ export default function CheckoutPage() {
               </div>
 
               <Card className="border-none shadow-2xl shadow-primary/5 rounded-[2.5rem] overflow-hidden bg-card">
-                <CardContent className="p-8 md:p-12 space-y-8">
+                <CardContent className="p-6 md:p-12 space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3">
                       <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground tracking-widest">
@@ -247,10 +247,10 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="pt-6">
-                    <div className="p-8 bg-slate-950 dark:bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
-                      <div>
+                    <div className="p-6 md:p-8 bg-slate-950 dark:bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+                      <div className="text-center md:text-left">
                         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Payment Method / পেমেন্ট পদ্ধতি</p>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center justify-center md:justify-start gap-3">
                           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
                             <Truck className="w-5 h-5 text-primary" />
                           </div>
@@ -275,9 +275,9 @@ export default function CheckoutPage() {
           <div className="lg:col-span-5">
             <div className="sticky top-28 space-y-6">
               <Card className="bg-card border border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
-                <CardHeader className="bg-muted/50 border-b border-border p-8">
+                <CardHeader className="bg-muted/50 border-b border-border p-6 md:p-8">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl font-black uppercase tracking-tight text-foreground flex items-center gap-3">
+                    <CardTitle className="text-lg md:text-xl font-black uppercase tracking-tight text-foreground flex items-center gap-3">
                       <ShoppingBag className="w-5 h-5 text-primary" />
                       Summary / সারসংক্ষেপ
                     </CardTitle>
@@ -286,11 +286,11 @@ export default function CheckoutPage() {
                     </span>
                   </div>
                 </CardHeader>
-                <CardContent className="p-8 space-y-8">
+                <CardContent className="p-6 md:p-8 space-y-8">
                   <div className="max-h-[380px] overflow-y-auto pr-2 space-y-6 no-scrollbar">
                     {cart.map((item) => (
                       <div key={item.id} className="flex gap-5 items-center group">
-                        <div className="w-20 h-20 rounded-2xl bg-muted border border-border overflow-hidden shrink-0 group-hover:border-primary/30 transition-all">
+                        <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-muted border border-border overflow-hidden shrink-0 group-hover:border-primary/30 transition-all">
                           {item.image ? (
                             <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
                           ) : (
@@ -300,7 +300,7 @@ export default function CheckoutPage() {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-black text-sm text-foreground line-clamp-1 uppercase tracking-tight group-hover:text-primary transition-colors">
+                          <h4 className="font-black text-xs md:text-sm text-foreground line-clamp-1 uppercase tracking-tight group-hover:text-primary transition-colors">
                             {item.name}
                           </h4>
                           <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-1">
@@ -315,11 +315,11 @@ export default function CheckoutPage() {
                   <Separator className="bg-border" />
                   
                   <div className="space-y-4">
-                    <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-muted-foreground">
+                    <div className="flex justify-between items-center text-[10px] md:text-xs font-black uppercase tracking-widest text-muted-foreground">
                       <span>Subtotal / মোট মূল্য</span>
                       <span className="text-foreground">৳ {totalPrice.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-muted-foreground">
+                    <div className="flex justify-between items-center text-[10px] md:text-xs font-black uppercase tracking-widest text-muted-foreground">
                       <span className="flex items-center gap-2"><Truck className="w-3.5 h-3.5" /> Shipping / ডেলিভারি</span>
                       <span className={deliveryCharge === 0 ? "text-emerald-500 font-black" : "text-foreground"}>
                         {deliveryCharge === 0 ? 'Free' : `৳ ${deliveryCharge.toLocaleString()}`}
@@ -327,10 +327,10 @@ export default function CheckoutPage() {
                     </div>
                     <div className="pt-4 border-t border-border flex justify-between items-end">
                       <div className="flex flex-col">
-                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Final Amount / মোট বিল</span>
-                        <span className="text-3xl font-black text-foreground tracking-tighter">৳ {finalTotal.toLocaleString()}</span>
+                        <span className="text-[9px] md:text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Final Amount / মোট বিল</span>
+                        <span className="text-2xl md:text-3xl font-black text-foreground tracking-tighter">৳ {finalTotal.toLocaleString()}</span>
                       </div>
-                      <div className="bg-emerald-500/10 text-emerald-500 px-4 py-2 rounded-2xl flex items-center gap-2 text-[10px] font-black uppercase tracking-widest border border-emerald-500/20">
+                      <div className="bg-emerald-500/10 text-emerald-500 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl flex items-center gap-2 text-[9px] md:text-[10px] font-black uppercase tracking-widest border border-emerald-500/20">
                         <CreditCard className="w-3 h-3" /> COD Secured
                       </div>
                     </div>
