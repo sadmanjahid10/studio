@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useCart } from '@/hooks/use-cart';
-import { useFirestore, useDoc, useMemoFirebase, useCollection } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useCollection, useUser } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -20,6 +20,7 @@ export default function CheckoutPage() {
   const { toast } = useToast();
   const router = useRouter();
   const db = useFirestore();
+  const { user } = useUser();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -51,11 +52,18 @@ export default function CheckoutPage() {
   const finalTotal = totalPrice + deliveryCharge;
 
   const [formData, setFormData] = useState({
-    name: '',
+    name: user?.displayName || '',
     phone: '',
     address: '',
     note: ''
   });
+
+  // Prefill name if user is logged in
+  useEffect(() => {
+    if (user?.displayName && !formData.name) {
+      setFormData(prev => ({ ...prev, name: user.displayName! }));
+    }
+  }, [user]);
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,6 +91,7 @@ export default function CheckoutPage() {
 
     const orderData = {
       id: orderId,
+      userId: user?.uid || null, // Attach UID if logged in
       customerInfo: {
         name: formData.name,
         phone: formData.phone,
@@ -124,15 +133,15 @@ export default function CheckoutPage() {
           <span className="text-emerald-500">অর্ডার সফল হয়েছে!</span>
         </h2>
         <p className="text-muted-foreground font-bold text-center max-w-lg mb-12 leading-relaxed text-sm md:text-base">
-          Your order has been received. Our representative will contact you shortly to confirm the delivery details. <br />
+          Your order has been received. {user ? 'You can track it in your account dashboard.' : 'Our representative will contact you shortly to confirm.'} <br />
           আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।
         </p>
         <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
           <Button 
-            onClick={() => router.push('/')}
+            onClick={() => router.push(user ? '/account' : '/')}
             className="flex-1 bg-primary text-primary-foreground hover:opacity-90 font-black h-16 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-2xl"
           >
-            Back to Home / হোম পেজ
+            {user ? 'View My Orders' : 'Back to Home'}
           </Button>
         </div>
       </div>
@@ -157,11 +166,22 @@ export default function CheckoutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
           <div className="lg:col-span-7">
             <div className="space-y-8">
-              <div className="pb-6 border-b border-border">
-                <h1 className="text-4xl md:text-5xl font-black text-foreground uppercase tracking-tighter leading-none mb-4">
-                  Secure <span className="text-primary">Checkout</span>
-                </h1>
-                <p className="text-muted-foreground font-black text-xs uppercase tracking-[0.2em]">নিরাপদ চেকআউট ও ডেলিভারি</p>
+              <div className="pb-6 border-b border-border flex justify-between items-end">
+                <div>
+                  <h1 className="text-4xl md:text-5xl font-black text-foreground uppercase tracking-tighter leading-none mb-4">
+                    Secure <span className="text-primary">Checkout</span>
+                  </h1>
+                  <p className="text-muted-foreground font-black text-xs uppercase tracking-[0.2em]">নিরাপদ চেকআউট ও ডেলিভারি</p>
+                </div>
+                {!user && (
+                  <Button 
+                    variant="ghost" 
+                    onClick={() => router.push('/login')}
+                    className="text-[10px] font-black uppercase text-primary tracking-widest hover:bg-primary/5 h-10 px-4 rounded-xl"
+                  >
+                    Already have an account? Login
+                  </Button>
+                )}
               </div>
 
               <Card className="border-none shadow-2xl shadow-primary/5 rounded-[2.5rem] overflow-hidden bg-card">

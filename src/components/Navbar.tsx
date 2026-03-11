@@ -1,13 +1,15 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Search, Menu, Cpu, Moon, Sun, X } from 'lucide-react';
+import { Search, Menu, Cpu, Moon, Sun, X, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
+import { Separator } from '@/components/ui/separator';
 import CartDrawer from './CartDrawer';
-import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { useTheme } from './ThemeProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -18,6 +20,7 @@ export default function Navbar() {
   const db = useFirestore();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user } = useUser();
   
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
 
@@ -102,6 +105,13 @@ export default function Navbar() {
             {isSearchOpen ? <X className="w-4 h-4 text-foreground" /> : <Search className="w-4 h-4 text-foreground" />}
           </Button>
 
+          <Link href={user ? '/account' : '/login'}>
+            <Button variant="ghost" size="icon" className="hover:bg-muted rounded-full group relative">
+              <User className={`w-5 h-5 ${user ? 'text-primary' : 'text-foreground'}`} />
+              {user && <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-emerald-500 rounded-full border border-background"></span>}
+            </Button>
+          </Link>
+
           <CartDrawer />
 
           <Sheet>
@@ -110,7 +120,7 @@ export default function Navbar() {
                 <Menu className="w-5 h-5 text-foreground" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-background border-l border-border w-[280px] flex flex-col">
+            <SheetContent side="right" className="bg-background border-l border-border w-[280px] flex flex-col p-8">
               <SheetHeader className="mb-8">
                 <SheetTitle className="text-primary font-black text-xl text-left uppercase tracking-tighter">Store Menu</SheetTitle>
               </SheetHeader>
@@ -127,6 +137,12 @@ export default function Navbar() {
                     </Link>
                   </SheetClose>
                 ))}
+                <Separator className="my-4" />
+                <SheetClose asChild>
+                  <Link href={user ? '/account' : '/login'} className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground flex items-center gap-3">
+                    <User className="w-4 h-4" /> {user ? 'My Profile' : 'Login / Signup'}
+                  </Link>
+                </SheetClose>
               </div>
               
               <div className="mt-auto pt-6 border-t border-border flex flex-col gap-4">
