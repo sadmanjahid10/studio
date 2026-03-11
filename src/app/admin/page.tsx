@@ -285,10 +285,10 @@ export default function AdminPage() {
           </CardHeader>
           <CardContent className="p-10">
             <form onSubmit={handleLogin} className="space-y-6">
-              <Input 
+              <input 
                 type="password" 
                 maxLength={4} 
-                className="text-center text-4xl font-black tracking-[1em] h-20 rounded-2xl bg-muted/50 border-none" 
+                className="w-full text-center text-4xl font-black tracking-[1em] h-20 rounded-2xl bg-muted/50 border-none outline-none focus:ring-2 focus:ring-primary/20" 
                 value={pin} 
                 onChange={(e) => setPin(e.target.value)} 
                 autoFocus 
@@ -383,21 +383,26 @@ export default function AdminPage() {
                   <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="h-12 rounded-xl" />
                 </div>
 
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Category</Label>
+                  <Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val})}>
+                    <SelectTrigger className="h-12 rounded-xl">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Category</Label>
-                    <Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val})}>
-                      <SelectTrigger className="h-12 rounded-xl">
-                        <SelectValue placeholder="Select" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Sale Price</Label>
                     <Input type="number" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="h-12 rounded-xl font-black text-primary" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Old Price (Regular)</Label>
+                    <Input type="number" value={formData.originalPrice} onChange={(e) => setFormData({...formData, originalPrice: e.target.value})} className="h-12 rounded-xl font-bold text-muted-foreground/60 line-through" />
                   </div>
                 </div>
 
@@ -479,7 +484,12 @@ export default function AdminPage() {
                           <span className="font-bold text-sm uppercase tracking-tight">{p.name}</span>
                           {p.isFlashSale && <Badge className="bg-amber-500 text-white text-[8px] h-4 uppercase px-1">Flash</Badge>}
                         </div>
-                        <p className="text-xs font-black text-primary mt-1">৳ {p.price.toLocaleString()}</p>
+                        <div className="flex items-center gap-2 mt-1">
+                          <p className="text-xs font-black text-primary">৳ {p.price.toLocaleString()}</p>
+                          {p.originalPrice && (
+                            <p className="text-[10px] font-bold text-muted-foreground/50 line-through">৳ {p.originalPrice.toLocaleString()}</p>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <div className="flex gap-2">
@@ -760,7 +770,7 @@ export default function AdminPage() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase text-muted-foreground">Access PIN (4 Digits)</Label>
-                    <Input type="password" maxLength={4} value={moderatorFormData.pin} onChange={(e) => setModeratorFormData({...moderatorFormData, pin: e.target.value})} className="h-12 rounded-xl text-2xl font-black tracking-widest text-center" />
+                    <input type="password" maxLength={4} value={moderatorFormData.pin} onChange={(e) => setModeratorFormData({...moderatorFormData, pin: e.target.value})} className="w-full h-12 rounded-xl text-2xl font-black tracking-widest text-center bg-muted/50 border-none outline-none focus:ring-2 focus:ring-primary/20" />
                   </div>
                   <Button onClick={() => {
                     if(!moderatorFormData.name || moderatorFormData.pin.length !== 4) return;
@@ -799,4 +809,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
