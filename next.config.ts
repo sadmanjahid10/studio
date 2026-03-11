@@ -68,6 +68,18 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'nagad.com.bd',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'bkash.com',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };

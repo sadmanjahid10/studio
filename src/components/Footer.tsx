@@ -140,7 +140,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Improved Payment Methods Section */}
+        {/* Improved Payment Methods Section - Styled to match the requested image */}
         <div className="border-t border-slate-100 dark:border-border py-12 flex flex-col items-center gap-10 bg-muted/5 rounded-[2.5rem] mb-10 overflow-hidden relative group">
           <button 
             onClick={scrollToTop}
