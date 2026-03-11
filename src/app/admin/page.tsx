@@ -162,6 +162,50 @@ export default function AdminPage() {
     }
   }, [settings]);
 
+  /**
+   * Automatic Image Optimization Utility
+   * Resizes image and converts to WebP for maximum performance
+   */
+  const optimizeImage = (file: File, maxWidth = 1200, maxHeight = 1200, quality = 0.75): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target?.result as string;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          // Preserve aspect ratio
+          if (width > height) {
+            if (width > maxWidth) {
+              height *= maxWidth / width;
+              width = maxWidth;
+            }
+          } else {
+            if (height > maxHeight) {
+              width *= maxHeight / height;
+              height = maxHeight;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, width, height);
+          
+          // Convert to WebP format with specified quality
+          const optimizedBase64 = canvas.toDataURL('image/webp', quality);
+          resolve(optimizedBase64);
+        };
+        img.onerror = reject;
+      };
+      reader.onerror = reject;
+    });
+  };
+
   // Auto-calculate price when discount % is changed
   useEffect(() => {
     if (formData.isFlashSale && formData.discountPercentage && formData.originalPrice) {
@@ -279,36 +323,39 @@ export default function AdminPage() {
     toast({ title: "Brand Added", description: "Brand will now appear in the showcase." });
   };
 
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setSiteSettings({ ...siteSettings, logoUrl: reader.result as string });
-    };
-    reader.readAsDataURL(file);
+    try {
+      const optimized = await optimizeImage(file, 400, 400);
+      setSiteSettings({ ...siteSettings, logoUrl: optimized });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    }
   };
 
-  const handleBrandLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBrandLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setBrandFormData({ ...brandFormData, logoUrl: reader.result as string });
-    };
-    reader.readAsDataURL(file);
+    try {
+      const optimized = await optimizeImage(file, 600, 300);
+      setBrandFormData({ ...brandFormData, logoUrl: optimized });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    }
   };
 
-  const handleProductImageUpload = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleProductImageUpload = async (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
+    try {
+      const optimized = await optimizeImage(file, 1000, 1000);
       const newUrls = [...formData.imageUrls];
-      newUrls[index] = reader.result as string;
+      newUrls[index] = optimized;
       setFormData({ ...formData, imageUrls: newUrls });
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    }
   };
 
   const handleSaveProduct = () => {
@@ -364,6 +411,17 @@ export default function AdminPage() {
       imageUrl: banner.imageUrl
     });
     window.scrollTo({ top: 200, behavior: 'smooth' });
+  };
+
+  const handleBannerImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const optimized = await optimizeImage(file, 1920, 1080);
+      setBannerFormData({ ...bannerFormData, imageUrl: optimized });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    }
   };
 
   // Filter & Sort Orders
@@ -692,7 +750,7 @@ export default function AdminPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Visual Assets (4 Max)</Label>
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Visual Assets (4 Max - Optimized to WebP)</Label>
                     <div className="grid grid-cols-4 gap-2">
                       {formData.imageUrls.map((url, i) => (
                         <div key={i} className="aspect-square relative bg-muted/20 rounded-xl border-2 border-dashed border-border flex items-center justify-center overflow-hidden group">
@@ -743,7 +801,7 @@ export default function AdminPage() {
                 <Card className="rounded-[2.5rem] overflow-hidden border-border shadow-sm sticky top-24">
                   <CardHeader className="bg-muted/30 border-b p-8">
                     <CardTitle className="text-xl font-black uppercase">{bannerEditingId ? 'Edit Banner' : 'Banner Studio'}</CardTitle>
-                    <CardDescription>Upload multiple banners for the home slider.</CardDescription>
+                    <CardDescription>Upload multiple banners for the home slider. Automatically optimized.</CardDescription>
                   </CardHeader>
                   <CardContent className="p-8 space-y-6">
                     <div className="aspect-video relative bg-muted/10 border-2 border-dashed border-border rounded-2xl flex items-center justify-center overflow-hidden group">
@@ -763,7 +821,7 @@ export default function AdminPage() {
                         <label className="cursor-pointer text-center flex flex-col items-center gap-2 p-4">
                           <ImageIcon className="w-10 h-10 text-muted-foreground/30" />
                           <span className="text-[10px] font-black uppercase text-muted-foreground">Select Banner Image</span>
-                          <input type="file" className="hidden" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if(f){ const r = new FileReader(); r.onloadend = () => setBannerFormData({...bannerFormData, imageUrl: r.result as string}); r.readAsDataURL(f); }}}/>
+                          <input type="file" className="hidden" accept="image/*" onChange={handleBannerImageUpload}/>
                         </label>
                       )}
                     </div>
