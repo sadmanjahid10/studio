@@ -139,7 +139,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* High Fidelity Payment Methods Section - Recreating the user's provided image */}
+        {/* WE ACCEPT PAYMENTS SECTION - EXACT RECREATION OF USER IMAGE */}
         <div className="border-t border-slate-100 dark:border-border py-16 flex flex-col items-center bg-black rounded-[3rem] mb-12 shadow-2xl relative overflow-hidden group">
           <button 
             onClick={scrollToTop}
@@ -148,43 +148,40 @@ export default function Footer() {
             <ChevronUp className="w-4 h-4" />
           </button>
           
-          <div className="text-center space-y-4 mb-12">
+          <div className="text-center space-y-6 mb-12 relative w-full px-4">
             <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
               WE ACCEPT <span className="text-[#f1a21e]">PAYMENTS</span>
             </h3>
-            <div className="flex items-center justify-center gap-2">
-              <div className="w-16 h-0.5 bg-white/10"></div>
-              <div className="flex gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-[#00d4ff]"></div>
-                <div className="w-2 h-2 rounded-full bg-[#ed1c24]"></div>
-                <div className="w-2 h-2 rounded-full bg-[#e2136e]"></div>
-              </div>
-              <div className="w-16 h-0.5 bg-white/10"></div>
+            <div className="flex flex-col items-center gap-1">
+              <div className="w-full max-w-[400px] h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+              <div className="w-16 h-[3px] bg-[#f1a21e] rounded-full"></div>
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-center items-center gap-4 md:gap-8 px-4">
+          <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 px-4">
             {/* Visa Card */}
-            <div className="w-28 h-20 md:w-44 md:h-32 bg-white rounded-3xl shadow-[0_15px_40px_-10px_rgba(255,255,255,0.2)] flex items-center justify-center p-6 border border-white/10 hover:scale-110 transition-transform overflow-hidden relative group/card">
-              <img 
-                src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Visa_2021.svg/1200px-Visa_2021.svg.png" 
-                alt="Visa" 
-                className="max-h-full w-full object-contain" 
-              />
+            <div className="w-28 h-20 md:w-44 md:h-32 bg-white rounded-2xl md:rounded-3xl shadow-[0_15px_40px_-10px_rgba(241,162,30,0.5)] flex flex-col items-center justify-center p-4 hover:scale-110 transition-transform overflow-hidden relative border border-white/10">
+              <div className="absolute top-0 left-0 w-full h-[40%] bg-gradient-to-b from-[#0066b2] to-[#005596]"></div>
+              <div className="relative z-10 w-full flex justify-center mt-2">
+                <img 
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Visa_2021.svg/1200px-Visa_2021.svg.png" 
+                  alt="Visa" 
+                  className="max-h-12 w-full object-contain" 
+                />
+              </div>
             </div>
             
             {/* Mastercard Card */}
-            <div className="w-28 h-20 md:w-44 md:h-32 bg-[#00d4ff] rounded-3xl shadow-[0_15px_40px_-10px_rgba(0,212,255,0.4)] flex items-center justify-center p-6 hover:scale-110 transition-transform overflow-hidden relative border border-white/10 group/card">
+            <div className="w-28 h-20 md:w-44 md:h-32 bg-gradient-to-br from-[#00d4ff] to-[#0088cc] rounded-2xl md:rounded-3xl shadow-[0_15px_40px_-10px_rgba(0,212,255,0.6)] flex items-center justify-center p-6 hover:scale-110 transition-transform overflow-hidden relative border border-white/10">
               <img 
                 src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1200px-Mastercard-logo.svg.png" 
                 alt="Mastercard" 
                 className="max-h-full w-full object-contain" 
               />
-              <div className="absolute inset-0 bg-white/5 opacity-0 group-hover/card:opacity-100 transition-opacity"></div>
             </div>
             
             {/* Nagad Card */}
-            <div className="w-28 h-20 md:w-44 md:h-32 bg-[#ed1c24] rounded-3xl shadow-[0_15px_40px_-10px_rgba(237,28,36,0.4)] flex items-center justify-center p-6 hover:scale-110 transition-transform overflow-hidden border border-white/10 group/card">
+            <div className="w-28 h-20 md:w-44 md:h-32 bg-[#ed1c24] rounded-2xl md:rounded-3xl shadow-[0_15px_40px_-10px_rgba(237,28,36,0.6)] flex items-center justify-center p-6 hover:scale-110 transition-transform overflow-hidden border border-white/10">
               <img 
                 src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Nagad_Logo.svg/1200px-Nagad_Logo.svg.png" 
                 alt="Nagad" 
@@ -193,7 +190,7 @@ export default function Footer() {
             </div>
             
             {/* Rocket Card */}
-            <div className="w-28 h-20 md:w-44 md:h-32 bg-[#8c3494] rounded-3xl shadow-[0_15px_40px_-10px_rgba(140,52,148,0.4)] flex items-center justify-center p-6 hover:scale-110 transition-transform overflow-hidden border border-white/10 group/card">
+            <div className="w-28 h-20 md:w-44 md:h-32 bg-[#8c3494] rounded-2xl md:rounded-3xl shadow-[0_15px_40px_-10px_rgba(140,52,148,0.6)] flex items-center justify-center p-6 hover:scale-110 transition-transform overflow-hidden border border-white/10">
               <img 
                 src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Dutch-Bangla_Bank_Logo.svg/1200px-Dutch-Bangla_Bank_Logo.svg.png" 
                 alt="Rocket" 
@@ -202,17 +199,18 @@ export default function Footer() {
             </div>
 
             {/* aamarPay Card */}
-            <div className="w-28 h-20 md:w-44 md:h-32 bg-slate-900 rounded-3xl shadow-[0_15px_40px_-10px_rgba(255,255,255,0.1)] flex flex-col items-center justify-center p-4 hover:scale-110 transition-transform border border-white/10 overflow-hidden relative group/card">
-              <span className="text-[8px] md:text-[10px] text-white/50 font-black uppercase tracking-[0.2em] mb-2">Verified By</span>
+            <div className="w-28 h-20 md:w-44 md:h-32 bg-black rounded-2xl md:rounded-3xl shadow-[0_15px_40px_-10px_rgba(241,162,30,0.4)] flex flex-col items-center justify-center p-4 hover:scale-110 transition-transform border border-white/10 overflow-hidden">
+              <span className="text-[8px] md:text-[10px] text-white font-bold uppercase tracking-widest mb-1">Verified By</span>
               <img 
                 src="https://www.aamarpay.com/images/logo.png" 
                 alt="aamarPay" 
                 className="max-h-12 w-full object-contain" 
               />
+              <span className="text-[7px] md:text-[8px] text-white/60 font-medium uppercase mt-1">empowering your business</span>
             </div>
 
             {/* bKash Card */}
-            <div className="w-28 h-20 md:w-44 md:h-32 bg-[#e2136e] rounded-3xl shadow-[0_15px_40px_-10px_rgba(226,19,110,0.4)] flex items-center justify-center p-6 hover:scale-110 transition-transform overflow-hidden border border-white/10 group/card">
+            <div className="w-28 h-20 md:w-44 md:h-32 bg-[#e2136e] rounded-2xl md:rounded-3xl shadow-[0_15px_40px_-10px_rgba(226,19,110,0.6)] flex items-center justify-center p-6 hover:scale-110 transition-transform overflow-hidden border border-white/10">
               <img 
                 src="https://upload.wikimedia.org/wikipedia/en/thumb/8/8b/Bkash_Logo.svg/1200px-Bkash_Logo.svg.png" 
                 alt="bKash" 
@@ -221,13 +219,16 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="mt-16 w-full max-w-2xl px-8">
-            <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent w-full"></div>
-            <div className="flex justify-center gap-8 mt-8 opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700">
-               <div className="text-[10px] font-black text-white uppercase tracking-[0.3em]">PCI DSS Certified</div>
-               <div className="text-[10px] font-black text-white uppercase tracking-[0.3em]">Secure 256-Bit SSL</div>
-               <div className="text-[10px] font-black text-white uppercase tracking-[0.3em]">3D Secure Verified</div>
+          <div className="mt-16 w-full flex flex-col items-center gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-[#0066b2]"></div>
+              <div className="w-2 h-2 rounded-full bg-[#00d4ff]"></div>
+              <div className="w-2 h-2 rounded-full bg-[#ed1c24]"></div>
+              <div className="w-2 h-2 rounded-full bg-[#8c3494]"></div>
+              <div className="w-2 h-2 rounded-full bg-[#f1a21e]"></div>
+              <div className="w-2 h-2 rounded-full bg-[#e2136e]"></div>
             </div>
+            <div className="h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent w-full max-w-4xl"></div>
           </div>
         </div>
 
