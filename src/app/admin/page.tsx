@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -304,7 +303,7 @@ export default function AdminPage() {
   if (!isAuthorized) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background p-6">
-        <Card className="w-full max-w-sm border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
+        <Card className="w-full max-sm border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
           <CardHeader className="text-center pt-10">
             <div className="mx-auto mb-6">
               {siteSettings.logoUrl ? (
@@ -430,13 +429,13 @@ export default function AdminPage() {
             <div className="lg:col-span-8">
               <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
                 <h3 className="text-xl font-black uppercase mb-6">Showcased Brands</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
                   {brands?.map(brand => (
-                    <div key={brand.id} className="relative group p-4 bg-muted/10 rounded-2xl border border-transparent hover:border-primary/20 transition-all flex flex-col items-center gap-3">
-                      <div className="h-16 flex items-center justify-center">
+                    <div key={brand.id} className="relative group p-6 bg-muted/10 rounded-2xl border border-transparent hover:border-primary/20 transition-all flex flex-col items-center gap-4">
+                      <div className="h-24 flex items-center justify-center">
                         <img src={brand.logoUrl} alt={brand.name} className="max-h-full max-w-full object-contain grayscale group-hover:grayscale-0 transition-all" />
                       </div>
-                      <span className="text-[10px] font-bold uppercase text-muted-foreground">{brand.name}</span>
+                      <span className="text-xs font-bold uppercase text-muted-foreground">{brand.name}</span>
                       <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', brand.id))} className="absolute -top-2 -right-2 w-8 h-8 bg-red-500 text-white hover:bg-red-600 rounded-full opacity-0 group-hover:opacity-100 transition-all shadow-lg"><Trash2 className="w-3.5 h-3.5" /></Button>
                     </div>
                   ))}
