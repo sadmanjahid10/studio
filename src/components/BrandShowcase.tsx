@@ -18,7 +18,7 @@ export default function BrandShowcase() {
 
   if (isLoading) {
     return (
-      <div className="bg-muted/30 py-16 border-y border-border flex items-center justify-center">
+      <div className="bg-muted/30 py-12 border-y border-border flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary/30" />
       </div>
     );
@@ -29,10 +29,10 @@ export default function BrandShowcase() {
   }
 
   return (
-    <div className="bg-muted/10 py-12 md:py-16 border-y border-border overflow-hidden">
-      <div className="container mx-auto px-4 text-center mb-8">
-        <p className="text-[10px] font-black uppercase tracking-[0.5em] text-primary mb-2">Authorised Retailer</p>
-        <h3 className="text-xl md:text-3xl font-black uppercase tracking-tight">World Class <span className="text-primary">Brands</span></h3>
+    <div className="bg-muted/5 py-8 md:py-12 border-y border-border overflow-hidden">
+      <div className="container mx-auto px-4 text-center mb-6">
+        <p className="text-[9px] font-black uppercase tracking-[0.4em] text-primary mb-1">Authorised Retailer</p>
+        <h3 className="text-lg md:text-2xl font-black uppercase tracking-tight">World Class <span className="text-primary">Brands</span></h3>
       </div>
       
       <div className="container mx-auto px-4">
@@ -44,17 +44,15 @@ export default function BrandShowcase() {
           }}
           className="w-full"
         >
-          <CarouselContent className="-ml-4 md:-ml-8">
+          <CarouselContent className="-ml-2 md:-ml-4">
             {brands.sort((a, b) => (a.order || 0) - (b.order || 0)).map((brand) => (
-              <CarouselItem key={brand.id} className="pl-4 md:pl-8 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5">
-                {/* Updated height to make boxes smaller as requested */}
-                <div className="flex items-center justify-center p-4 h-24 md:h-32 transition-all duration-500 bg-white dark:bg-card rounded-2xl border border-border shadow-sm hover:shadow-lg hover:shadow-primary/5 hover:scale-105 active:scale-95 cursor-pointer group overflow-hidden relative">
+              <CarouselItem key={brand.id} className="pl-2 md:pl-4 basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5">
+                <div className="flex items-center justify-center p-2 h-20 md:h-24 transition-all duration-500 bg-white dark:bg-card rounded-xl border border-border shadow-sm hover:shadow-md hover:shadow-primary/5 hover:scale-105 active:scale-95 cursor-pointer group overflow-hidden relative">
                   <img
                     src={brand.logoUrl}
                     alt={brand.name}
-                    className="max-h-[75%] max-w-[85%] object-contain p-1 relative z-10"
+                    className="max-h-[85%] max-w-[90%] object-contain p-0.5 relative z-10"
                   />
-                  {/* Subtle background glow on hover */}
                   <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
               </CarouselItem>

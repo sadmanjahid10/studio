@@ -139,7 +139,6 @@ export default function AdminPage() {
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          // Changed to image/png to support transparency as requested
           const dataUrl = canvas.toDataURL('image/png');
           resolve(dataUrl);
         };
@@ -423,7 +422,6 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="inventory" className="grid grid-cols-1 lg:grid-cols-12 gap-10 animate-in fade-in duration-500">
-          {/* Product Form */}
           <div className="lg:col-span-5 space-y-6">
             <Card className="rounded-[2.5rem] shadow-sm overflow-hidden border-border sticky top-28">
               <CardHeader className="bg-muted/30 border-b p-8">
@@ -539,7 +537,6 @@ export default function AdminPage() {
             </Card>
           </div>
 
-          {/* Product List */}
           <div className="lg:col-span-7 space-y-6">
             <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
               <div className="flex justify-between items-center mb-8">
@@ -671,7 +668,7 @@ export default function AdminPage() {
             <h3 className="text-xl font-black uppercase tracking-tight flex items-center gap-3">
               Fulfillment <Badge className="bg-primary/10 text-primary border-none">{filteredOrders.length}</Badge>
             </h3>
-            <div className="flex gap-3 w-full md:w-auto">
+            <div className="flex gap-3 w-full md:auto">
               <div className="relative w-full md:w-64">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input placeholder="Find order..." className="h-11 pl-12 rounded-xl" value={orderSearchTerm} onChange={(e) => setOrderSearchTerm(e.target.value)} />
@@ -821,7 +818,6 @@ export default function AdminPage() {
               </div>
             </Card>
 
-            {/* Popup Ad Manager */}
             <Card className="rounded-[2.5rem] p-10 space-y-8 shadow-sm border-primary/20 bg-primary/5">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-primary/10 rounded-xl text-primary"><Bell className="w-5 h-5" /></div>
@@ -872,7 +868,6 @@ export default function AdminPage() {
               </div>
             </Card>
 
-            {/* Partner Brands Manager */}
             <Card className="rounded-[2.5rem] p-10 space-y-8 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-primary/10 rounded-xl text-primary"><Award className="w-5 h-5" /></div>
@@ -893,7 +888,6 @@ export default function AdminPage() {
                     toast({ title: "Brand Added" });
                   }} className="h-11 rounded-xl">Add to Showcase</Button>
                 </div>
-                {/* Updated smaller box size for brand items */}
                 <div className="grid grid-cols-2 gap-3 max-h-60 overflow-y-auto no-scrollbar">
                   {brands?.map(b => (
                     <div key={b.id} className="p-2 h-16 rounded-xl border border-border flex items-center justify-between bg-card group relative overflow-hidden">
