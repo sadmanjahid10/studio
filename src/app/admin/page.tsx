@@ -112,7 +112,7 @@ export default function AdminPage() {
   const monthlyStatsRef = useMemoFirebase(() => thisMonthStr ? doc(db, 'stats', 'visitors', 'monthly', thisMonthStr) : null, [db, thisMonthStr]);
   const { data: monthlyStats } = useDoc(monthlyStatsRef);
 
-  // Image Compression Helper
+  // Image Compression Helper - Now outputs PNG by default for transparency
   const compressImage = async (file: File, targetWidth = 800): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -139,7 +139,8 @@ export default function AdminPage() {
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          // Changed to image/png to support transparency as requested
+          const dataUrl = canvas.toDataURL('image/png');
           resolve(dataUrl);
         };
       };
@@ -257,7 +258,7 @@ export default function AdminPage() {
       } else if (target === 'popup') {
         setPopupData({ ...popupData, imageUrl: compressed });
       }
-      toast({ title: "Success", description: "Image optimized and ready." });
+      toast({ title: "Success", description: "Image optimized as PNG." });
     } catch (err) {
       toast({ variant: "destructive", title: "Error", description: "Failed to process image." });
     }
@@ -892,12 +893,13 @@ export default function AdminPage() {
                     toast({ title: "Brand Added" });
                   }} className="h-11 rounded-xl">Add to Showcase</Button>
                 </div>
-                <div className="grid grid-cols-2 gap-4 max-h-60 overflow-y-auto no-scrollbar">
+                {/* Updated smaller box size for brand items */}
+                <div className="grid grid-cols-2 gap-3 max-h-60 overflow-y-auto no-scrollbar">
                   {brands?.map(b => (
-                    <div key={b.id} className="p-4 rounded-2xl border border-border flex items-center justify-between bg-card group">
-                      <img src={b.logoUrl} className="h-8 object-contain" alt={b.name} />
-                      <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all">
-                        <Trash2 className="w-4 h-4" />
+                    <div key={b.id} className="p-2 h-16 rounded-xl border border-border flex items-center justify-between bg-card group relative overflow-hidden">
+                      <img src={b.logoUrl} className="h-full max-w-[70%] object-contain" alt={b.name} />
+                      <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all absolute right-2">
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   ))}
