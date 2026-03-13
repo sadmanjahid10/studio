@@ -147,6 +147,16 @@
         "adminPin": { "type": "string" }
       }
     },
+    "PopupAd": {
+      "title": "PopupAd",
+      "type": "object",
+      "properties": {
+        "imageUrl": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "link": { "type": "string" },
+        "displayTime": { "type": "number", "description": "Duration in seconds to show before auto-close (0 for manual)." }
+      }
+    },
     "Banner": {
       "title": "Banner",
       "type": "object",
@@ -248,6 +258,10 @@
     "/settings/{settingId}": {
       "schema": { "$ref": "#/backend/entities/SiteSettings" },
       "description": "Stores site-wide settings like logo and footer info."
+    },
+    "/settings/popup": {
+      "schema": { "$ref": "#/backend/entities/PopupAd" },
+      "description": "Stores popup advertisement settings."
     },
     "/banners/{bannerId}": {
       "schema": { "$ref": "#/backend/entities/Banner" },

@@ -13,6 +13,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import MessengerButton from "@/components/MessengerButton";
 import VisitorTracker from "@/components/VisitorTracker";
+import PopupAd from "@/components/PopupAd";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -79,6 +80,7 @@ export default function RootLayout({
           <FirebaseClientProvider>
             <CartProvider>
               <VisitorTracker />
+              <PopupAd />
               <DynamicThemeListener />
               <Navbar />
               <AgeVerificationModal />

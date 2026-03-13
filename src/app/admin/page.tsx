@@ -28,7 +28,8 @@ import {
   Copy,
   CheckCircle2,
   ChevronRight,
-  ChevronDown
+  ChevronDown,
+  Bell
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -90,6 +91,9 @@ export default function AdminPage() {
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
+  const popupSettingsRef = useMemoFirebase(() => doc(db, 'settings', 'popup'), [db]);
+  const { data: popupSettings } = useDoc(popupSettingsRef);
+
   // Stats Data
   const [todayStr, setTodayStr] = useState('');
   const [thisMonthStr, setThisMonthStr] = useState('');
@@ -106,7 +110,7 @@ export default function AdminPage() {
   const { data: monthlyStats } = useDoc(monthlyStatsRef);
 
   // Image Compression Helper
-  const compressImage = async (file: File): Promise<string> => {
+  const compressImage = async (file: File, targetWidth = 800): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
@@ -117,23 +121,22 @@ export default function AdminPage() {
           const canvas = document.createElement('canvas');
           let width = img.width;
           let height = img.height;
-          const maxDim = 800;
           if (width > height) {
-            if (width > maxDim) {
-              height *= maxDim / width;
-              width = maxDim;
+            if (width > targetWidth) {
+              height *= targetWidth / width;
+              width = targetWidth;
             }
           } else {
-            if (height > maxDim) {
-              width *= maxDim / height;
-              height = maxDim;
+            if (height > targetWidth) {
+              width *= targetWidth / height;
+              height = targetWidth;
             }
           }
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8); // Aiming for ~200KB
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
           resolve(dataUrl);
         };
       };
@@ -178,6 +181,13 @@ export default function AdminPage() {
     adminPin: '1234'
   });
 
+  const [popupData, setPopupData] = useState({
+    imageUrl: '',
+    isActive: false,
+    link: '',
+    displayTime: 5
+  });
+
   useEffect(() => {
     if (settings) {
       setSiteSettings({
@@ -195,6 +205,17 @@ export default function AdminPage() {
       });
     }
   }, [settings]);
+
+  useEffect(() => {
+    if (popupSettings) {
+      setPopupData({
+        imageUrl: popupSettings.imageUrl || '',
+        isActive: popupSettings.isActive ?? false,
+        link: popupSettings.link || '',
+        displayTime: popupSettings.displayTime || 5
+      });
+    }
+  }, [popupSettings]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -214,7 +235,7 @@ export default function AdminPage() {
     if (!file) return;
     try {
       toast({ title: "Optimizing...", description: "Please wait while we process the image." });
-      const compressed = await compressImage(file);
+      const compressed = await compressImage(file, target === 'popup' ? 1000 : 800);
       if (target === 'product' && typeof index === 'number') {
         const newUrls = [...formData.imageUrls];
         newUrls[index] = compressed;
@@ -227,6 +248,8 @@ export default function AdminPage() {
         setSiteSettings({ ...siteSettings, logoUrl: compressed });
       } else if (target === 'favicon') {
         setSiteSettings({ ...siteSettings, faviconUrl: compressed });
+      } else if (target === 'popup') {
+        setPopupData({ ...popupData, imageUrl: compressed });
       }
       toast({ title: "Success", description: "Image optimized and ready." });
     } catch (err) {
@@ -788,6 +811,57 @@ export default function AdminPage() {
                   setDocumentNonBlocking(settingsRef, siteSettings, { merge: true });
                   toast({ title: "Identity Updated" });
                 }} className="w-full h-16 rounded-2xl font-black uppercase shadow-xl">Apply Changes</Button>
+              </div>
+            </Card>
+
+            {/* Popup Ad Manager */}
+            <Card className="rounded-[2.5rem] p-10 space-y-8 shadow-sm border-primary/20 bg-primary/5">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-xl text-primary"><Bell className="w-5 h-5" /></div>
+                <h3 className="text-xl font-black uppercase tracking-tight">Popup Ad (Entry)</h3>
+              </div>
+              <div className="space-y-6">
+                 <div className="flex items-center justify-between p-4 bg-background rounded-2xl border border-border">
+                  <Label className="text-[10px] font-black uppercase tracking-widest">Active Status</Label>
+                  <Switch checked={popupData.isActive} onCheckedChange={(val) => setPopupData({...popupData, isActive: val})} />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Popup Graphic</Label>
+                  <div className="aspect-video rounded-3xl border-2 border-dashed flex flex-col items-center justify-center p-4 bg-background relative group overflow-hidden">
+                    {popupData.imageUrl ? (
+                      <>
+                        <img src={popupData.imageUrl} className="max-w-full max-h-full object-contain" />
+                        <label className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center cursor-pointer text-white text-[8px] font-black uppercase tracking-widest">
+                          Change <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'popup')} />
+                        </label>
+                      </>
+                    ) : (
+                      <label className="cursor-pointer text-center p-4">
+                        <UploadCloud className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+                        <span className="text-[8px] font-black uppercase">Upload Ad Image</span>
+                        <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'popup')} />
+                      </label>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Target Link (Optional)</Label>
+                  <Input value={popupData.link} onChange={(e) => setPopupData({...popupData, link: e.target.value})} placeholder="https://..." className="h-12 rounded-xl" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Auto-Close Delay (Seconds)</Label>
+                  <Input type="number" value={popupData.displayTime} onChange={(e) => setPopupData({...popupData, displayTime: Number(e.target.value)})} className="h-12 rounded-xl" />
+                </div>
+
+                <Button onClick={() => {
+                  setDocumentNonBlocking(popupSettingsRef, popupData, { merge: true });
+                  toast({ title: "Popup Config Updated" });
+                }} className="w-full h-16 rounded-2xl font-black bg-primary text-white uppercase shadow-xl tracking-widest text-xs">
+                  Save Popup Settings
+                </Button>
               </div>
             </Card>
 
