@@ -6,21 +6,28 @@ import HeroBanner from '@/components/HeroBanner';
 import ProductGrid from '@/components/ProductGrid';
 import BrandShowcase from '@/components/BrandShowcase';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LayoutGrid, Package, Zap, ArrowRight } from 'lucide-react';
+import { LayoutGrid, Package, Zap, ArrowRight, ChevronRight } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useSearchParams } from 'next/navigation';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
 
 function HomeContent() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get('category') || 'All';
+  const subCategoryParam = searchParams.get('subcategory') || 'All';
+  
   const [activeCategory, setActiveCategory] = useState(categoryParam);
+  const [activeSubCategory, setActiveSubCategory] = useState(subCategoryParam);
   
   const db = useFirestore();
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categoriesData } = useCollection(categoriesRef);
+
+  const subCategoriesRef = useMemoFirebase(() => collection(db, 'subcategories'), [db]);
+  const { data: subCategoriesData } = useCollection(subCategoriesRef);
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: allProducts } = useCollection(productsRef);
@@ -32,10 +39,20 @@ function HomeContent() {
     ...categoriesData
   ] : [{ id: 'all', name: 'All' }];
 
+  const currentCategory = categoriesData?.find(c => c.name === activeCategory);
+  const availableSubCategories = subCategoriesData?.filter(s => s.categoryId === currentCategory?.id) || [];
+
   // Sync state with URL search parameters
   useEffect(() => {
     setActiveCategory(categoryParam);
-  }, [categoryParam]);
+    setActiveSubCategory(subCategoryParam);
+  }, [categoryParam, subCategoryParam]);
+
+  const handleCategoryChange = (val: string) => {
+    setActiveCategory(val);
+    setActiveSubCategory('All');
+    // Update URL if needed, or rely on internal state
+  };
 
   return (
     <div className="flex flex-col bg-background">
@@ -84,41 +101,67 @@ function HomeContent() {
                 </h2>
                 <p className="text-muted-foreground text-sm font-medium">Browse our exclusive range of precision hardware.</p>
               </div>
-              
-              <div className="hidden md:flex items-center gap-2 text-muted-foreground">
-                <span className="text-[10px] font-black uppercase tracking-widest">Selected:</span>
-                <span className="text-[10px] font-black uppercase tracking-widest text-primary bg-primary/5 px-3 py-1 rounded-full border border-primary/10">{activeCategory}</span>
-              </div>
             </div>
             
-            <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
-              <TabsList className="bg-transparent h-auto p-0 flex flex-wrap w-full justify-start gap-2 md:gap-3">
-                {categories.map((cat) => (
-                  <TabsTrigger 
-                    key={cat.id} 
-                    value={cat.name}
-                    className="
-                      data-[state=active]:bg-primary data-[state=active]:text-primary-foreground 
-                      data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20
-                      bg-card border border-border font-bold 
-                      px-4 md:px-8 py-3 md:py-0 
-                      rounded-xl md:rounded-2xl 
-                      text-[10px] md:text-xs 
-                      transition-all flex items-center gap-2 
-                      whitespace-nowrap min-h-[48px] md:h-14 
-                      basis-[calc(33.333%-8px)] sm:basis-auto
-                      hover:border-primary/50 hover:bg-muted/50
-                    "
+            <div className="space-y-6">
+              <Tabs value={activeCategory} onValueChange={handleCategoryChange} className="w-full">
+                <TabsList className="bg-transparent h-auto p-0 flex flex-wrap w-full justify-start gap-2 md:gap-3">
+                  {categories.map((cat) => (
+                    <TabsTrigger 
+                      key={cat.id} 
+                      value={cat.name}
+                      className="
+                        data-[state=active]:bg-primary data-[state=active]:text-primary-foreground 
+                        data-[state=active]:shadow-lg data-[state=active]:shadow-primary/20
+                        bg-card border border-border font-bold 
+                        px-4 md:px-8 py-3 md:py-0 
+                        rounded-xl md:rounded-2xl 
+                        text-[10px] md:text-xs 
+                        transition-all flex items-center gap-2 
+                        whitespace-nowrap min-h-[48px] md:h-14 
+                        basis-[calc(33.333%-8px)] sm:basis-auto
+                        hover:border-primary/50 hover:bg-muted/50
+                      "
+                    >
+                      {cat.name === 'All' ? <LayoutGrid className="w-4 h-4" /> : <Package className="w-4 h-4" />}
+                      {cat.name}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+
+              {/* Sub-category chips */}
+              {availableSubCategories.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 animate-in fade-in slide-in-from-left-4 duration-500">
+                  <button
+                    onClick={() => setActiveSubCategory('All')}
+                    className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${
+                      activeSubCategory === 'All' 
+                        ? 'bg-primary text-white shadow-md' 
+                        : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+                    }`}
                   >
-                    {cat.name === 'All' ? <LayoutGrid className="w-4 h-4" /> : <Package className="w-4 h-4" />}
-                    {cat.name}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+                    All {activeCategory}
+                  </button>
+                  {availableSubCategories.map((sub) => (
+                    <button
+                      key={sub.id}
+                      onClick={() => setActiveSubCategory(sub.name)}
+                      className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${
+                        activeSubCategory === sub.name 
+                          ? 'bg-primary text-white shadow-md' 
+                          : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+                      }`}
+                    >
+                      {sub.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          <ProductGrid category={activeCategory} />
+          <ProductGrid category={activeCategory} subCategory={activeSubCategory} />
         </div>
       </div>
 

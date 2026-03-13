@@ -15,10 +15,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 interface ProductGridProps {
   category: string;
+  subCategory?: string;
   limitToId?: string; // Optional: Only show one specific product
 }
 
-export default function ProductGrid({ category, limitToId }: ProductGridProps) {
+export default function ProductGrid({ category, subCategory, limitToId }: ProductGridProps) {
   const { toast } = useToast();
   const db = useFirestore();
   const { addToCart } = useCart();
@@ -33,13 +34,14 @@ export default function ProductGrid({ category, limitToId }: ProductGridProps) {
     if (limitToId) return p.id === limitToId;
     
     const matchesCategory = category === 'All' ? true : p.category === category;
+    const matchesSubCategory = subCategory && subCategory !== 'All' ? p.subCategory === subCategory : true;
     const matchesSearch = searchQuery 
       ? p.name.toLowerCase().includes(searchQuery) || 
         p.category.toLowerCase().includes(searchQuery) ||
         p.description?.toLowerCase().includes(searchQuery)
       : true;
     
-    return matchesCategory && matchesSearch;
+    return matchesCategory && matchesSubCategory && matchesSearch;
   });
 
   const handleAddToCart = (e: React.MouseEvent, product: any) => {
@@ -71,7 +73,6 @@ export default function ProductGrid({ category, limitToId }: ProductGridProps) {
     router.push('/checkout');
   };
 
-  // Explicitly check if products is null (initial state) OR isLoading is true
   if (isLoading || products === null) {
     return (
       <div className="flex flex-col items-center justify-center py-24 w-full">
@@ -90,7 +91,7 @@ export default function ProductGrid({ category, limitToId }: ProductGridProps) {
         </div>
         <h3 className="text-xl font-black uppercase tracking-tight text-foreground">No matches found</h3>
         <p className="text-muted-foreground text-sm font-medium mt-2 max-w-xs mx-auto">
-          We couldn't find any items matching "{searchQuery || category}". Try adjusting your search or category.
+          We couldn't find any items matching your current filters.
         </p>
         <Button 
           variant="outline" 
@@ -152,7 +153,7 @@ export default function ProductGrid({ category, limitToId }: ProductGridProps) {
                 {product.name}
               </h3>
               <p className="text-muted-foreground text-[8px] md:text-[10px] font-bold uppercase tracking-widest mb-2 md:mb-3">
-                {product.category}
+                {product.category} {product.subCategory && `• ${product.subCategory}`}
               </p>
             </Link>
             

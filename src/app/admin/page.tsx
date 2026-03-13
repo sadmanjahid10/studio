@@ -26,7 +26,9 @@ import {
   BarChart3,
   Search,
   Copy,
-  CheckCircle2
+  CheckCircle2,
+  ChevronRight,
+  ChevronDown
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -72,6 +74,9 @@ export default function AdminPage() {
 
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categories, isLoading: categoriesLoading } = useCollection(categoriesRef);
+
+  const subCategoriesRef = useMemoFirebase(() => collection(db, 'subcategories'), [db]);
+  const { data: subCategories, isLoading: subCategoriesLoading } = useCollection(subCategoriesRef);
 
   const ordersRef = useMemoFirebase(() => collection(db, 'orders'), [db]);
   const { data: orders, isLoading: ordersLoading } = useCollection(ordersRef);
@@ -134,6 +139,7 @@ export default function AdminPage() {
   const [formData, setFormData] = useState({
     name: '',
     category: '',
+    subCategory: '',
     price: '',
     originalPrice: '',
     imageUrls: ['', '', '', ''],
@@ -145,6 +151,9 @@ export default function AdminPage() {
   });
 
   const [categoryName, setCategoryName] = useState('');
+  const [subCategoryName, setSubCategoryName] = useState('');
+  const [selectedCategoryIdForSub, setSelectedCategoryIdForSub] = useState('');
+  
   const [bannerFormData, setBannerFormData] = useState({ title: '', subtitle: '', imageUrl: '' });
   const [paymentFormData, setPaymentFormData] = useState({ name: '', logoUrl: '', bgColor: '#ffffff' });
   const [moderatorFormData, setModeratorFormData] = useState({ name: '', pin: '' });
@@ -223,6 +232,7 @@ export default function AdminPage() {
     const productData = {
       name: formData.name,
       category: formData.category,
+      subCategory: formData.subCategory,
       price: Number(formData.price),
       originalPrice: formData.originalPrice ? Number(formData.originalPrice) : null,
       imageUrls: formData.imageUrls.filter(u => u !== ''),
@@ -239,7 +249,7 @@ export default function AdminPage() {
       setDocumentNonBlocking(doc(db, 'products', newId), { ...productData, id: newId }, { merge: true });
     }
     setEditingId(null);
-    setFormData({ name: '', category: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true, applyDeliveryCharge: true, isFlashSale: false, discountPercentage: '' });
+    setFormData({ name: '', category: '', subCategory: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true, applyDeliveryCharge: true, isFlashSale: false, discountPercentage: '' });
     toast({ title: "Inventory Saved" });
   };
 
@@ -271,6 +281,8 @@ export default function AdminPage() {
     (orderStatusFilter === 'all' || o.status === orderStatusFilter) &&
     (o.customerInfo.name.toLowerCase().includes(orderSearchTerm.toLowerCase()) || o.customerInfo.phone.includes(orderSearchTerm))
   ).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) : [];
+
+  const activeSubCategories = subCategories?.filter(s => s.categoryId === categories?.find(c => c.name === formData.category)?.id) || [];
 
   if (!isAuthorized) {
     return (
@@ -383,16 +395,29 @@ export default function AdminPage() {
                   <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="h-12 rounded-xl" />
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Category</Label>
-                  <Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val})}>
-                    <SelectTrigger className="h-12 rounded-xl">
-                      <SelectValue placeholder="Select" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Main Category</Label>
+                    <Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val, subCategory: ''})}>
+                      <SelectTrigger className="h-12 rounded-xl">
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Sub Category</Label>
+                    <Select value={formData.subCategory} onValueChange={(val) => setFormData({...formData, subCategory: val})} disabled={!formData.category}>
+                      <SelectTrigger className="h-12 rounded-xl">
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {activeSubCategories.map(s => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -485,10 +510,8 @@ export default function AdminPage() {
                           {p.isFlashSale && <Badge className="bg-amber-500 text-white text-[8px] h-4 uppercase px-1">Flash</Badge>}
                         </div>
                         <div className="flex items-center gap-2 mt-1">
+                          <p className="text-[10px] font-black text-primary uppercase tracking-widest">{p.category} {p.subCategory && `> ${p.subCategory}`}</p>
                           <p className="text-xs font-black text-primary">৳ {p.price.toLocaleString()}</p>
-                          {p.originalPrice && (
-                            <p className="text-[10px] font-bold text-muted-foreground/50 line-through">৳ {p.originalPrice.toLocaleString()}</p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -498,6 +521,7 @@ export default function AdminPage() {
                         setFormData({
                           name: p.name,
                           category: p.category,
+                          subCategory: p.subCategory || '',
                           price: String(p.price),
                           originalPrice: p.originalPrice ? String(p.originalPrice) : '',
                           imageUrls: [...(p.imageUrls || []), '', '', ''].slice(0,4),
@@ -522,7 +546,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card className="rounded-[2rem] p-8 space-y-6 shadow-sm">
-                <h4 className="text-sm font-black uppercase tracking-widest text-muted-foreground">Quick Category</h4>
+                <h4 className="text-sm font-black uppercase tracking-widest text-muted-foreground">Category Manager</h4>
                 <div className="flex gap-2">
                   <Input placeholder="Category Name" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} className="h-12 rounded-xl" />
                   <Button onClick={() => {
@@ -532,12 +556,37 @@ export default function AdminPage() {
                     setCategoryName('');
                   }} className="h-12 w-12 rounded-xl"><Plus /></Button>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="space-y-4">
                   {categories?.map(c => (
-                    <Badge key={c.id} variant="secondary" className="px-3 py-1.5 rounded-xl flex items-center gap-2">
-                      {c.name}
-                      <button onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', c.id))} className="hover:text-red-500"><X className="w-3 h-3"/></button>
-                    </Badge>
+                    <div key={c.id} className="p-4 bg-muted/5 rounded-2xl border border-border">
+                      <div className="flex justify-between items-center mb-4">
+                        <span className="font-black text-[10px] uppercase tracking-widest">{c.name}</span>
+                        <button onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', c.id))} className="text-muted-foreground hover:text-red-500"><X className="w-3 h-3"/></button>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <div className="flex gap-2">
+                          <Input placeholder="Add Sub-category" className="h-9 text-[10px] rounded-lg" value={selectedCategoryIdForSub === c.id ? subCategoryName : ''} onChange={(e) => {
+                            setSelectedCategoryIdForSub(c.id);
+                            setSubCategoryName(e.target.value);
+                          }} />
+                          <Button size="sm" className="h-9 px-3 rounded-lg" onClick={() => {
+                            if(!subCategoryName || selectedCategoryIdForSub !== c.id) return;
+                            const id = crypto.randomUUID();
+                            setDocumentNonBlocking(doc(db, 'subcategories', id), { id, name: subCategoryName, categoryId: c.id }, { merge: true });
+                            setSubCategoryName('');
+                          }}><Plus className="w-3 h-3"/></Button>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {subCategories?.filter(s => s.categoryId === c.id).map(s => (
+                            <Badge key={s.id} variant="secondary" className="px-2 py-0.5 rounded-lg flex items-center gap-1.5 text-[9px] font-bold">
+                              {s.name}
+                              <button onClick={() => deleteDocumentNonBlocking(doc(db, 'subcategories', s.id))} className="hover:text-red-500"><X className="w-2.5 h-2.5"/></button>
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </Card>

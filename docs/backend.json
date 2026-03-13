@@ -26,6 +26,10 @@
           "type": "string",
           "description": "The category name of the product."
         },
+        "subCategory": {
+          "type": "string",
+          "description": "The sub-category name of the product."
+        },
         "imageUrls": {
           "type": "array",
           "description": "List of URLs for product images.",
@@ -88,6 +92,17 @@
         "order": { "type": "number" }
       },
       "required": ["id", "name"]
+    },
+    "SubCategory": {
+      "title": "SubCategory",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "name", "categoryId"]
     },
     "Brand": {
       "title": "Brand",
@@ -217,6 +232,10 @@
     "/categories/{categoryId}": {
       "schema": { "$ref": "#/backend/entities/Category" },
       "description": "Stores product categories."
+    },
+    "/subcategories/{subCategoryId}": {
+      "schema": { "$ref": "#/backend/entities/SubCategory" },
+      "description": "Stores product sub-categories."
     },
     "/brands/{brandId}": {
       "schema": { "$ref": "#/backend/entities/Brand" },

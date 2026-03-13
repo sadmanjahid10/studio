@@ -20,6 +20,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if true;
     }
+    match /subcategories/{subCategoryId} {
+      allow read: if true;
+      allow write: if true;
+    }
     match /brands/{brandId} {
       allow read: if true;
       allow write: if true;
