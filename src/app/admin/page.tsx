@@ -29,7 +29,8 @@ import {
   CheckCircle2,
   ChevronRight,
   ChevronDown,
-  Bell
+  Bell,
+  Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -87,6 +88,9 @@ export default function AdminPage() {
 
   const paymentsRef = useMemoFirebase(() => collection(db, 'payment-methods'), [db]);
   const { data: paymentMethods, isLoading: paymentsLoading } = useCollection(paymentsRef);
+
+  const brandsRef = useMemoFirebase(() => collection(db, 'brands'), [db]);
+  const { data: brands, isLoading: brandsLoading } = useCollection(brandsRef);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -166,6 +170,7 @@ export default function AdminPage() {
   
   const [bannerFormData, setBannerFormData] = useState({ title: '', subtitle: '', imageUrl: '' });
   const [paymentFormData, setPaymentFormData] = useState({ name: '', logoUrl: '', bgColor: '#ffffff' });
+  const [brandFormData, setBrandFormData] = useState({ name: '', logoUrl: '' });
   const [moderatorFormData, setModeratorFormData] = useState({ name: '', pin: '' });
   const [siteSettings, setSiteSettings] = useState({
     logoUrl: '',
@@ -244,6 +249,8 @@ export default function AdminPage() {
         setBannerFormData({ ...bannerFormData, imageUrl: compressed });
       } else if (target === 'payment') {
         setPaymentFormData({ ...paymentFormData, logoUrl: compressed });
+      } else if (target === 'brand') {
+        setBrandFormData({ ...brandFormData, logoUrl: compressed });
       } else if (target === 'logo') {
         setSiteSettings({ ...siteSettings, logoUrl: compressed });
       } else if (target === 'favicon') {
@@ -865,6 +872,40 @@ export default function AdminPage() {
               </div>
             </Card>
 
+            {/* Partner Brands Manager */}
+            <Card className="rounded-[2.5rem] p-10 space-y-8 shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-xl text-primary"><Award className="w-5 h-5" /></div>
+                <h3 className="text-xl font-black uppercase tracking-tight">Partner Brands</h3>
+              </div>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-4 p-6 bg-muted/10 rounded-[2rem] border border-border">
+                  <Input placeholder="Brand Name" value={brandFormData.name} onChange={(e) => setBrandFormData({...brandFormData, name: e.target.value})} className="h-11 rounded-xl" />
+                  <label className="flex h-12 border-2 border-dashed rounded-xl flex items-center justify-center cursor-pointer hover:bg-white transition-all text-[10px] font-black uppercase text-muted-foreground">
+                    {brandFormData.logoUrl ? 'Logo Selected' : 'Upload Brand Logo'}
+                    <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'brand')} />
+                  </label>
+                  <Button onClick={() => {
+                    if(!brandFormData.name || !brandFormData.logoUrl) return;
+                    const id = crypto.randomUUID();
+                    setDocumentNonBlocking(doc(db, 'brands', id), { id, ...brandFormData }, { merge: true });
+                    setBrandFormData({ name: '', logoUrl: '' });
+                    toast({ title: "Brand Added" });
+                  }} className="h-11 rounded-xl">Add to Showcase</Button>
+                </div>
+                <div className="grid grid-cols-2 gap-4 max-h-60 overflow-y-auto no-scrollbar">
+                  {brands?.map(b => (
+                    <div key={b.id} className="p-4 rounded-2xl border border-border flex items-center justify-between bg-card group">
+                      <img src={b.logoUrl} className="h-8 object-contain" alt={b.name} />
+                      <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Card>
+
             <Card className="rounded-[2.5rem] p-10 space-y-8 shadow-sm">
               <h3 className="text-xl font-black uppercase tracking-tight">Payment Logistics</h3>
               <div className="space-y-6">
@@ -949,3 +990,4 @@ export default function AdminPage() {
     </div>
   );
 }
+
