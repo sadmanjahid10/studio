@@ -71,16 +71,28 @@ export default function LoginPage() {
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    
     try {
       await signInWithPopup(auth, provider);
       toast({ title: "Success!", description: "Log in with Google successful." });
       router.push('/account');
     } catch (error: any) {
-      console.error(error);
+      console.error("Google Auth Error:", error);
+      let errorMessage = "Could not complete Google authentication.";
+      
+      if (error.code === 'auth/operation-not-allowed') {
+        errorMessage = "Google Sign-In is not enabled in Firebase Console. Please enable it in Authentication > Sign-in method.";
+      } else if (error.code === 'auth/popup-closed-by-user') {
+        errorMessage = "Sign-in popup was closed before completion.";
+      } else if (error.code === 'auth/cancelled-popup-request') {
+        errorMessage = "Only one popup request is allowed at a time.";
+      }
+
       toast({ 
         variant: "destructive", 
         title: "Google Sign-In Failed", 
-        description: error.message || "Could not complete Google authentication." 
+        description: errorMessage
       });
     } finally {
       setIsGoogleLoading(false);
