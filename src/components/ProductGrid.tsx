@@ -34,7 +34,14 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
     if (limitToId) return p.id === limitToId;
     
     const matchesCategory = category === 'All' ? true : p.category === category;
-    const matchesSubCategory = subCategory && subCategory !== 'All' ? p.subCategory === subCategory : true;
+    
+    // Sub-category filter logic: If subCategory is 'All', it matches anything in the main category.
+    // If it's a specific sub-category, it matches only that. 
+    // Products without a sub-category will match only if subCategory is 'All'.
+    const matchesSubCategory = subCategory && subCategory !== 'All' 
+      ? p.subCategory === subCategory 
+      : true;
+
     const matchesSearch = searchQuery 
       ? p.name.toLowerCase().includes(searchQuery) || 
         p.category.toLowerCase().includes(searchQuery) ||

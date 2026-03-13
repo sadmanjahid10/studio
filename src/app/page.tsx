@@ -51,7 +51,7 @@ function HomeContent() {
   const handleCategoryChange = (val: string) => {
     setActiveCategory(val);
     setActiveSubCategory('All');
-    // Update URL if needed, or rely on internal state
+    // We don't necessarily need to update the URL here unless we want to persist it across reloads
   };
 
   return (

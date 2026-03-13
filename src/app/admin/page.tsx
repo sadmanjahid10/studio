@@ -91,11 +91,18 @@ export default function AdminPage() {
   const { data: settings } = useDoc(settingsRef);
 
   // Stats Data
-  const today = new Date().toISOString().split('T')[0];
-  const thisMonth = today.substring(0, 7);
-  const dailyStatsRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'daily', today), [db, today]);
+  const [todayStr, setTodayStr] = useState('');
+  const [thisMonthStr, setThisMonthStr] = useState('');
+  useEffect(() => {
+    const now = new Date();
+    const d = now.toISOString().split('T')[0];
+    setTodayStr(d);
+    setThisMonthStr(d.substring(0, 7));
+  }, []);
+
+  const dailyStatsRef = useMemoFirebase(() => todayStr ? doc(db, 'stats', 'visitors', 'daily', todayStr) : null, [db, todayStr]);
   const { data: dailyStats } = useDoc(dailyStatsRef);
-  const monthlyStatsRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'monthly', thisMonth), [db, thisMonth]);
+  const monthlyStatsRef = useMemoFirebase(() => thisMonthStr ? doc(db, 'stats', 'visitors', 'monthly', thisMonthStr) : null, [db, thisMonthStr]);
   const { data: monthlyStats } = useDoc(monthlyStatsRef);
 
   // Image Compression Helper
@@ -110,7 +117,7 @@ export default function AdminPage() {
           const canvas = document.createElement('canvas');
           let width = img.width;
           let height = img.height;
-          const maxDim = 1200;
+          const maxDim = 800;
           if (width > height) {
             if (width > maxDim) {
               height *= maxDim / width;
@@ -126,7 +133,7 @@ export default function AdminPage() {
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.75); // Target ~200-300KB
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8); // Aiming for ~200KB
           resolve(dataUrl);
         };
       };
@@ -228,7 +235,10 @@ export default function AdminPage() {
   };
 
   const handleSaveProduct = () => {
-    if (!formData.name || !formData.price || !formData.category) return;
+    if (!formData.name || !formData.price || !formData.category) {
+      toast({ variant: "destructive", title: "Missing Information", description: "Title, Price, and Category are required." });
+      return;
+    }
     const productData = {
       name: formData.name,
       category: formData.category,
@@ -244,13 +254,14 @@ export default function AdminPage() {
     };
     if (editingId) {
       updateDocumentNonBlocking(doc(db, 'products', editingId), productData);
+      toast({ title: "Inventory Updated" });
     } else {
       const newId = crypto.randomUUID();
       setDocumentNonBlocking(doc(db, 'products', newId), { ...productData, id: newId }, { merge: true });
+      toast({ title: "Inventory Created" });
     }
     setEditingId(null);
     setFormData({ name: '', category: '', subCategory: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true, applyDeliveryCharge: true, isFlashSale: false, discountPercentage: '' });
-    toast({ title: "Inventory Saved" });
   };
 
   const sendToSteadfast = async (order: any) => {
@@ -488,6 +499,12 @@ export default function AdminPage() {
                 <Button onClick={handleSaveProduct} className="w-full h-14 bg-primary text-white font-black uppercase rounded-2xl shadow-xl tracking-widest text-xs">
                   {editingId ? 'Update Inventory' : 'Commit to Database'}
                 </Button>
+                {editingId && (
+                  <Button variant="ghost" onClick={() => {
+                    setEditingId(null);
+                    setFormData({ name: '', category: '', subCategory: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true, applyDeliveryCharge: true, isFlashSale: false, discountPercentage: '' });
+                  }} className="w-full">Cancel Editing</Button>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -561,7 +578,7 @@ export default function AdminPage() {
                     <div key={c.id} className="p-4 bg-muted/5 rounded-2xl border border-border">
                       <div className="flex justify-between items-center mb-4">
                         <span className="font-black text-[10px] uppercase tracking-widest">{c.name}</span>
-                        <button onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', c.id))} className="text-muted-foreground hover:text-red-500"><X className="w-3 h-3"/></button>
+                        <button onClick={() => { if(confirm('Erase category?')) deleteDocumentNonBlocking(doc(db, 'categories', c.id)) }} className="text-muted-foreground hover:text-red-500"><X className="w-3 h-3"/></button>
                       </div>
                       
                       <div className="space-y-3">
@@ -581,7 +598,7 @@ export default function AdminPage() {
                           {subCategories?.filter(s => s.categoryId === c.id).map(s => (
                             <Badge key={s.id} variant="secondary" className="px-2 py-0.5 rounded-lg flex items-center gap-1.5 text-[9px] font-bold">
                               {s.name}
-                              <button onClick={() => deleteDocumentNonBlocking(doc(db, 'subcategories', s.id))} className="hover:text-red-500"><X className="w-2.5 h-2.5"/></button>
+                              <button onClick={() => { if(confirm('Erase sub-category?')) deleteDocumentNonBlocking(doc(db, 'subcategories', s.id)) }} className="hover:text-red-500"><X className="w-2.5 h-2.5"/></button>
                             </Badge>
                           ))}
                         </div>
