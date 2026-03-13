@@ -57,7 +57,6 @@ export default function LoginPage() {
       }
       router.push('/account');
     } catch (error: any) {
-      console.error(error);
       toast({ 
         variant: "destructive", 
         title: "Authentication Failed", 
@@ -78,13 +77,20 @@ export default function LoginPage() {
       toast({ title: "Success!", description: "Log in with Google successful." });
       router.push('/account');
     } catch (error: any) {
+      // Don't log to console if the user just closed the popup
+      if (error.code === 'auth/popup-closed-by-user') {
+        toast({ 
+          title: "Sign-in Cancelled", 
+          description: "The authentication window was closed." 
+        });
+        return;
+      }
+
       console.error("Google Auth Error:", error);
       let errorMessage = "Could not complete Google authentication.";
       
       if (error.code === 'auth/operation-not-allowed') {
         errorMessage = "Google Sign-In is not enabled in Firebase Console. Please enable it in Authentication > Sign-in method.";
-      } else if (error.code === 'auth/popup-closed-by-user') {
-        errorMessage = "Sign-in popup was closed before completion.";
       } else if (error.code === 'auth/cancelled-popup-request') {
         errorMessage = "Only one popup request is allowed at a time.";
       }
