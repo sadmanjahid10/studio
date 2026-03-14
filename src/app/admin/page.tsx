@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -29,7 +30,9 @@ import {
   ChevronRight,
   ChevronDown,
   Bell,
-  Award
+  Award,
+  Link as LinkIcon,
+  Layout
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -79,6 +82,9 @@ export default function AdminPage() {
   const subCategoriesRef = useMemoFirebase(() => collection(db, 'subcategories'), [db]);
   const { data: subCategories, isLoading: subCategoriesLoading } = useCollection(subCategoriesRef);
 
+  const landingPagesRef = useMemoFirebase(() => collection(db, 'landing-pages'), [db]);
+  const { data: landingPages, isLoading: landingPagesLoading } = useCollection(landingPagesRef);
+
   const ordersRef = useMemoFirebase(() => collection(db, 'orders'), [db]);
   const { data: orders, isLoading: ordersLoading } = useCollection(ordersRef);
 
@@ -112,7 +118,7 @@ export default function AdminPage() {
   const monthlyStatsRef = useMemoFirebase(() => thisMonthStr ? doc(db, 'stats', 'visitors', 'monthly', thisMonthStr) : null, [db, thisMonthStr]);
   const { data: monthlyStats } = useDoc(monthlyStatsRef);
 
-  // Image Compression Helper - Now outputs PNG by default for transparency
+  // Image Compression Helper - Outputs PNG
   const compressImage = async (file: File, targetWidth = 800): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -162,6 +168,16 @@ export default function AdminPage() {
     isFlashSale: false,
     discountPercentage: ''
   });
+
+  const [landingFormData, setLandingFormData] = useState({
+    title: '',
+    slug: '',
+    description: '',
+    bannerUrl: '',
+    category: '',
+    isActive: true
+  });
+  const [editingLandingId, setEditingLandingId] = useState<string | null>(null);
 
   const [categoryName, setCategoryName] = useState('');
   const [subCategoryName, setSubCategoryName] = useState('');
@@ -239,13 +255,15 @@ export default function AdminPage() {
     if (!file) return;
     try {
       toast({ title: "Optimizing...", description: "Please wait while we process the image." });
-      const compressed = await compressImage(file, target === 'popup' ? 1000 : 800);
+      const compressed = await compressImage(file, target === 'popup' || target === 'landing' ? 1200 : 800);
       if (target === 'product' && typeof index === 'number') {
         const newUrls = [...formData.imageUrls];
         newUrls[index] = compressed;
         setFormData({ ...formData, imageUrls: newUrls });
       } else if (target === 'banner') {
         setBannerFormData({ ...bannerFormData, imageUrl: compressed });
+      } else if (target === 'landing') {
+        setLandingFormData({ ...landingFormData, bannerUrl: compressed });
       } else if (target === 'payment') {
         setPaymentFormData({ ...paymentFormData, logoUrl: compressed });
       } else if (target === 'brand') {
@@ -291,6 +309,27 @@ export default function AdminPage() {
     }
     setEditingId(null);
     setFormData({ name: '', category: '', subCategory: '', price: '', originalPrice: '', imageUrls: ['', '', '', ''], description: '', inStock: true, applyDeliveryCharge: true, isFlashSale: false, discountPercentage: '' });
+  };
+
+  const handleSaveLandingPage = () => {
+    if (!landingFormData.title || !landingFormData.slug) {
+      toast({ variant: "destructive", title: "Missing Information", description: "Title and Slug are required." });
+      return;
+    }
+    const pageData = {
+      ...landingFormData,
+      createdAt: new Date().toISOString()
+    };
+    if (editingLandingId) {
+      updateDocumentNonBlocking(doc(db, 'landing-pages', editingLandingId), pageData);
+      toast({ title: "Landing Page Updated" });
+    } else {
+      const newId = crypto.randomUUID();
+      setDocumentNonBlocking(doc(db, 'landing-pages', newId), { ...pageData, id: newId }, { merge: true });
+      toast({ title: "Landing Page Created" });
+    }
+    setEditingLandingId(null);
+    setLandingFormData({ title: '', slug: '', description: '', bannerUrl: '', category: '', isActive: true });
   };
 
   const sendToSteadfast = async (order: any) => {
@@ -377,6 +416,7 @@ export default function AdminPage() {
           <TabsTrigger value="analytics" className={tabClass}><BarChart3 className="w-4 h-4" /> Stats</TabsTrigger>
           <TabsTrigger value="inventory" className={tabClass}><Package className="w-4 h-4" /> Products</TabsTrigger>
           <TabsTrigger value="orders" className={tabClass}><ShoppingBag className="w-4 h-4" /> Orders</TabsTrigger>
+          <TabsTrigger value="landing" className={tabClass}><Layout className="w-4 h-4" /> Landing Pages</TabsTrigger>
           <TabsTrigger value="branding" className={tabClass}><SettingsIcon className="w-4 h-4" /> Branding</TabsTrigger>
           <TabsTrigger value="moderators" className={tabClass}><Users className="w-4 h-4" /> Team</TabsTrigger>
         </TabsList>
@@ -759,6 +799,115 @@ export default function AdminPage() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="landing" className="grid grid-cols-1 lg:grid-cols-12 gap-10 animate-in fade-in duration-500">
+          <div className="lg:col-span-5 space-y-6">
+            <Card className="rounded-[2.5rem] shadow-sm overflow-hidden border-border sticky top-28">
+              <CardHeader className="bg-muted/30 border-b p-8">
+                <CardTitle className="text-xl font-black uppercase tracking-tight">{editingLandingId ? 'Edit Page' : 'Create Landing Page'}</CardTitle>
+                <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Custom campaign or category page</CardDescription>
+              </CardHeader>
+              <CardContent className="p-8 space-y-6">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Page Title</Label>
+                  <Input value={landingFormData.title} onChange={(e) => setLandingFormData({...landingFormData, title: e.target.value})} className="h-12 rounded-xl" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">URL Slug (e.g., summer-sale)</Label>
+                  <Input value={landingFormData.slug} onChange={(e) => setLandingFormData({...landingFormData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-')})} className="h-12 rounded-xl" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Display Category</Label>
+                  <Select value={landingFormData.category} onValueChange={(val) => setLandingFormData({...landingFormData, category: val})}>
+                    <SelectTrigger className="h-12 rounded-xl">
+                      <SelectValue placeholder="Select Category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="All">All Products</SelectItem>
+                      {categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Page Hero Banner</Label>
+                  <div className="relative aspect-video rounded-2xl border-2 border-dashed border-muted-foreground/20 hover:border-primary/50 transition-all bg-muted/5 group overflow-hidden">
+                    {landingFormData.bannerUrl ? (
+                      <>
+                        <img src={landingFormData.bannerUrl} className="w-full h-full object-cover" />
+                        <button onClick={() => setLandingFormData({...landingFormData, bannerUrl: ''})} className="absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity">
+                          <X className="w-3 h-3" />
+                        </button>
+                      </>
+                    ) : (
+                      <label className="flex flex-col items-center justify-center h-full w-full cursor-pointer hover:bg-primary/5 transition-colors">
+                        <UploadCloud className="w-8 h-8 text-muted-foreground/40 mb-2" />
+                        <span className="text-[10px] font-black uppercase tracking-widest">Upload Campaign Banner</span>
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, 'landing')} />
+                      </label>
+                    )}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Short Description</Label>
+                  <Textarea value={landingFormData.description} onChange={(e) => setLandingFormData({...landingFormData, description: e.target.value})} className="min-h-[100px] rounded-xl" />
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Switch checked={landingFormData.isActive} onCheckedChange={(val) => setLandingFormData({...landingFormData, isActive: val})} />
+                  <Label className="text-[10px] font-black uppercase">Publish Page</Label>
+                </div>
+                <Button onClick={handleSaveLandingPage} className="w-full h-14 bg-primary text-white font-black uppercase rounded-2xl shadow-xl tracking-widest text-xs">
+                  {editingLandingId ? 'Update Page' : 'Generate Landing Page'}
+                </Button>
+                {editingLandingId && (
+                  <Button variant="ghost" onClick={() => {
+                    setEditingLandingId(null);
+                    setLandingFormData({ title: '', slug: '', description: '', bannerUrl: '', category: '', isActive: true });
+                  }} className="w-full">Cancel</Button>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="lg:col-span-7 space-y-6">
+            <Card className="rounded-[2.5rem] border-border shadow-sm p-8">
+              <h3 className="text-xl font-black uppercase tracking-tight mb-8">Campaign Landing Pages</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {landingPages?.map(page => (
+                  <div key={page.id} className="bg-muted/5 border border-border rounded-2xl overflow-hidden group hover:border-primary/20 transition-all">
+                    {page.bannerUrl && <img src={page.bannerUrl} className="w-full h-32 object-cover" />}
+                    <div className="p-6">
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <h4 className="font-black text-sm uppercase">{page.title}</h4>
+                          <p className="text-[10px] font-black text-primary uppercase">/p/{page.slug}</p>
+                        </div>
+                        <Badge variant={page.isActive ? "default" : "secondary"} className="text-[8px] uppercase">
+                          {page.isActive ? "Live" : "Draft"}
+                        </Badge>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={() => window.open(`/p/${page.slug}`, '_blank')} className="flex-1 h-9 rounded-lg text-[10px] font-black uppercase">View</Button>
+                        <Button size="icon" variant="ghost" onClick={() => {
+                          setEditingLandingId(page.id);
+                          setLandingFormData({
+                            title: page.title,
+                            slug: page.slug,
+                            description: page.description || '',
+                            bannerUrl: page.bannerUrl || '',
+                            category: page.category || 'All',
+                            isActive: page.isActive ?? true
+                          });
+                          window.scrollTo({ top: 150, behavior: 'smooth' });
+                        }} className="h-9 w-9 rounded-lg"><Edit2 className="w-3.5 h-3.5"/></Button>
+                        <Button size="icon" variant="ghost" onClick={() => deleteDocumentNonBlocking(doc(db, 'landing-pages', page.id))} className="h-9 w-9 rounded-lg hover:text-red-500"><Trash2 className="w-3.5 h-3.5"/></Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
           </div>
         </TabsContent>
 

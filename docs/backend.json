@@ -104,6 +104,21 @@
       },
       "required": ["id", "name", "categoryId"]
     },
+    "LandingPage": {
+      "title": "LandingPage",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "slug": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "bannerUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title"]
+    },
     "Brand": {
       "title": "Brand",
       "type": "object",
@@ -246,6 +261,10 @@
     "/subcategories/{subCategoryId}": {
       "schema": { "$ref": "#/backend/entities/SubCategory" },
       "description": "Stores product sub-categories."
+    },
+    "/landing-pages/{pageId}": {
+      "schema": { "$ref": "#/backend/entities/LandingPage" },
+      "description": "Stores custom campaign landing pages."
     },
     "/brands/{brandId}": {
       "schema": { "$ref": "#/backend/entities/Brand" },
