@@ -77,10 +77,10 @@ export default function AdminPage() {
   const { data: banners, isLoading: bannersLoading } = useCollection(bannersRef);
 
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
-  const { data: categories, isLoading: categoriesLoading } = useCollection(categoriesRef);
+  const { data: categories } = useCollection(categoriesRef);
 
   const subCategoriesRef = useMemoFirebase(() => collection(db, 'subcategories'), [db]);
-  const { data: subCategories, isLoading: subCategoriesLoading } = useCollection(subCategoriesRef);
+  const { data: subCategories } = useCollection(subCategoriesRef);
 
   const landingPagesRef = useMemoFirebase(() => collection(db, 'landing-pages'), [db]);
   const { data: landingPages, isLoading: landingPagesLoading } = useCollection(landingPagesRef);
@@ -118,7 +118,7 @@ export default function AdminPage() {
   const monthlyStatsRef = useMemoFirebase(() => thisMonthStr ? doc(db, 'stats', 'visitors', 'monthly', thisMonthStr) : null, [db, thisMonthStr]);
   const { data: monthlyStats } = useDoc(monthlyStatsRef);
 
-  // Image Compression Helper - Outputs PNG
+  // Image Compression Helper - Outputs JPEG for better compression
   const compressImage = async (file: File, targetWidth = 800): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -145,7 +145,8 @@ export default function AdminPage() {
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/png');
+          // Changed to image/jpeg with 0.8 quality for better compression (200-300KB range)
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
           resolve(dataUrl);
         };
       };
@@ -275,7 +276,7 @@ export default function AdminPage() {
       } else if (target === 'popup') {
         setPopupData({ ...popupData, imageUrl: compressed });
       }
-      toast({ title: "Success", description: "Image optimized as PNG." });
+      toast({ title: "Success", description: "Image optimized and loaded." });
     } catch (err) {
       toast({ variant: "destructive", title: "Error", description: "Failed to process image." });
     }
@@ -366,7 +367,7 @@ export default function AdminPage() {
   if (!isAuthorized) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background p-6">
-        <Card className="w-full max-w-md rounded-[2.5rem] shadow-2xl border-none">
+        <Card className="w-full max-md rounded-[2.5rem] shadow-2xl border-none">
           <CardHeader className="text-center pt-10">
             <div className="mx-auto w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center text-primary mb-6">
               <Shield className="w-10 h-10" />
