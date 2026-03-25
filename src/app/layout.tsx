@@ -14,6 +14,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import MessengerButton from "@/components/MessengerButton";
 import VisitorTracker from "@/components/VisitorTracker";
 import PopupAd from "@/components/PopupAd";
+import { Suspense } from "react";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -82,7 +83,9 @@ export default function RootLayout({
               <VisitorTracker />
               <PopupAd />
               <DynamicThemeListener />
-              <Navbar />
+              <Suspense fallback={<div className="h-16 border-b border-border bg-background/80 backdrop-blur-xl animate-pulse" />}>
+                <Navbar />
+              </Suspense>
               <AgeVerificationModal />
               <main className="min-h-[70vh]">{children}</main>
               <WhatsAppButton />
