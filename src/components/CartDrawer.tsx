@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShoppingBag, Trash2, Plus, Minus, X, ArrowRight, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,13 +20,19 @@ import Link from 'next/link';
 
 export default function CartDrawer() {
   const { cart, removeFromCart, updateQuantity, totalPrice, totalItems } = useCart();
+  const [mounted, setMounted] = useState(false);
+
+  // Use useEffect to handle hydration issues with localStorage-based state
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="relative hover:bg-muted rounded-full h-10 w-10">
           <ShoppingBag className="w-5 h-5 text-foreground" />
-          {totalItems > 0 && (
+          {mounted && totalItems > 0 && (
             <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] font-black text-white shadow-lg shadow-primary/30">
               {totalItems}
             </span>
