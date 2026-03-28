@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -65,11 +64,9 @@ export default function AdminPage() {
   const { toast } = useToast();
   const db = useFirestore();
 
-  // Search & Filter States
   const [orderSearchTerm, setOrderSearchTerm] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState('all');
 
-  // Firestore Data Fetching
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products, isLoading: productsLoading } = useCollection(productsRef);
 
@@ -103,7 +100,6 @@ export default function AdminPage() {
   const popupSettingsRef = useMemoFirebase(() => doc(db, 'settings', 'popup'), [db]);
   const { data: popupSettings } = useDoc(popupSettingsRef);
 
-  // Stats Data
   const [todayStr, setTodayStr] = useState('');
   const [thisMonthStr, setThisMonthStr] = useState('');
   useEffect(() => {
@@ -118,7 +114,6 @@ export default function AdminPage() {
   const monthlyStatsRef = useMemoFirebase(() => thisMonthStr ? doc(db, 'stats', 'visitors', 'monthly', thisMonthStr) : null, [db, thisMonthStr]);
   const { data: monthlyStats } = useDoc(monthlyStatsRef);
 
-  // Image Compression Helper - Outputs JPEG for better compression
   const compressImage = async (file: File, targetWidth = 800): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -145,7 +140,6 @@ export default function AdminPage() {
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          // Changed to image/jpeg with 0.8 quality for better compression (200-300KB range)
           const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
           resolve(dataUrl);
         };
@@ -154,7 +148,6 @@ export default function AdminPage() {
     });
   };
 
-  // Form States
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -191,7 +184,7 @@ export default function AdminPage() {
   const [siteSettings, setSiteSettings] = useState({
     logoUrl: '',
     faviconUrl: '',
-    logoWidth: 120,
+    logoWidth: 105,
     storeName: 'Dhaka Windows',
     footerDescription: '',
     facebookUrl: '',
@@ -214,7 +207,7 @@ export default function AdminPage() {
       setSiteSettings({
         logoUrl: settings.logoUrl || '',
         faviconUrl: settings.faviconUrl || '',
-        logoWidth: settings.logoWidth || 120,
+        logoWidth: settings.logoWidth || 105,
         storeName: settings.storeName || 'Dhaka Windows',
         footerDescription: settings.footerDescription || '',
         facebookUrl: settings.facebookUrl || '',

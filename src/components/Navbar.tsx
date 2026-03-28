@@ -64,14 +64,12 @@ export default function Navbar() {
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 group relative h-10 min-w-[100px]">
-          {/* Subtle Spinner Placeholder while fetching URL */}
           {!logoLoaded && (
             <div className="absolute inset-0 flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 animate-pulse">
               <Cpu className="w-5 h-5 text-primary/20 shrink-0" />
             </div>
           )}
 
-          {/* High Priority Logo Image */}
           {settings?.logoUrl && (
             <img 
               src={settings.logoUrl} 
@@ -80,7 +78,7 @@ export default function Navbar() {
                 "h-8 md:h-10 w-auto object-contain transition-opacity duration-300 ease-in-out",
                 logoLoaded ? "opacity-100" : "opacity-0"
               )} 
-              style={{ maxWidth: settings.logoWidth ? `${settings.logoWidth}px` : '140px' }}
+              style={{ maxWidth: settings.logoWidth ? `${settings.logoWidth}px` : '105px' }}
               onLoad={() => setLogoLoaded(true)}
               // @ts-ignore
               fetchPriority="high"
@@ -89,7 +87,6 @@ export default function Navbar() {
           )}
         </Link>
 
-        {/* Desktop Search */}
         <div className="hidden md:flex flex-1 max-w-md relative group">
           <Input 
             placeholder="Search premium gadgets..." 
@@ -173,7 +170,6 @@ export default function Navbar() {
         </div>
       </div>
       
-      {/* Mobile Search Overlay */}
       {isSearchOpen && (
         <div className="md:hidden p-4 bg-background border-b border-border animate-in slide-in-from-top duration-300">
           <div className="relative">
