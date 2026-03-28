@@ -6,8 +6,7 @@ import { doc } from 'firebase/firestore';
 
 /**
  * A client component that listens to SiteSettings in Firestore
- * and injects a dynamic CSS variable override for the primary brand color
- * and dynamically updates the site favicon and logo width.
+ * and injects dynamic CSS variable overrides for primary color and logo width.
  */
 export default function DynamicThemeListener() {
   const db = useFirestore();
@@ -15,7 +14,7 @@ export default function DynamicThemeListener() {
   const { data: settings } = useDoc(settingsRef);
 
   useEffect(() => {
-    // 1. Dynamic Brand Styles Container
+    // 1. Dynamic Styles Style Tag
     let styleTag = document.getElementById('dynamic-brand-theme');
     if (!styleTag) {
       styleTag = document.createElement('style');
@@ -23,26 +22,21 @@ export default function DynamicThemeListener() {
       document.head.appendChild(styleTag);
     }
 
-    let cssRules = '';
+    let cssRules = ':root {';
 
     // 2. Dynamic Primary Color
     if (settings?.primaryColor) {
-      cssRules += `
-        :root {
-          --primary: ${hexToHsl(settings.primaryColor)};
-        }
-      `;
+      cssRules += ` --primary: ${hexToHsl(settings.primaryColor)};`;
     }
 
-    // 3. Dynamic Logo Width
+    // 3. Dynamic Logo Width (Essential for resizing)
     if (settings?.logoWidth) {
-      cssRules += `
-        :root {
-          --logo-width: ${settings.logoWidth}px;
-        }
-      `;
+      cssRules += ` --logo-width: ${settings.logoWidth}px;`;
+    } else {
+      cssRules += ` --logo-width: 105px;`; // Default fallback
     }
 
+    cssRules += ' }';
     styleTag.innerHTML = cssRules;
 
     // 4. Dynamic Favicon
@@ -60,7 +54,7 @@ export default function DynamicThemeListener() {
   return null;
 }
 
-// Helper to convert Hex to HSL string compatible with Shadcn (e.g. "221.2 83.2% 53.3%")
+// Helper to convert Hex to HSL string compatible with Shadcn
 function hexToHsl(hex: string): string {
   hex = hex.replace(/^#/, '');
   let r = parseInt(hex.substring(0, 2), 16) / 255;

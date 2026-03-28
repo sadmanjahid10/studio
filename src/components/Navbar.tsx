@@ -65,19 +65,18 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Logo Section */}
+        {/* Logo Section - Hydration Safe Container */}
         <Link href="/" className="flex items-center dynamic-logo-width shrink-0">
           {mounted && settings?.logoUrl ? (
             <img 
               src={settings.logoUrl} 
-              alt={settings.storeName || "Logo"} 
+              alt={settings.storeName || "Dhaka Windows"} 
               className="w-full h-auto max-h-12 object-contain"
               // @ts-ignore
               fetchPriority="high"
-              loading="eager"
             />
           ) : (
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5">
+            <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center">
               <Cpu className="w-5 h-5 text-primary/20" />
             </div>
           )}

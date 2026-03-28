@@ -68,6 +68,6 @@
     scrollbar-width: none;
   }
   .dynamic-logo-width {
-    width: var(--logo-width);
+    width: var(--logo-width, 105px);
   }
 }
