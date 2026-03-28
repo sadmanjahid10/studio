@@ -10,10 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import CartDrawer from './CartDrawer';
-import { useFirestore, useDoc, useCollection, useMemoFirebase, useUser } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useUser } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { useTheme } from './ThemeProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -63,25 +64,29 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 group relative">
-          {/* Subtle Icon Placeholder - no text name */}
+        <Link href="/" className="flex items-center gap-2 group relative h-10 min-w-[100px]">
+          {/* Subtle Spinner Placeholder while fetching URL */}
           {!logoLoaded && (
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 animate-pulse">
+            <div className="absolute inset-0 flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 animate-pulse">
               <Cpu className="w-5 h-5 text-primary/20 shrink-0" />
             </div>
           )}
 
           {/* High Priority Logo Image */}
           {settings?.logoUrl && (
-            <div className={`transition-opacity duration-500 ${logoLoaded ? 'opacity-100' : 'opacity-0'}`}>
-              <img 
-                src={settings.logoUrl} 
-                alt={settings.storeName || "Dhaka Windows"} 
-                className="h-8 md:h-10 w-auto object-contain transition-all" 
-                style={{ maxWidth: settings.logoWidth ? `${settings.logoWidth}px` : '140px' }}
-                onLoad={() => setLogoLoaded(true)}
-              />
-            </div>
+            <img 
+              src={settings.logoUrl} 
+              alt={settings.storeName || "Dhaka Windows"} 
+              className={cn(
+                "h-8 md:h-10 w-auto object-contain transition-opacity duration-300 ease-in-out",
+                logoLoaded ? "opacity-100" : "opacity-0"
+              )} 
+              style={{ maxWidth: settings.logoWidth ? `${settings.logoWidth}px` : '140px' }}
+              onLoad={() => setLogoLoaded(true)}
+              // @ts-ignore
+              fetchPriority="high"
+              loading="eager"
+            />
           )}
         </Link>
 

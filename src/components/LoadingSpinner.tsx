@@ -26,11 +26,14 @@ export default function LoadingSpinner() {
         {/* Logo/Icon container */}
         <div className="absolute inset-0 flex items-center justify-center">
           {settings?.logoUrl ? (
-            <div className="w-14 h-14 md:w-16 md:h-16 relative animate-pulse">
+            <div className="w-14 h-14 md:w-16 md:h-16 relative">
                <img 
                 src={settings.logoUrl} 
                 alt="Loading..." 
-                className="w-full h-full object-contain drop-shadow-2xl"
+                className="w-full h-full object-contain drop-shadow-2xl animate-pulse"
+                // @ts-ignore
+                fetchPriority="high"
+                loading="eager"
               />
             </div>
           ) : (

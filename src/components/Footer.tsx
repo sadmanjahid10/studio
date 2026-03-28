@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
+import { cn } from '@/lib/utils';
 
 export default function Footer() {
   const db = useFirestore();
@@ -37,8 +38,8 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            <Link href="/" className="flex items-center gap-2 relative">
-              {/* Minimal placeholder without text name */}
+            <Link href="/" className="flex items-center gap-2 relative min-h-[32px] min-w-[100px]">
+              {/* Minimal placeholder */}
               {!logoLoaded && (
                 <div className="w-8 h-8 rounded-lg bg-primary/5 animate-pulse flex items-center justify-center">
                   <Cpu className="w-5 h-5 text-primary/20" />
@@ -47,14 +48,16 @@ export default function Footer() {
 
               {/* Dynamic Image Logo */}
               {settings?.logoUrl && (
-                <div className={`transition-opacity duration-500 ${logoLoaded ? 'opacity-100' : 'opacity-0'}`}>
-                  <img 
-                    src={settings.logoUrl} 
-                    alt="Logo" 
-                    className="h-8 w-auto object-contain" 
-                    onLoad={() => setLogoLoaded(true)}
-                  />
-                </div>
+                <img 
+                  src={settings.logoUrl} 
+                  alt="Logo" 
+                  className={cn(
+                    "h-8 w-auto object-contain transition-opacity duration-300",
+                    logoLoaded ? 'opacity-100' : 'opacity-0'
+                  )} 
+                  onLoad={() => setLogoLoaded(true)}
+                  loading="eager"
+                />
               )}
             </Link>
             <p className="text-slate-500 text-sm font-medium leading-relaxed">
