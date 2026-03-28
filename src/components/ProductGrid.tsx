@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -51,7 +50,12 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products, isLoading } = useCollection(productsRef);
 
-  const filteredProducts = products?.filter(p => {
+  // If we are still loading or products is null (initial state), show skeleton
+  if (isLoading || products === null) {
+    return <ProductSkeleton />;
+  }
+
+  const filteredProducts = products.filter(p => {
     if (limitToId) return p.id === limitToId;
     
     const matchesCategory = category === 'All' ? true : p.category === category;
@@ -91,11 +95,7 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
     router.push('/checkout');
   };
 
-  if (isLoading) {
-    return <ProductSkeleton />;
-  }
-
-  if (!filteredProducts || filteredProducts.length === 0) {
+  if (filteredProducts.length === 0) {
     if (limitToId) return null;
     return (
       <div className="flex flex-col items-center justify-center py-32 w-full text-center animate-in fade-in duration-700">
