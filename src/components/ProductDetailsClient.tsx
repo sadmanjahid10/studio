@@ -22,6 +22,7 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/hooks/use-cart';
 import ReviewSection from '@/components/ReviewSection';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ProductDetailsClientProps {
   id: string;
@@ -74,10 +75,22 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
     router.push('/checkout');
   };
 
-  if (isLoading || (product === null && !isLoading)) {
+  if (isLoading) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground font-black uppercase text-xs tracking-widest">Initialising Hardware...</div>
+      <div className="container mx-auto px-4 py-8 md:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="lg:col-span-7">
+            <Skeleton className="aspect-square w-full rounded-[2.5rem]" />
+          </div>
+          <div className="lg:col-span-5 space-y-6">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-8 w-1/2" />
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-16 w-full rounded-2xl" />
+            <Skeleton className="h-16 w-full rounded-2xl" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -91,10 +104,6 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
       </div>
     );
   }
-
-  const averageRating = reviews && reviews.length > 0 
-    ? reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviews.length 
-    : 0;
 
   return (
     <div className="container mx-auto px-4 py-8 md:py-12">

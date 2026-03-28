@@ -11,6 +11,7 @@ import { useFirestore, useCollection, useMemoFirebase, setDocumentNonBlocking } 
 import { collection, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ReviewSectionProps {
   productId: string;
@@ -160,8 +161,10 @@ export default function ReviewSection({ productId }: ReviewSectionProps) {
         <div className="lg:col-span-8">
           <div className="space-y-6">
             {isLoading ? (
-              <div className="flex justify-center py-20">
-                <Loader2 className="w-8 h-8 animate-spin text-primary/30" />
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-32 w-full rounded-[2rem]" />
+                ))}
               </div>
             ) : reviews && reviews.length > 0 ? (
               reviews.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((review) => (

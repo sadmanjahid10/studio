@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -5,7 +6,7 @@ import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carouse
 import Autoplay from 'embla-carousel-autoplay';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function BrandShowcase() {
   const plugin = React.useRef(
@@ -18,8 +19,12 @@ export default function BrandShowcase() {
 
   if (isLoading) {
     return (
-      <div className="bg-muted/30 py-12 border-y border-border flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary/30" />
+      <div className="bg-muted/5 py-8 md:py-12 border-y border-border">
+        <div className="container mx-auto px-4 flex justify-between gap-4">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <Skeleton key={i} className="h-20 md:h-24 flex-1 rounded-xl" />
+          ))}
+        </div>
       </div>
     );
   }

@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
@@ -75,14 +76,17 @@ export default function HeroBanner() {
         className="w-full"
       >
         <CarouselContent>
-          {displayBanners.map((banner) => (
+          {displayBanners.map((banner, index) => (
             <CarouselItem key={banner.id}>
               <div className="relative h-[450px] md:h-[650px] w-full flex items-center">
                 <div className="absolute inset-0 z-0">
-                  <img
+                  <Image
                     src={banner.imageUrl}
                     alt={banner.title}
-                    className="object-cover w-full h-full opacity-70 dark:opacity-40"
+                    fill
+                    priority={index === 0}
+                    className="object-cover opacity-70 dark:opacity-40"
+                    sizes="100vw"
                     data-ai-hint="luxury tech banner"
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-background via-background/60 to-transparent"></div>
