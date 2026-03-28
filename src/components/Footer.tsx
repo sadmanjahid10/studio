@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -38,23 +37,25 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            <Link href="/" className="flex items-center gap-2 relative min-h-[32px] min-w-[100px]">
-              {/* Minimal placeholder */}
+            <Link href="/" className="flex items-center gap-2 relative min-h-[32px] min-w-[50px]">
               {!logoLoaded && (
                 <div className="w-8 h-8 rounded-lg bg-primary/5 animate-pulse flex items-center justify-center">
                   <Cpu className="w-5 h-5 text-primary/20" />
                 </div>
               )}
 
-              {/* Dynamic Image Logo */}
               {settings?.logoUrl && (
                 <img 
                   src={settings.logoUrl} 
                   alt="Logo" 
                   className={cn(
-                    "h-8 w-auto object-contain transition-opacity duration-300",
+                    "h-auto object-contain transition-opacity duration-300",
                     logoLoaded ? 'opacity-100' : 'opacity-0'
                   )} 
+                  style={{ 
+                    width: settings.logoWidth ? `${settings.logoWidth}px` : '105px',
+                    maxWidth: '200px'
+                  }}
                   onLoad={() => setLogoLoaded(true)}
                   loading="eager"
                 />

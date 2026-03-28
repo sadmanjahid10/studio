@@ -63,7 +63,7 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 group relative h-10 min-w-[100px]">
+        <Link href="/" className="flex items-center gap-2 group relative h-12 min-w-[50px]">
           {!logoLoaded && (
             <div className="absolute inset-0 flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 animate-pulse">
               <Cpu className="w-5 h-5 text-primary/20 shrink-0" />
@@ -75,10 +75,14 @@ export default function Navbar() {
               src={settings.logoUrl} 
               alt={settings.storeName || "Dhaka Windows"} 
               className={cn(
-                "h-8 md:h-10 w-auto object-contain transition-opacity duration-300 ease-in-out",
+                "h-auto object-contain transition-opacity duration-300 ease-in-out",
                 logoLoaded ? "opacity-100" : "opacity-0"
               )} 
-              style={{ maxWidth: settings.logoWidth ? `${settings.logoWidth}px` : '105px' }}
+              style={{ 
+                width: settings.logoWidth ? `${settings.logoWidth}px` : '105px',
+                maxWidth: '250px',
+                maxHeight: '48px'
+              }}
               onLoad={() => setLogoLoaded(true)}
               // @ts-ignore
               fetchPriority="high"
