@@ -12,9 +12,9 @@ import { useFirestore, useDoc, useCollection, useMemoFirebase, useUser } from '@
 import { doc, collection } from 'firebase/firestore';
 import { useTheme } from './ThemeProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { cn } from '@/lib/utils';
 
 export default function Navbar() {
+  const [mounted, setMounted] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const db = useFirestore();
@@ -23,6 +23,10 @@ export default function Navbar() {
   const { user } = useUser();
   
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -61,9 +65,9 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Logo Section - Width controlled by CSS Variable --logo-width */}
+        {/* Logo Section */}
         <Link href="/" className="flex items-center dynamic-logo-width shrink-0">
-          {settings?.logoUrl ? (
+          {mounted && settings?.logoUrl ? (
             <img 
               src={settings.logoUrl} 
               alt={settings.storeName || "Logo"} 

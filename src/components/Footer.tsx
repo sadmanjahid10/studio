@@ -1,14 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 
 export default function Footer() {
+  const [mounted, setMounted] = useState(false);
   const db = useFirestore();
   
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
@@ -36,7 +41,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
             <Link href="/" className="flex items-center dynamic-logo-width">
-              {settings?.logoUrl ? (
+              {mounted && settings?.logoUrl ? (
                 <img 
                   src={settings.logoUrl} 
                   alt="Logo" 
