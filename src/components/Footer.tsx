@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
@@ -9,6 +9,8 @@ import { collection, doc } from 'firebase/firestore';
 
 export default function Footer() {
   const db = useFirestore();
+  const [logoLoaded, setLogoLoaded] = useState(false);
+  
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
@@ -35,15 +37,25 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            <Link href="/" className="flex items-center gap-2">
-              {settings?.logoUrl ? (
-                <img src={settings.logoUrl} alt="Logo" className="h-8 w-auto" />
-              ) : (
-                <div className="flex items-center gap-2">
-                  <Cpu className="w-6 h-6 text-primary" />
-                  <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">
-                    DHAKA<span className="text-primary ml-1">WINDOWS</span>
-                  </span>
+            <Link href="/" className="flex items-center gap-2 relative">
+              {/* Fallback text always present until image loads */}
+              <div className={`flex items-center gap-2 transition-opacity duration-300 ${logoLoaded ? 'opacity-0 absolute pointer-events-none' : 'opacity-100'}`}>
+                <Cpu className="w-6 h-6 text-primary" />
+                <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none uppercase">
+                  {settings?.storeName?.split(' ')[0] || 'DHAKA'}
+                  <span className="text-primary ml-1">{settings?.storeName?.split(' ')[1] || 'WINDOWS'}</span>
+                </span>
+              </div>
+
+              {/* Dynamic Image Logo */}
+              {settings?.logoUrl && (
+                <div className={`transition-opacity duration-500 ${logoLoaded ? 'opacity-100' : 'opacity-0'}`}>
+                  <img 
+                    src={settings.logoUrl} 
+                    alt="Logo" 
+                    className="h-8 w-auto object-contain" 
+                    onLoad={() => setLogoLoaded(true)}
+                  />
                 </div>
               )}
             </Link>

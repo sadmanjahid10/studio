@@ -20,9 +20,9 @@ export default function BrandShowcase() {
   if (isLoading) {
     return (
       <div className="bg-muted/5 py-8 md:py-12 border-y border-border">
-        <div className="container mx-auto px-4 flex justify-between gap-4">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <Skeleton key={i} className="h-20 md:h-24 flex-1 rounded-xl" />
+        <div className="container mx-auto px-4 flex justify-center gap-4 overflow-hidden">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <Skeleton key={i} className="h-20 w-32 md:h-24 md:w-48 rounded-xl shrink-0" />
           ))}
         </div>
       </div>
@@ -57,6 +57,7 @@ export default function BrandShowcase() {
                     src={brand.logoUrl}
                     alt={brand.name}
                     className="max-h-[85%] max-w-[90%] object-contain p-0.5 relative z-10"
+                    loading="eager"
                   />
                   <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>

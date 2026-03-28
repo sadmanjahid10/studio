@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Search, Menu, Cpu, Moon, Sun, X, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,7 @@ export default function Navbar() {
   const { user } = useUser();
   
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+  const [logoLoaded, setLogoLoaded] = useState(false);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -30,7 +32,6 @@ export default function Navbar() {
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categories } = useCollection(categoriesRef);
 
-  // Debounced search function
   const createQueryString = useCallback(
     (name: string, value: string) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -62,21 +63,26 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 group">
-          {settings?.logoUrl ? (
-            <img 
-              src={settings.logoUrl} 
-              alt={settings.storeName || "Dhaka Windows"} 
-              className="h-auto object-contain transition-all" 
-              style={{ width: settings.logoWidth ? `${settings.logoWidth}px` : '120px' }}
-            />
-          ) : (
-            <div className="flex items-center gap-2">
-              <Cpu className="w-6 h-6 text-primary" />
-              <span className="text-xl font-bold tracking-tight text-foreground leading-none uppercase">
-                {settings?.storeName?.split(' ')[0] || 'DHAKA'}
-                <span className="text-primary ml-1">{settings?.storeName?.split(' ')[1] || 'WINDOWS'}</span>
-              </span>
+        <Link href="/" className="flex items-center gap-2 group relative">
+          {/* Instant Text Fallback - always visible until image loads */}
+          <div className={`flex items-center gap-2 transition-opacity duration-300 ${logoLoaded ? 'opacity-0 absolute pointer-events-none' : 'opacity-100'}`}>
+            <Cpu className="w-6 h-6 text-primary shrink-0" />
+            <span className="text-xl font-bold tracking-tight text-foreground leading-none uppercase whitespace-nowrap">
+              {settings?.storeName?.split(' ')[0] || 'DHAKA'}
+              <span className="text-primary ml-1">{settings?.storeName?.split(' ')[1] || 'WINDOWS'}</span>
+            </span>
+          </div>
+
+          {/* High Priority Logo Image */}
+          {settings?.logoUrl && (
+            <div className={`transition-opacity duration-500 ${logoLoaded ? 'opacity-100' : 'opacity-0'}`}>
+              <img 
+                src={settings.logoUrl} 
+                alt={settings.storeName || "Dhaka Windows"} 
+                className="h-8 md:h-10 w-auto object-contain transition-all" 
+                style={{ maxWidth: settings.logoWidth ? `${settings.logoWidth}px` : '140px' }}
+                onLoad={() => setLogoLoaded(true)}
+              />
             </div>
           )}
         </Link>
