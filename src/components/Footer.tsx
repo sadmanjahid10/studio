@@ -37,6 +37,9 @@ export default function Footer() {
   const messengerUrl = 'https://m.me/453298084525761';
   const hotlineNumber = settings?.phone || '01646161530';
 
+  // Safe width calculation to prevent hydration mismatch
+  const currentLogoWidth = mounted && settings?.logoWidth ? settings.logoWidth : 105;
+
   return (
     <footer className="bg-white dark:bg-card border-t border-slate-200 dark:border-border pt-20 pb-10">
       <div className="container mx-auto px-4">
@@ -45,7 +48,7 @@ export default function Footer() {
             <Link 
               href="/" 
               className="flex items-center"
-              style={{ width: mounted && settings?.logoWidth ? `${settings.logoWidth}px` : '105px' }}
+              style={{ width: `${currentLogoWidth}px` }}
             >
               {mounted && settings?.logoUrl ? (
                 <img 

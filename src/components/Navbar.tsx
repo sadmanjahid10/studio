@@ -64,6 +64,9 @@ export default function Navbar() {
     router.push(`/?${createQueryString('search', '')}`, { scroll: false });
   };
 
+  // Safe width calculation to prevent hydration mismatch
+  const currentLogoWidth = mounted && settings?.logoWidth ? settings.logoWidth : 105;
+
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
@@ -71,20 +74,20 @@ export default function Navbar() {
         <Link 
           href="/" 
           className="flex items-center justify-start shrink-0 transition-all active:scale-95"
-          style={{ width: mounted && settings?.logoWidth ? `${settings.logoWidth}px` : '105px' }}
+          style={{ width: `${currentLogoWidth}px` }}
         >
           {mounted && settings?.logoUrl ? (
             <img 
               src={settings.logoUrl} 
               alt={settings.storeName || "Logo"} 
-              className="w-full h-auto max-h-14 object-contain"
+              className="w-full h-auto max-h-12 object-contain"
               // @ts-ignore
               fetchPriority="high"
               loading="eager"
             />
           ) : (
             <div className="flex items-center justify-center w-full h-10 bg-primary/5 rounded-xl border border-primary/10">
-              <Cpu className="w-5 h-5 text-primary animate-pulse" />
+              <Cpu className="w-5 h-5 text-primary" />
             </div>
           )}
         </Link>
