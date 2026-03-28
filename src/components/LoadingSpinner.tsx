@@ -42,9 +42,6 @@ export default function LoadingSpinner() {
       </div>
       
       <div className="flex flex-col items-center gap-3">
-        <h2 className="text-[10px] md:text-xs font-black uppercase tracking-[0.6em] text-primary/80 animate-pulse text-center">
-          {settings?.storeName || 'DHAKA WINDOWS'}
-        </h2>
         <div className="flex gap-2">
           <div className="w-1.5 h-1.5 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
           <div className="w-1.5 h-1.5 bg-primary/70 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
@@ -54,4 +51,3 @@ export default function LoadingSpinner() {
     </div>
   );
 }
-

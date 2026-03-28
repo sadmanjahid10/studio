@@ -64,14 +64,12 @@ export default function Navbar() {
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 group relative">
-          {/* Instant Text Fallback - always visible until image loads */}
-          <div className={`flex items-center gap-2 transition-opacity duration-300 ${logoLoaded ? 'opacity-0 absolute pointer-events-none' : 'opacity-100'}`}>
-            <Cpu className="w-6 h-6 text-primary shrink-0" />
-            <span className="text-xl font-bold tracking-tight text-foreground leading-none uppercase whitespace-nowrap">
-              {settings?.storeName?.split(' ')[0] || 'DHAKA'}
-              <span className="text-primary ml-1">{settings?.storeName?.split(' ')[1] || 'WINDOWS'}</span>
-            </span>
-          </div>
+          {/* Subtle Icon Placeholder - no text name */}
+          {!logoLoaded && (
+            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 animate-pulse">
+              <Cpu className="w-5 h-5 text-primary/20 shrink-0" />
+            </div>
+          )}
 
           {/* High Priority Logo Image */}
           {settings?.logoUrl && (

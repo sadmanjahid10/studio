@@ -38,14 +38,12 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
             <Link href="/" className="flex items-center gap-2 relative">
-              {/* Fallback text always present until image loads */}
-              <div className={`flex items-center gap-2 transition-opacity duration-300 ${logoLoaded ? 'opacity-0 absolute pointer-events-none' : 'opacity-100'}`}>
-                <Cpu className="w-6 h-6 text-primary" />
-                <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none uppercase">
-                  {settings?.storeName?.split(' ')[0] || 'DHAKA'}
-                  <span className="text-primary ml-1">{settings?.storeName?.split(' ')[1] || 'WINDOWS'}</span>
-                </span>
-              </div>
+              {/* Minimal placeholder without text name */}
+              {!logoLoaded && (
+                <div className="w-8 h-8 rounded-lg bg-primary/5 animate-pulse flex items-center justify-center">
+                  <Cpu className="w-5 h-5 text-primary/20" />
+                </div>
+              )}
 
               {/* Dynamic Image Logo */}
               {settings?.logoUrl && (
