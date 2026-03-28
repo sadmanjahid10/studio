@@ -1,10 +1,8 @@
 
-'use client';
+import React from 'react';
+import { Cpu, ShieldCheck } from 'lucide-react';
 
-import React, { Suspense } from 'react';
-import { Cpu, ShieldCheck, Zap } from 'lucide-react';
-
-function AboutContent() {
+export default function AboutPage() {
   return (
     <div className="bg-background min-h-screen py-16 md:py-24">
       <div className="container mx-auto px-4 max-w-4xl">
@@ -48,13 +46,5 @@ function AboutContent() {
         </div>
       </div>
     </div>
-  );
-}
-
-export default function AboutPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-black uppercase tracking-widest text-xs">Loading...</div>}>
-      <AboutContent />
-    </Suspense>
   );
 }

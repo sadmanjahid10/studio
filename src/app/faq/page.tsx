@@ -1,4 +1,3 @@
-'use client';
 
 import React from 'react';
 import {
@@ -80,8 +79,8 @@ export default function FAQPage() {
           <h3 className="text-xl font-black uppercase mb-2">আরও কিছু জানতে চান?</h3>
           <p className="text-slate-400 text-sm mb-6">আমাদের সাপোর্ট টিম আপনার যেকোনো প্রশ্নের উত্তর দিতে প্রস্তুত।</p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <a href="https://wa.me/8801646161530" target="_blank" rel="noopener noreferrer" className="bg-[#25D366] px-8 py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-all">WhatsApp Support</a>
-            <a href="/contact" className="bg-primary px-8 py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-all">Contact Us</a>
+            <a href="https://wa.me/8801646161530" target="_blank" rel="noopener noreferrer" className="bg-[#25D366] px-8 py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-all flex items-center justify-center">WhatsApp Support</a>
+            <a href="/contact" className="bg-primary px-8 py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-all flex items-center justify-center">Contact Us</a>
           </div>
         </div>
       </div>

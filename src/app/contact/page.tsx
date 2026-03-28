@@ -1,4 +1,3 @@
-'use client';
 
 import React from 'react';
 import { MapPin, Phone, Mail, Send, MessageCircle } from 'lucide-react';
@@ -6,17 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
 
 export default function ContactPage() {
-  const db = useFirestore();
-  const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
-  const { data: settings } = useDoc(settingsRef);
-
+  const hotlineNumber = '01646161530';
   const whatsappNumber = '8801646161530';
   const messengerUrl = 'https://m.me/453298084525761';
-  const hotlineNumber = settings?.phone || '01646161530';
 
   return (
     <div className="bg-background min-h-screen py-16 md:py-24">
@@ -38,7 +31,7 @@ export default function ContactPage() {
                   <MapPin className="w-5 h-5" />
                   <span className="text-[10px] font-black uppercase tracking-widest">Office Address</span>
                 </div>
-                <p className="text-sm font-bold">{settings?.address || "Dhaka, Bangladesh"}</p>
+                <p className="text-sm font-bold">Dhaka, Bangladesh</p>
               </div>
               
               <div className="space-y-4">
@@ -47,7 +40,7 @@ export default function ContactPage() {
                   <span className="text-[10px] font-black uppercase tracking-widest">Hotline</span>
                 </div>
                 <a href={`tel:${hotlineNumber}`} className="text-sm font-bold hover:text-primary transition-colors block">
-                  Click to Call Hotline
+                  {hotlineNumber}
                 </a>
               </div>
 
@@ -88,7 +81,7 @@ export default function ContactPage() {
                   <Mail className="w-5 h-5" />
                   <span className="text-[10px] font-black uppercase tracking-widest">Email Support</span>
                 </div>
-                <p className="text-sm font-bold">{settings?.email || "info@dhakawindows.com"}</p>
+                <p className="text-sm font-bold">info@dhakawindows.com</p>
               </div>
             </div>
           </div>
@@ -108,7 +101,7 @@ export default function ContactPage() {
                 <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Message</Label>
                 <Textarea placeholder="How can we help you?" className="min-h-[120px] rounded-2xl" />
               </div>
-              <Button className="w-full h-16 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 transition-all hover:scale-[1.02]">
+              <Button type="submit" className="w-full h-16 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 transition-all hover:scale-[1.02]">
                 <Send className="w-4 h-4 mr-2" /> Send Message
               </Button>
             </form>
