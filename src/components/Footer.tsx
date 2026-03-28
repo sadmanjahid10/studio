@@ -1,20 +1,14 @@
-
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
+import { Cpu, Facebook, Instagram, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 
 export default function Footer() {
-  const [mounted, setMounted] = useState(false);
   const db = useFirestore();
   
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
@@ -41,18 +35,18 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            {/* Logo Section - Consistent Structure */}
-            <div className="flex items-center dynamic-logo-width shrink-0">
+            {/* Logo Section */}
+            <div className="flex items-center dynamic-logo-width shrink-0 overflow-hidden">
               <Link href="/" className="flex items-center w-full">
-                {mounted && settings?.logoUrl ? (
+                {settings?.logoUrl ? (
                   <img 
                     src={settings.logoUrl} 
                     alt={settings.storeName || "Dhaka Windows"} 
                     className="w-full h-auto max-h-20 object-contain"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center">
-                    <Cpu className="w-5 h-5 text-primary/20" />
+                  <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10">
+                    <Cpu className="w-6 h-6 text-primary/40" />
                   </div>
                 )}
               </Link>
@@ -98,7 +92,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Dynamic Payment Methods Section */}
         {paymentMethods && paymentMethods.length > 0 && (
           <div className="border-t border-slate-100 dark:border-border pt-16 pb-12">
             <div className="flex flex-col items-center">
@@ -114,7 +107,7 @@ export default function Footer() {
                 {paymentMethods.sort((a, b) => (a.order || 0) - (b.order || 0)).map((pay) => (
                   <div 
                     key={pay.id}
-                    className="group relative w-20 h-12 md:w-24 md:h-14 rounded-xl border border-border flex items-center justify-center overflow-hidden transition-all hover:scale-105 active:scale-95"
+                    className="group relative w-20 h-12 md:w-24 md:h-14 rounded-xl border border-border flex items-center justify-center overflow-hidden transition-all hover:scale-105"
                     style={{ 
                       backgroundColor: pay.bgColor || '#ffffff',
                       boxShadow: `0 10px 20px -5px ${pay.bgColor}40`
@@ -125,10 +118,6 @@ export default function Footer() {
                       alt={pay.name} 
                       className="max-h-[60%] max-w-[70%] object-contain transition-transform group-hover:scale-110"
                     />
-                    <div 
-                      className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity pointer-events-none"
-                      style={{ backgroundColor: pay.bgColor }}
-                    ></div>
                   </div>
                 ))}
               </div>

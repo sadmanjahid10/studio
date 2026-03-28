@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -15,19 +14,14 @@ import { useTheme } from './ThemeProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 export default function Navbar() {
-  const [mounted, setMounted] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const db = useFirestore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useUser();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -66,10 +60,10 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Logo Section - Uses a stable wrapper to prevent layout shift */}
-        <div className="flex items-center dynamic-logo-width shrink-0">
-          <Link href="/" className="flex items-center w-full">
-            {mounted && settings?.logoUrl ? (
+        {/* Logo Section */}
+        <div className="flex items-center dynamic-logo-width shrink-0 overflow-hidden">
+          <Link href="/" className="flex items-center w-full h-12 relative group">
+            {settings?.logoUrl ? (
               <img 
                 src={settings.logoUrl} 
                 alt={settings.storeName || "Dhaka Windows"} 
@@ -78,14 +72,14 @@ export default function Navbar() {
                 fetchPriority="high"
               />
             ) : (
-              <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center">
-                <Cpu className="w-5 h-5 text-primary/20" />
+              <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10">
+                <Cpu className="w-6 h-6 text-primary/40" />
               </div>
             )}
           </Link>
         </div>
 
-        {/* Desktop Search - Flexible middle section */}
+        {/* Desktop Search */}
         <div className="hidden md:flex flex-1 max-w-md relative group">
           <Input 
             placeholder="Search premium gadgets..." 
@@ -97,14 +91,14 @@ export default function Navbar() {
           {searchQuery && (
             <button 
               onClick={clearSearch}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-all"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted text-muted-foreground transition-all"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
 
-        {/* Icons Area - Compact right section */}
+        {/* Icons Area */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted rounded-full" onClick={() => setIsSearchOpen(!isSearchOpen)}>
             {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
