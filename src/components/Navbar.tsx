@@ -66,13 +66,13 @@ export default function Navbar() {
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-4">
         {/* Logo Section - Left Aligned & Stable */}
-        <div className="flex items-center justify-start dynamic-logo-width shrink-0 h-14 overflow-hidden">
-          <Link href="/" className="flex items-center w-full h-full">
+        <div className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden min-h-[40px]">
+          <Link href="/" className="flex items-center w-full">
             {mounted && settings?.logoUrl ? (
               <img 
                 src={settings.logoUrl} 
                 alt={settings.storeName || "Dhaka Windows"} 
-                className="w-full h-full object-contain object-left"
+                className="w-full h-auto max-h-12 md:max-h-16 object-contain object-left"
                 // @ts-ignore
                 fetchPriority="high"
               />

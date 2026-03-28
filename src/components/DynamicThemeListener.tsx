@@ -29,8 +29,10 @@ export default function DynamicThemeListener() {
       cssRules += ` --primary: ${hexToHsl(settings.primaryColor)};`;
     }
 
-    // 3. Dynamic Logo Width (Essential for resizing without hydration errors)
-    cssRules += ` --logo-width: ${settings?.logoWidth || 105}px;`;
+    // 3. Dynamic Logo Width
+    // Use the value from Firestore or fallback to default 150px
+    const width = settings?.logoWidth || 150;
+    cssRules += ` --logo-width: ${width}px;`;
 
     cssRules += ' }';
     styleTag.innerHTML = cssRules;

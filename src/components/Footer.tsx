@@ -40,14 +40,14 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            {/* Logo Section - Stable container and larger sizing */}
-            <div className="flex items-center justify-start dynamic-logo-width shrink-0 h-14 overflow-hidden">
-              <Link href="/" className="flex items-center w-full h-full">
+            {/* Logo Section - Stable container */}
+            <div className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden mb-6">
+              <Link href="/" className="flex items-center w-full">
                 {mounted && settings?.logoUrl ? (
                   <img 
                     src={settings.logoUrl} 
                     alt={settings.storeName || "Dhaka Windows"} 
-                    className="w-full h-full object-contain object-left"
+                    className="w-full h-auto max-h-16 object-contain object-left"
                   />
                 ) : (
                   <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10">
