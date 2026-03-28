@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
@@ -9,7 +9,11 @@ import { cn } from '@/lib/utils';
 
 export default function Footer() {
   const db = useFirestore();
-  const [logoLoaded, setLogoLoaded] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -37,28 +41,22 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            <Link href="/" className="flex items-center gap-2 relative h-12 w-[105px]">
-              {!logoLoaded && (
-                <div className="w-8 h-8 rounded-lg bg-primary/5 animate-pulse flex items-center justify-center">
-                  <Cpu className="w-5 h-5 text-primary/20" />
-                </div>
-              )}
-
-              {settings?.logoUrl && (
+            <Link 
+              href="/" 
+              className="flex items-center h-12"
+              style={{ width: mounted && settings?.logoWidth ? `${settings.logoWidth}px` : '105px' }}
+            >
+              {mounted && settings?.logoUrl ? (
                 <img 
                   src={settings.logoUrl} 
                   alt="Logo" 
-                  className={cn(
-                    "h-auto object-contain transition-opacity duration-300",
-                    logoLoaded ? 'opacity-100' : 'opacity-0'
-                  )} 
-                  style={{ 
-                    width: settings.logoWidth ? `${settings.logoWidth}px` : '105px',
-                    maxWidth: '200px'
-                  }}
-                  onLoad={() => setLogoLoaded(true)}
-                  loading="eager"
+                  className="h-full w-full object-contain"
+                  loading="lazy"
                 />
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center">
+                  <Cpu className="w-5 h-5 text-primary/20" />
+                </div>
               )}
             </Link>
             <p className="text-slate-500 text-sm font-medium leading-relaxed">
@@ -129,23 +127,12 @@ export default function Footer() {
                       alt={pay.name} 
                       className="max-h-[60%] max-w-[70%] object-contain transition-transform group-hover:scale-110"
                     />
-                    {/* Glow effect layer */}
                     <div 
                       className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity pointer-events-none"
                       style={{ backgroundColor: pay.bgColor }}
                     ></div>
                   </div>
                 ))}
-              </div>
-
-              {/* Decorative Colored Dots */}
-              <div className="flex gap-2 mt-12 opacity-30">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                <div className="w-1.5 h-1.5 rounded-full bg-red-500"></div>
-                <div className="w-1.5 h-1.5 rounded-full bg-amber-500"></div>
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-                <div className="w-1.5 h-1.5 rounded-full bg-purple-500"></div>
-                <div className="w-1.5 h-1.5 rounded-full bg-pink-500"></div>
               </div>
             </div>
           </div>

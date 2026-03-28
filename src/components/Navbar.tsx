@@ -23,7 +23,11 @@ export default function Navbar() {
   const { user } = useUser();
   
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
-  const [logoLoaded, setLogoLoaded] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -62,34 +66,29 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 relative h-12 w-[105px]">
-          {!logoLoaded && (
-            <div className="absolute inset-0 flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 animate-pulse">
-              <Cpu className="w-5 h-5 text-primary/20 shrink-0" />
-            </div>
-          )}
-
-          {settings?.logoUrl && (
+        {/* Logo Section - Controlled by Admin */}
+        <Link 
+          href="/" 
+          className="flex items-center h-12 shrink-0 transition-all active:scale-95"
+          style={{ width: mounted && settings?.logoWidth ? `${settings.logoWidth}px` : '105px' }}
+        >
+          {mounted && settings?.logoUrl ? (
             <img 
               src={settings.logoUrl} 
-              alt={settings.storeName || "Dhaka Windows"} 
-              className={cn(
-                "h-auto object-contain transition-opacity duration-300 ease-in-out",
-                logoLoaded ? "opacity-100" : "opacity-0"
-              )} 
-              style={{ 
-                width: settings.logoWidth ? `${settings.logoWidth}px` : '105px',
-                maxWidth: '250px',
-                maxHeight: '48px'
-              }}
-              onLoad={() => setLogoLoaded(true)}
+              alt={settings.storeName || "Logo"} 
+              className="h-full w-full object-contain"
               // @ts-ignore
               fetchPriority="high"
               loading="eager"
             />
+          ) : (
+            <div className="flex items-center justify-center w-full h-full bg-primary/5 rounded-xl border border-primary/10">
+              <Cpu className="w-5 h-5 text-primary animate-pulse" />
+            </div>
           )}
         </Link>
 
+        {/* Desktop Search */}
         <div className="hidden md:flex flex-1 max-w-md relative group">
           <Input 
             placeholder="Search premium gadgets..." 
@@ -108,6 +107,7 @@ export default function Navbar() {
           )}
         </div>
 
+        {/* Icons Area */}
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted" onClick={() => setIsSearchOpen(!isSearchOpen)}>
             {isSearchOpen ? <X className="w-4 h-4 text-foreground" /> : <Search className="w-4 h-4 text-foreground" />}
