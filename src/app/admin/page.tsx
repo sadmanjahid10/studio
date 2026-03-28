@@ -184,7 +184,7 @@ export default function AdminPage() {
   const [siteSettings, setSiteSettings] = useState({
     logoUrl: '',
     faviconUrl: '',
-    logoWidth: 105,
+    logoWidth: 150,
     storeName: 'Dhaka Windows',
     footerDescription: '',
     facebookUrl: '',
@@ -207,7 +207,7 @@ export default function AdminPage() {
       setSiteSettings({
         logoUrl: settings.logoUrl || '',
         faviconUrl: settings.faviconUrl || '',
-        logoWidth: settings.logoWidth || 105,
+        logoWidth: settings.logoWidth || 150,
         storeName: settings.storeName || 'Dhaka Windows',
         footerDescription: settings.footerDescription || '',
         facebookUrl: settings.facebookUrl || '',
@@ -915,8 +915,8 @@ export default function AdminPage() {
                   <Input value={siteSettings.storeName} onChange={(e) => setSiteSettings({...siteSettings, storeName: e.target.value})} className="h-14 rounded-2xl" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Logo Width (px)</Label>
-                  <Input type="number" value={siteSettings.logoWidth} onChange={(e) => setSiteSettings({...siteSettings, logoWidth: Number(e.target.value)})} className="h-14 rounded-2xl" />
+                  <Label className="text-[10px) font-black uppercase tracking-widest text-muted-foreground">Logo Width (px)</Label>
+                  <Input type="number" min={50} max={400} value={siteSettings.logoWidth} onChange={(e) => setSiteSettings({...siteSettings, logoWidth: Number(e.target.value)})} className="h-14 rounded-2xl" />
                 </div>
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-4">

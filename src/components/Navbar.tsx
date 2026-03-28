@@ -64,15 +64,15 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Logo Section - Fixed Structure for Hydration Stability */}
-        <div className="flex items-center dynamic-logo-width shrink-0 h-12 overflow-hidden">
+      <div className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-4">
+        {/* Logo Section - Left Aligned & Stable */}
+        <div className="flex items-center justify-start dynamic-logo-width shrink-0 h-14 overflow-hidden">
           <Link href="/" className="flex items-center w-full h-full">
             {mounted && settings?.logoUrl ? (
               <img 
                 src={settings.logoUrl} 
                 alt={settings.storeName || "Dhaka Windows"} 
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain object-left"
                 // @ts-ignore
                 fetchPriority="high"
               />
@@ -85,34 +85,34 @@ export default function Navbar() {
         </div>
 
         {/* Desktop Search */}
-        <div className="hidden md:flex flex-1 max-w-md relative group">
+        <div className="hidden md:flex flex-1 max-w-lg relative group mx-4">
           <Input 
             placeholder="Search premium gadgets..." 
-            className="bg-muted/50 border-transparent focus:bg-background focus:border-primary/50 h-11 pl-11 pr-10 rounded-2xl transition-all text-sm shadow-sm w-full"
+            className="bg-muted/50 border-transparent focus:bg-background focus:border-primary/50 h-12 pl-12 pr-10 rounded-2xl transition-all text-sm shadow-sm w-full"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           {searchQuery && (
             <button 
               onClick={clearSearch}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted text-muted-foreground transition-all"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
         {/* Icons Area */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
           <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted rounded-full" onClick={() => setIsSearchOpen(!isSearchOpen)}>
             {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
           </Button>
 
           <Link href={user ? '/account' : '/login'}>
-            <Button variant="ghost" size="icon" className="hover:bg-muted rounded-full group relative">
+            <Button variant="ghost" size="icon" className="hover:bg-muted rounded-full group relative h-10 w-10">
               <User className={`w-5 h-5 ${user ? 'text-primary' : 'text-foreground'}`} />
-              {user && <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-emerald-500 rounded-full border border-background"></span>}
+              {user && <span className="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full border-2 border-background"></span>}
             </Button>
           </Link>
 
@@ -120,7 +120,7 @@ export default function Navbar() {
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="hover:bg-muted rounded-full">
+              <Button variant="ghost" size="icon" className="hover:bg-muted rounded-full h-10 w-10">
                 <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
