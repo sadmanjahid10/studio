@@ -70,5 +70,6 @@
   .dynamic-logo-width {
     width: var(--logo-width, 105px);
     max-width: 250px;
+    transition: width 0.3s ease;
   }
 }
