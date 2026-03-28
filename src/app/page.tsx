@@ -9,29 +9,6 @@ interface HomePageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-function SectionSkeleton() {
-  return (
-    <div className="container mx-auto px-4 mt-12 md:mt-20 space-y-10">
-      <div className="space-y-4">
-        <Skeleton className="h-4 w-32 rounded-full" />
-        <Skeleton className="h-12 w-1/2 rounded-xl" />
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-14 rounded-2xl" />)}
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-        {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-          <div key={i} className="space-y-3">
-            <Skeleton className="aspect-square rounded-2xl" />
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default async function HomePage({ searchParams }: HomePageProps) {
   const params = await searchParams;
   const category = (params.category as string) || 'All';
@@ -40,24 +17,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <div className="flex flex-col bg-background">
-      <Suspense fallback={<div className="h-[450px] md:h-[650px] bg-muted/10 animate-pulse" />}>
-        <HeroBanner />
-      </Suspense>
+      {/* Components handle their own loading states internally for faster visual response */}
+      <HeroBanner />
       
-      <Suspense fallback={<div className="h-32 bg-muted/5 animate-pulse" />}>
-        <BrandShowcase />
-      </Suspense>
+      <BrandShowcase />
 
       <div id="shop-section">
-        <Suspense fallback={<SectionSkeleton />}>
-          <div className="container mx-auto px-4 mt-12 md:mt-20">
-            <HomeInteractive 
-              initialCategory={category} 
-              initialSubCategory={subcategory} 
-              initialSearch={search} 
-            />
-          </div>
-        </Suspense>
+        <div className="container mx-auto px-4 mt-12 md:mt-20">
+          <HomeInteractive 
+            initialCategory={category} 
+            initialSubCategory={subcategory} 
+            initialSearch={search} 
+          />
+        </div>
       </div>
 
       {/* Newsletter Section */}
