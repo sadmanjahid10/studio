@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -24,11 +23,6 @@ export default function Navbar() {
   const { user } = useUser();
   
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -64,19 +58,12 @@ export default function Navbar() {
     router.push(`/?${createQueryString('search', '')}`, { scroll: false });
   };
 
-  // Safe width calculation to prevent hydration mismatch
-  const currentLogoWidth = mounted && settings?.logoWidth ? settings.logoWidth : 105;
-
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Logo Section - Controlled by Admin */}
-        <Link 
-          href="/" 
-          className="flex items-center justify-start shrink-0 transition-all active:scale-95"
-          style={{ width: `${currentLogoWidth}px` }}
-        >
-          {mounted && settings?.logoUrl ? (
+        {/* Logo Section - Width controlled by CSS Variable --logo-width */}
+        <Link href="/" className="flex items-center dynamic-logo-width shrink-0">
+          {settings?.logoUrl ? (
             <img 
               src={settings.logoUrl} 
               alt={settings.storeName || "Logo"} 
@@ -86,8 +73,8 @@ export default function Navbar() {
               loading="eager"
             />
           ) : (
-            <div className="flex items-center justify-center w-full h-10 bg-primary/5 rounded-xl border border-primary/10">
-              <Cpu className="w-5 h-5 text-primary" />
+            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5">
+              <Cpu className="w-5 h-5 text-primary/20" />
             </div>
           )}
         </Link>

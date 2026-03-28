@@ -1,20 +1,13 @@
-
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { Cpu, Facebook, Instagram, Twitter, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { cn } from '@/lib/utils';
 
 export default function Footer() {
   const db = useFirestore();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
   
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -37,20 +30,13 @@ export default function Footer() {
   const messengerUrl = 'https://m.me/453298084525761';
   const hotlineNumber = settings?.phone || '01646161530';
 
-  // Safe width calculation to prevent hydration mismatch
-  const currentLogoWidth = mounted && settings?.logoWidth ? settings.logoWidth : 105;
-
   return (
     <footer className="bg-white dark:bg-card border-t border-slate-200 dark:border-border pt-20 pb-10">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            <Link 
-              href="/" 
-              className="flex items-center"
-              style={{ width: `${currentLogoWidth}px` }}
-            >
-              {mounted && settings?.logoUrl ? (
+            <Link href="/" className="flex items-center dynamic-logo-width">
+              {settings?.logoUrl ? (
                 <img 
                   src={settings.logoUrl} 
                   alt="Logo" 

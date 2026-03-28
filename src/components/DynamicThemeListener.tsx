@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect } from 'react';
@@ -8,7 +7,7 @@ import { doc } from 'firebase/firestore';
 /**
  * A client component that listens to SiteSettings in Firestore
  * and injects a dynamic CSS variable override for the primary brand color
- * and dynamically updates the site favicon.
+ * and dynamically updates the site favicon and logo width.
  */
 export default function DynamicThemeListener() {
   const db = useFirestore();
@@ -16,22 +15,37 @@ export default function DynamicThemeListener() {
   const { data: settings } = useDoc(settingsRef);
 
   useEffect(() => {
-    // 1. Dynamic Primary Color
+    // 1. Dynamic Brand Styles Container
+    let styleTag = document.getElementById('dynamic-brand-theme');
+    if (!styleTag) {
+      styleTag = document.createElement('style');
+      styleTag.id = 'dynamic-brand-theme';
+      document.head.appendChild(styleTag);
+    }
+
+    let cssRules = '';
+
+    // 2. Dynamic Primary Color
     if (settings?.primaryColor) {
-      let styleTag = document.getElementById('dynamic-brand-theme');
-      if (!styleTag) {
-        styleTag = document.createElement('style');
-        styleTag.id = 'dynamic-brand-theme';
-        document.head.appendChild(styleTag);
-      }
-      styleTag.innerHTML = `
+      cssRules += `
         :root {
           --primary: ${hexToHsl(settings.primaryColor)};
         }
       `;
     }
 
-    // 2. Dynamic Favicon
+    // 3. Dynamic Logo Width
+    if (settings?.logoWidth) {
+      cssRules += `
+        :root {
+          --logo-width: ${settings.logoWidth}px;
+        }
+      `;
+    }
+
+    styleTag.innerHTML = cssRules;
+
+    // 4. Dynamic Favicon
     if (settings?.faviconUrl) {
       let faviconTag = document.querySelector("link[rel*='icon']") as HTMLLinkElement;
       if (!faviconTag) {
