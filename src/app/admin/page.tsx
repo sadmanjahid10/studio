@@ -914,6 +914,10 @@ export default function AdminPage() {
                   <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Display Name</Label>
                   <Input value={siteSettings.storeName} onChange={(e) => setSiteSettings({...siteSettings, storeName: e.target.value})} className="h-14 rounded-2xl" />
                 </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Logo Width (px)</Label>
+                  <Input type="number" value={siteSettings.logoWidth} onChange={(e) => setSiteSettings({...siteSettings, logoWidth: Number(e.target.value)})} className="h-14 rounded-2xl" />
+                </div>
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-4">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Main Logo</Label>
