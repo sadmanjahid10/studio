@@ -3,7 +3,6 @@ import React, { Suspense } from 'react';
 import HeroBanner from '@/components/HeroBanner';
 import BrandShowcase from '@/components/BrandShowcase';
 import HomeInteractive from '@/components/HomeInteractive';
-import LoadingSpinner from '@/components/LoadingSpinner';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface HomePageProps {
@@ -61,7 +60,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </Suspense>
       </div>
 
-      {/* Newsletter Section - Server Side Static */}
+      {/* Newsletter Section */}
       <div className="bg-card border-t border-border py-16 md:py-24 mt-20">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto bg-slate-950 dark:bg-slate-900 rounded-[2.5rem] p-8 md:p-20 relative overflow-hidden shadow-2xl">

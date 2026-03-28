@@ -3,7 +3,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ShoppingCart, Loader2, Info, Zap, SearchX } from 'lucide-react';
+import { ShoppingCart, Zap, SearchX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 interface ProductGridProps {
   category: string;
   subCategory?: string;
-  limitToId?: string; // Optional: Only show one specific product
+  limitToId?: string;
 }
 
 function ProductSkeleton() {
@@ -55,11 +55,7 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
     if (limitToId) return p.id === limitToId;
     
     const matchesCategory = category === 'All' ? true : p.category === category;
-    
-    const matchesSubCategory = subCategory && subCategory !== 'All' 
-      ? p.subCategory === subCategory 
-      : true;
-
+    const matchesSubCategory = subCategory && subCategory !== 'All' ? p.subCategory === subCategory : true;
     const matchesSearch = searchQuery 
       ? p.name.toLowerCase().includes(searchQuery) || 
         p.category.toLowerCase().includes(searchQuery) ||
@@ -79,10 +75,7 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
       quantity: 1,
       image: product.imageUrls?.[0] || ''
     });
-    toast({
-      title: "Added to Cart",
-      description: `${product.name} has been added to your bag.`,
-    });
+    toast({ title: "Added to Cart", description: `${product.name} has been added to your bag.` });
   };
 
   const handleBuyNow = (e: React.MouseEvent, product: any) => {
@@ -110,9 +103,7 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
           <SearchX className="w-16 h-16 text-muted-foreground/30" />
         </div>
         <h3 className="text-xl font-black uppercase tracking-tight text-foreground">No matches found</h3>
-        <p className="text-muted-foreground text-sm font-medium mt-2 max-w-xs mx-auto">
-          We couldn't find any items matching your current filters.
-        </p>
+        <p className="text-muted-foreground text-sm font-medium mt-2 max-w-xs mx-auto">We couldn't find any items matching your current filters.</p>
         <Button 
           variant="outline" 
           onClick={() => router.push('/', { scroll: false })}
@@ -180,9 +171,7 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
             <div className="mt-auto space-y-3 md:space-y-4">
               <div className="flex flex-col">
                 <div className="flex items-baseline gap-1 md:gap-2">
-                  <p className="text-sm md:text-xl font-black text-foreground tracking-tight">
-                    ৳ {product.price.toLocaleString()}
-                  </p>
+                  <p className="text-sm md:text-xl font-black text-foreground tracking-tight">৳ {product.price.toLocaleString()}</p>
                   {product.originalPrice && product.originalPrice > product.price && (
                     <span className="text-[10px] md:text-xs text-muted-foreground line-through font-bold">৳ {product.originalPrice.toLocaleString()}</span>
                   )}

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
-import { ChevronRight, ArrowUpRight, Loader2, ChevronLeft } from 'lucide-react';
+import { ChevronRight, ArrowUpRight, ChevronLeft } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
@@ -123,7 +123,6 @@ export default function HeroBanner() {
           ))}
         </CarouselContent>
 
-        {/* Carousel Indicators/Dots */}
         {count > 1 && (
           <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-3">
             {displayBanners.map((_, index) => (
@@ -139,7 +138,6 @@ export default function HeroBanner() {
           </div>
         )}
 
-        {/* Navigation Arrows (visible on hover) */}
         {count > 1 && (
           <>
             <button 
