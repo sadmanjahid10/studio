@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -69,20 +70,20 @@ export default function Navbar() {
         {/* Logo Section - Controlled by Admin */}
         <Link 
           href="/" 
-          className="flex items-center h-12 shrink-0 transition-all active:scale-95"
+          className="flex items-center justify-start shrink-0 transition-all active:scale-95"
           style={{ width: mounted && settings?.logoWidth ? `${settings.logoWidth}px` : '105px' }}
         >
           {mounted && settings?.logoUrl ? (
             <img 
               src={settings.logoUrl} 
               alt={settings.storeName || "Logo"} 
-              className="h-full w-full object-contain"
+              className="w-full h-auto max-h-14 object-contain"
               // @ts-ignore
               fetchPriority="high"
               loading="eager"
             />
           ) : (
-            <div className="flex items-center justify-center w-full h-full bg-primary/5 rounded-xl border border-primary/10">
+            <div className="flex items-center justify-center w-full h-10 bg-primary/5 rounded-xl border border-primary/10">
               <Cpu className="w-5 h-5 text-primary animate-pulse" />
             </div>
           )}

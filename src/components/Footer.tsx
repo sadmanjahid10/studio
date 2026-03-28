@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -43,14 +44,14 @@ export default function Footer() {
           <div className="space-y-6">
             <Link 
               href="/" 
-              className="flex items-center h-12"
+              className="flex items-center"
               style={{ width: mounted && settings?.logoWidth ? `${settings.logoWidth}px` : '105px' }}
             >
               {mounted && settings?.logoUrl ? (
                 <img 
                   src={settings.logoUrl} 
                   alt="Logo" 
-                  className="h-full w-full object-contain"
+                  className="w-full h-auto max-h-20 object-contain"
                   loading="lazy"
                 />
               ) : (
