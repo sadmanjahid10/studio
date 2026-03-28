@@ -35,7 +35,7 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            {/* Logo Section */}
+            {/* Logo Section - Stable dynamic-logo-width container */}
             <div className="flex items-center dynamic-logo-width shrink-0 overflow-hidden">
               <Link href="/" className="flex items-center w-full">
                 {settings?.logoUrl ? (

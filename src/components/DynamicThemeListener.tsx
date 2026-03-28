@@ -29,12 +29,8 @@ export default function DynamicThemeListener() {
       cssRules += ` --primary: ${hexToHsl(settings.primaryColor)};`;
     }
 
-    // 3. Dynamic Logo Width (Essential for resizing)
-    if (settings?.logoWidth) {
-      cssRules += ` --logo-width: ${settings.logoWidth}px;`;
-    } else {
-      cssRules += ` --logo-width: 105px;`; // Default fallback
-    }
+    // 3. Dynamic Logo Width (Essential for resizing without hydration errors)
+    cssRules += ` --logo-width: ${settings?.logoWidth || 105}px;`;
 
     cssRules += ' }';
     styleTag.innerHTML = cssRules;
