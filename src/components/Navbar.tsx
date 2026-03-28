@@ -20,8 +20,13 @@ export default function Navbar() {
   const searchParams = useSearchParams();
   const { user } = useUser();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -60,10 +65,10 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Logo Section - Stable container using CSS variable for width */}
+        {/* Logo Section */}
         <div className="flex items-center dynamic-logo-width shrink-0 overflow-hidden h-12">
           <Link href="/" className="flex items-center w-full h-full relative group">
-            {settings?.logoUrl ? (
+            {mounted && settings?.logoUrl ? (
               <img 
                 src={settings.logoUrl} 
                 alt={settings.storeName || "Dhaka Windows"} 
