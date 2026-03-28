@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -9,6 +10,7 @@ import { ChevronRight, ArrowUpRight, Loader2, ChevronLeft } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function HeroBanner() {
   const [api, setApi] = useState<CarouselApi>();
@@ -42,8 +44,16 @@ export default function HeroBanner() {
 
   if (isLoading) {
     return (
-      <div className="h-[400px] md:h-[600px] w-full flex items-center justify-center bg-muted/10">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="h-[450px] md:h-[650px] w-full bg-muted/10 relative overflow-hidden">
+        <div className="container mx-auto px-4 h-full flex flex-col justify-center gap-6">
+          <Skeleton className="h-4 w-32 rounded-full" />
+          <Skeleton className="h-20 md:h-32 w-full md:w-2/3 rounded-2xl" />
+          <Skeleton className="h-10 w-1/2 md:w-1/3 rounded-xl" />
+          <div className="flex gap-4">
+            <Skeleton className="h-16 w-40 rounded-2xl" />
+            <Skeleton className="h-16 w-40 rounded-2xl" />
+          </div>
+        </div>
       </div>
     );
   }

@@ -12,11 +12,32 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useCart } from '@/hooks/use-cart';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ProductGridProps {
   category: string;
   subCategory?: string;
   limitToId?: string; // Optional: Only show one specific product
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full">
+      {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+        <Card key={i} className="rounded-xl md:rounded-2xl overflow-hidden border-border">
+          <Skeleton className="aspect-square w-full" />
+          <CardContent className="p-3 md:p-5 space-y-3">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+            <div className="flex gap-2">
+              <Skeleton className="h-8 md:h-11 flex-1 rounded-xl" />
+              <Skeleton className="h-8 md:h-11 flex-1 rounded-xl" />
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
 }
 
 export default function ProductGrid({ category, subCategory, limitToId }: ProductGridProps) {
@@ -35,9 +56,6 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
     
     const matchesCategory = category === 'All' ? true : p.category === category;
     
-    // Sub-category filter logic: If subCategory is 'All', it matches anything in the main category.
-    // If it's a specific sub-category, it matches only that. 
-    // Products without a sub-category will match only if subCategory is 'All'.
     const matchesSubCategory = subCategory && subCategory !== 'All' 
       ? p.subCategory === subCategory 
       : true;
@@ -80,13 +98,8 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
     router.push('/checkout');
   };
 
-  if (isLoading || products === null) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 w-full">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="mt-4 text-muted-foreground font-medium text-sm">Fetching inventory...</p>
-      </div>
-    );
+  if (isLoading) {
+    return <ProductSkeleton />;
   }
 
   if (!filteredProducts || filteredProducts.length === 0) {
