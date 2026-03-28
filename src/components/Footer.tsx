@@ -41,20 +41,22 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            {/* Logo Section - Consistent with Navbar */}
-            <Link href="/" className="flex items-center dynamic-logo-width shrink-0">
-              {mounted && settings?.logoUrl ? (
-                <img 
-                  src={settings.logoUrl} 
-                  alt={settings.storeName || "Dhaka Windows"} 
-                  className="w-full h-auto max-h-20 object-contain"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center">
-                  <Cpu className="w-5 h-5 text-primary/20" />
-                </div>
-              )}
-            </Link>
+            {/* Logo Section - Consistent Structure */}
+            <div className="flex items-center dynamic-logo-width shrink-0">
+              <Link href="/" className="flex items-center w-full">
+                {mounted && settings?.logoUrl ? (
+                  <img 
+                    src={settings.logoUrl} 
+                    alt={settings.storeName || "Dhaka Windows"} 
+                    className="w-full h-auto max-h-20 object-contain"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center">
+                    <Cpu className="w-5 h-5 text-primary/20" />
+                  </div>
+                )}
+              </Link>
+            </div>
             <p className="text-slate-500 text-sm font-medium leading-relaxed">
               {settings?.footerDescription || "Experience the future of tech with Dhaka Windows. Your premier destination for high-performance gadgets."}
             </p>

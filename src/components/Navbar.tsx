@@ -66,28 +66,30 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Logo Section - Hydration Safe Container */}
-        <Link href="/" className="flex items-center dynamic-logo-width shrink-0">
-          {mounted && settings?.logoUrl ? (
-            <img 
-              src={settings.logoUrl} 
-              alt={settings.storeName || "Dhaka Windows"} 
-              className="w-full h-auto max-h-12 object-contain"
-              // @ts-ignore
-              fetchPriority="high"
-            />
-          ) : (
-            <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center">
-              <Cpu className="w-5 h-5 text-primary/20" />
-            </div>
-          )}
-        </Link>
+        {/* Logo Section - Uses a stable wrapper to prevent layout shift */}
+        <div className="flex items-center dynamic-logo-width shrink-0">
+          <Link href="/" className="flex items-center w-full">
+            {mounted && settings?.logoUrl ? (
+              <img 
+                src={settings.logoUrl} 
+                alt={settings.storeName || "Dhaka Windows"} 
+                className="w-full h-auto max-h-12 object-contain"
+                // @ts-ignore
+                fetchPriority="high"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-lg bg-primary/5 flex items-center justify-center">
+                <Cpu className="w-5 h-5 text-primary/20" />
+              </div>
+            )}
+          </Link>
+        </div>
 
-        {/* Desktop Search */}
+        {/* Desktop Search - Flexible middle section */}
         <div className="hidden md:flex flex-1 max-w-md relative group">
           <Input 
             placeholder="Search premium gadgets..." 
-            className="bg-muted/50 border-transparent focus:bg-background focus:border-primary/50 h-11 pl-11 pr-10 rounded-2xl transition-all text-sm shadow-sm"
+            className="bg-muted/50 border-transparent focus:bg-background focus:border-primary/50 h-11 pl-11 pr-10 rounded-2xl transition-all text-sm shadow-sm w-full"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -102,10 +104,10 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Icons Area */}
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted" onClick={() => setIsSearchOpen(!isSearchOpen)}>
-            {isSearchOpen ? <X className="w-4 h-4 text-foreground" /> : <Search className="w-4 h-4 text-foreground" />}
+        {/* Icons Area - Compact right section */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted rounded-full" onClick={() => setIsSearchOpen(!isSearchOpen)}>
+            {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
           </Button>
 
           <Link href={user ? '/account' : '/login'}>
@@ -120,14 +122,14 @@ export default function Navbar() {
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="hover:bg-muted rounded-full">
-                <Menu className="w-5 h-5 text-foreground" />
+                <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="bg-background border-l border-border w-[280px] flex flex-col p-8">
               <SheetHeader className="mb-8">
                 <SheetTitle className="text-primary font-black text-xl text-left uppercase tracking-tighter">Store Menu</SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col gap-1 flex-1">
+              <div className="flex flex-col gap-1 flex-1 overflow-y-auto no-scrollbar">
                 <SheetClose asChild>
                   <Link href="/?category=All" className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground hover:text-primary transition-all">
                     All Products
@@ -168,12 +170,13 @@ export default function Navbar() {
         </div>
       </div>
       
+      {/* Mobile Search Overlay */}
       {isSearchOpen && (
         <div className="md:hidden p-4 bg-background border-b border-border animate-in slide-in-from-top duration-300">
           <div className="relative">
             <Input 
               placeholder="What are you looking for?" 
-              className="bg-muted border-none h-12 pl-12 pr-10 rounded-xl text-sm shadow-inner" 
+              className="bg-muted border-none h-12 pl-12 pr-10 rounded-xl text-sm shadow-inner w-full" 
               autoFocus 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
