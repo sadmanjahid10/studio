@@ -65,9 +65,12 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 md:h-24 flex items-center justify-between gap-4">
-        {/* Logo Section - Left Aligned */}
-        <div className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden py-2">
-          <Link href="/" className="flex items-center w-full h-full">
+        {/* Logo Section - Left Aligned & Stable */}
+        <div 
+          className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden py-2"
+          suppressHydrationWarning
+        >
+          <Link href="/" className="flex items-center w-full">
             {mounted && settings?.logoUrl ? (
               <img 
                 src={settings.logoUrl} 
