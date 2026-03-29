@@ -24,7 +24,7 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 221.2 83.2% 53.3%;
     --radius: 1rem;
-    --logo-width: 150px;
+    --logo-width: 180px;
   }
 
   .dark {
@@ -68,8 +68,8 @@
     scrollbar-width: none;
   }
   .dynamic-logo-width {
-    width: var(--logo-width, 150px);
-    max-width: 400px;
+    width: var(--logo-width, 180px);
+    max-width: 450px;
     transition: width 0.3s ease;
   }
 }

@@ -30,8 +30,8 @@ export default function DynamicThemeListener() {
     }
 
     // 3. Dynamic Logo Width
-    // Use the value from Firestore or fallback to default 150px
-    const width = settings?.logoWidth || 150;
+    // Use the value from Firestore or fallback to default 180px
+    const width = settings?.logoWidth || 180;
     cssRules += ` --logo-width: ${width}px;`;
 
     cssRules += ' }';
@@ -55,6 +55,9 @@ export default function DynamicThemeListener() {
 // Helper to convert Hex to HSL string compatible with Shadcn
 function hexToHsl(hex: string): string {
   hex = hex.replace(/^#/, '');
+  if (hex.length === 3) {
+    hex = hex.split('').map(c => c + c).join('');
+  }
   let r = parseInt(hex.substring(0, 2), 16) / 255;
   let g = parseInt(hex.substring(2, 4), 16) / 255;
   let b = parseInt(hex.substring(4, 6), 16) / 255;

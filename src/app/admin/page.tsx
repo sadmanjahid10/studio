@@ -214,7 +214,7 @@ export default function AdminPage() {
   const [siteSettings, setSiteSettings] = useState({
     logoUrl: '',
     faviconUrl: '',
-    logoWidth: 150,
+    logoWidth: 180,
     storeName: 'Dhaka Windows',
     footerDescription: '',
     facebookUrl: '',
@@ -237,7 +237,7 @@ export default function AdminPage() {
       setSiteSettings({
         logoUrl: settings.logoUrl || '',
         faviconUrl: settings.faviconUrl || '',
-        logoWidth: settings.logoWidth || 150,
+        logoWidth: settings.logoWidth || 180,
         storeName: settings.storeName || 'Dhaka Windows',
         footerDescription: settings.footerDescription || '',
         facebookUrl: settings.facebookUrl || '',
@@ -953,7 +953,7 @@ export default function AdminPage() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Logo Width (px)</Label>
-                  <Input type="number" min={50} max={400} value={siteSettings.logoWidth} onChange={(e) => setSiteSettings({...siteSettings, logoWidth: Number(e.target.value)})} className="h-14 rounded-2xl" />
+                  <Input type="number" min={50} max={450} value={siteSettings.logoWidth} onChange={(e) => setSiteSettings({...siteSettings, logoWidth: Number(e.target.value)})} className="h-14 rounded-2xl" />
                 </div>
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-4">
@@ -1076,7 +1076,7 @@ export default function AdminPage() {
                   {brands?.map(b => (
                     <div key={b.id} className="p-2 h-16 rounded-xl border border-border flex items-center justify-between bg-card group relative overflow-hidden">
                       <img src={b.logoUrl} className="h-full max-w-[70%] object-contain" alt={b.name} />
-                      <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', id))} className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all absolute right-2">
+                      <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all absolute right-2">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
