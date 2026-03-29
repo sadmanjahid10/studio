@@ -231,6 +231,11 @@
         "id": { "type": "string" },
         "name": { "type": "string" },
         "pin": { "type": "string" },
+        "permissions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of modules the moderator can access: analytics, inventory, orders, landing."
+        },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "name", "pin", "createdAt"]
