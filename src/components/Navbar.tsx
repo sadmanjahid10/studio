@@ -66,13 +66,15 @@ export default function Navbar() {
     router.push(`/?${createQueryString('search', '')}`, { scroll: false });
   };
 
+  // To avoid hydration mismatch, use server default (BN) during first pass
+  const safeSearchPlaceholder = mounted ? t('nav.searchPlaceholder') : 'পছন্দের গ্যাজেট খুঁজুন...';
+
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-16 md:h-24 flex items-center justify-between gap-4">
         {/* Logo Section */}
         <div 
           className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden"
-          suppressHydrationWarning
         >
           <Link href="/" className="flex items-center w-full h-full">
             {mounted && settings?.logoUrl ? (
@@ -94,7 +96,7 @@ export default function Navbar() {
         {/* Desktop Search */}
         <div className="hidden lg:flex flex-1 max-w-md relative group mx-4">
           <Input 
-            placeholder={t('nav.searchPlaceholder')} 
+            placeholder={safeSearchPlaceholder} 
             className="bg-muted/50 border-transparent focus:bg-background focus:border-primary/50 h-11 pl-12 pr-10 rounded-2xl transition-all text-sm shadow-sm w-full"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -257,7 +259,7 @@ export default function Navbar() {
         <div className="lg:hidden p-4 bg-background border-b border-border animate-in slide-in-from-top duration-300">
           <div className="relative">
             <Input 
-              placeholder={t('nav.searchPlaceholder')} 
+              placeholder={safeSearchPlaceholder} 
               className="bg-muted border-none h-12 pl-12 pr-10 rounded-xl text-sm shadow-inner w-full" 
               autoFocus 
               value={searchQuery}
