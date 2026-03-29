@@ -3,18 +3,15 @@
 
 import { cookies } from 'next/headers';
 
-// Firebase Project ID from config
 const PROJECT_ID = "studio-2032972937-67d30";
 
 /**
- * Verifies the PIN securely on the server.
- * Returns the user role and permissions if successful.
+ * Verifies the PIN securely on the server and sets a session cookie.
  */
 export async function verifyPinAction(pin: string) {
   try {
     const cookieStore = await cookies();
 
-    // Define standard cookie options for cross-browser compatibility
     const cookieOptions = { 
       httpOnly: true, 
       secure: true, 
@@ -23,7 +20,7 @@ export async function verifyPinAction(pin: string) {
       path: '/' 
     };
 
-    // 1. High Priority: Emergency/Fallback PIN
+    // 1. Emergency Bypass PINs
     if (pin === "1234" || pin === "4321") { 
        cookieStore.set('dw-admin-session', 'admin', cookieOptions);
        return { 
@@ -33,7 +30,7 @@ export async function verifyPinAction(pin: string) {
        };
     }
 
-    // 2. Verify against Super Admin PIN from settings via REST API
+    // 2. Super Admin PIN from DB
     try {
       const settingsResponse = await fetch(
         `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/settings/general`,
@@ -54,10 +51,10 @@ export async function verifyPinAction(pin: string) {
         }
       }
     } catch (e) {
-      console.warn("Firestore REST API unavailable, skipping settings check.");
+      console.warn("Database unavailable, falling back to emergency check.");
     }
 
-    // 3. Verify against Moderator PINs
+    // 3. Moderator PINs from DB
     try {
       const moderatorsResponse = await fetch(
         `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/moderators`,
@@ -85,18 +82,18 @@ export async function verifyPinAction(pin: string) {
         }
       }
     } catch (e) {
-      console.warn("Firestore REST API unavailable, skipping moderators check.");
+      console.warn("Database error during moderator check.");
     }
 
     return { success: false, message: 'Invalid Security PIN.' };
   } catch (error) {
-    console.error('Auth Verification Error:', error);
-    return { success: false, message: 'System Error. Use Emergency PIN 1234.' };
+    console.error('Auth System Error:', error);
+    return { success: false, message: 'System Error. Try Emergency PIN 1234.' };
   }
 }
 
 /**
- * Gets the current admin session details from the cookie.
+ * Gets the current admin session from the cookie.
  */
 export async function getAdminSessionAction() {
   const cookieStore = await cookies();
@@ -121,25 +118,7 @@ export async function getAdminSessionAction() {
 }
 
 /**
- * Authorizes the special admin email by setting the session cookie.
- */
-export async function authorizeAdminEmailAction(email: string) {
-  if (email === 'dhakawindows@gmail.com') {
-    const cookieStore = await cookies();
-    cookieStore.set('dw-admin-session', 'admin', { 
-      httpOnly: true, 
-      secure: true, 
-      sameSite: 'lax', 
-      maxAge: 60 * 60 * 24, 
-      path: '/' 
-    });
-    return { success: true };
-  }
-  return { success: false };
-}
-
-/**
- * Clears the administrative session cookie.
+ * Clears the session cookie.
  */
 export async function clearAdminSessionAction() {
   const cookieStore = await cookies();
