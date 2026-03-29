@@ -72,7 +72,7 @@
     max-width: 450px;
     transition: width 0.3s ease;
   }
-  /* Refined Logo Glow Effect */
+  /* Refined Logo Glow Effect - Much more subtle now */
   .logo-glow {
     filter: drop-shadow(0 0 0px transparent);
     transition: filter 0.5s ease;
