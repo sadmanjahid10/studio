@@ -113,8 +113,10 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
               <section key={cat.id} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 <div className="flex items-end justify-between border-b border-border pb-6">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">Hardware Category</p>
-                    <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight">{cat.name}</h2>
+                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70">Hardware Category</p>
+                    <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-primary/80">
+                      {cat.name}
+                    </h2>
                   </div>
                   <Button 
                     variant="ghost" 
@@ -134,8 +136,10 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
             <div className="flex flex-col gap-6">
               <div className="flex items-end justify-between border-b border-border pb-6">
                 <div className="space-y-1">
-                  <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">Browsing Category</p>
-                  <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight">{activeCategory}</h2>
+                  <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70">Browsing Category</p>
+                  <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-primary/80">
+                    {activeCategory}
+                  </h2>
                 </div>
                 <Button 
                   variant="outline" 
