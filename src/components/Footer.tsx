@@ -47,7 +47,8 @@ export default function Footer() {
                   <img 
                     src={settings.logoUrl} 
                     alt={settings.storeName || "Dhaka Windows"} 
-                    className="w-full h-auto object-contain object-left max-h-[80px]"
+                    className="w-full h-auto object-contain object-left"
+                    style={{ maxWidth: 'var(--logo-width, 180px)' }}
                   />
                 ) : (
                   <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center border border-primary/10">
@@ -131,19 +132,16 @@ export default function Footer() {
         )}
 
         <div className="pt-10 border-t border-slate-100 dark:border-border flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex flex-col items-center md:items-start gap-2">
-            <p className="text-slate-900 dark:text-white text-sm font-black uppercase tracking-widest">
-              © {new Date().getFullYear()} <span className="text-primary">{settings?.storeName || "Dhaka Windows"}</span>. All Rights Reserved.
-            </p>
-            <p className="text-slate-400 text-[9px] font-bold uppercase tracking-[0.2em] leading-relaxed text-center md:text-left">
-              Leading Premium Gadgets & High-Performance Hardware in Bangladesh.
+          <div className="flex items-center gap-2">
+            <p className="text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest text-center md:text-left">
+              © {new Date().getFullYear()} <span className="text-primary">{settings?.storeName || "Dhaka Windows"}</span> — All Rights Reserved. <span className="hidden md:inline mx-2 text-slate-300">|</span> <span className="text-[9px] text-slate-400 font-bold opacity-80">Leading Premium Gadgets & Hardware in Bangladesh.</span>
             </p>
           </div>
           
           <div className="flex items-center gap-6">
              <div className="flex items-center gap-2 px-4 py-2 bg-primary/5 rounded-full border border-primary/10 shadow-sm">
                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                <span className="text-[9px] font-black uppercase tracking-widest text-primary">Secure Platform Online</span>
+                <span className="text-[9px] font-black uppercase tracking-widest text-primary">System Online</span>
              </div>
              <div className="hidden sm:flex items-center gap-2 text-slate-300 dark:text-slate-700">
                 <ShieldCheck className="w-4 h-4" />
