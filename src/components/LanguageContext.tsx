@@ -64,7 +64,6 @@ const translations: Record<Language, Record<string, string>> = {
     
     'checkout.success.title': 'Order Successful!',
     'checkout.success.subtitle': 'Confirmation Received',
-    'checkout.whatsappConfirm': 'Confirm via WhatsApp',
     'checkout.backHome': 'Back to Home',
     
     'footer.description': 'Experience the future of tech with Dhaka Windows. Your premier destination for high-performance gadgets.',
@@ -130,7 +129,6 @@ const translations: Record<Language, Record<string, string>> = {
 
     'checkout.success.title': 'অর্ডার সফল হয়েছে!',
     'checkout.success.subtitle': 'আমরা আপনার অর্ডার পেয়েছি',
-    'checkout.whatsappConfirm': 'হোয়াটসঅ্যাপে নিশ্চিত করুন',
     'checkout.backHome': 'হোমে ফিরে যান',
 
     'footer.description': 'ঢাকা উইন্ডোজের সাথে প্রযুক্তির ভবিষ্যৎ অনুভব করুন। হাই-পারফরম্যান্স গ্যাজেটের জন্য আপনার বিশ্বস্ত ঠিকানা।',
@@ -149,7 +147,6 @@ const translations: Record<Language, Record<string, string>> = {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Use 'en' as the default language
   const [language, setLanguage] = useState<Language>('en');
 
   useEffect(() => {

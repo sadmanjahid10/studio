@@ -27,8 +27,7 @@ import {
   AlertCircle, 
   Package, 
   Zap,
-  ChevronDown,
-  MessageCircle
+  ChevronDown
 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
@@ -41,7 +40,7 @@ import {
 } from "@/components/ui/select";
 import { useLanguage } from '@/components/LanguageContext';
 
-// Bangladesh Districts and their common Upazilas (Simplified list for standard use)
+// Bangladesh Districts and their common Upazilas
 const BD_GEOGRAPHY: { [key: string]: string[] } = {
   "Dhaka": ["Adabor", "Badda", "Bangsal", "Bimanbandar", "Cantonment", "Chak Bazar", "Dakshinkhan", "Darus Salam", "Dhanmondi", "Demra", "Dhamrai", "Dohar", "Gendaria", "Gulshan", "Hazaribagh", "Jatrabari", "Kadamtali", "Kafrul", "Kalabagan", "Kamrangirchar", "Keraniganj", "Khilgaon", "Khilkhet", "Kotwali", "Lalbagh", "Mirpur", "Mohammadpur", "Motijheel", "Nawabganj", "New Market", "Pallabi", "Paltan", "Ramna", "Rampura", "Sabujbagh", "Savar", "Shah Ali", "Shahbagh", "Sher-e-Bangla Nagar", "Shyampur", "Sutrapur", "Tejgaon", "Turag", "Uttar Khan", "Vatara", "Wari"],
   "Chittagong": ["Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda", "Chittagong Sadar"],
@@ -66,7 +65,6 @@ export default function CheckoutPage() {
   const { user } = useUser();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [placedOrder, setPlacedOrder] = useState<any>(null);
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products } = useCollection(productsRef);
@@ -114,7 +112,7 @@ export default function CheckoutPage() {
       toast({ 
         variant: "destructive", 
         title: "Information Missing", 
-        description: "Please fill in all required fields (including District and Upazila) to proceed." 
+        description: "Please fill in all required fields to proceed." 
       });
       return;
     }
@@ -163,26 +161,8 @@ export default function CheckoutPage() {
     setTimeout(() => {
       setIsProcessing(false);
       setIsSuccess(true);
-      setPlacedOrder(orderData);
       clearCart();
     }, 1500);
-  };
-
-  const handleWhatsAppConfirm = () => {
-    if (!placedOrder) return;
-    const adminPhone = '8801646161530'; // Your number from existing code
-    const itemsList = placedOrder.cartItems.map((i: any) => `- ${i.name} (x${i.quantity})`).join('%0A');
-    
-    const message = `*New Order from Dhaka Windows!*%0A%0A` +
-      `*Order ID:* #${placedOrder.id.slice(0, 8).toUpperCase()}%0A` +
-      `*Customer:* ${placedOrder.customerInfo.name}%0A` +
-      `*Phone:* ${placedOrder.customerInfo.phone}%0A` +
-      `*Total:* ৳${placedOrder.total}%0A` +
-      `*Address:* ${placedOrder.customerInfo.fullAddress}%0A%0A` +
-      `*Items:*%0A${itemsList}%0A%0A` +
-      `_Please confirm my order as soon as possible._`;
-
-    window.open(`https://wa.me/${adminPhone}?text=${message}`, '_blank');
   };
 
   if (isSuccess) {
@@ -202,19 +182,9 @@ export default function CheckoutPage() {
         </p>
         
         <div className="flex flex-col gap-4 w-full max-w-md">
-          {/* WhatsApp Confirmation Button */}
           <Button 
-            onClick={handleWhatsAppConfirm}
-            className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-black h-16 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-xl flex items-center justify-center gap-3 scale-105"
-          >
-            <MessageCircle className="w-5 h-5 fill-current" />
-            {t('checkout.whatsappConfirm')}
-          </Button>
-
-          <Button 
-            variant="ghost"
             onClick={() => router.push(user ? '/account' : '/')}
-            className="w-full font-black h-14 rounded-2xl uppercase tracking-widest text-[10px] text-muted-foreground hover:text-primary transition-all"
+            className="w-full bg-primary hover:bg-primary/90 text-white font-black h-16 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-xl"
           >
             {user ? 'View My Orders' : t('checkout.backHome')}
           </Button>
@@ -254,7 +224,7 @@ export default function CheckoutPage() {
                   <h1 className="text-3xl md:text-5xl font-black text-foreground uppercase tracking-tighter leading-none mb-2">
                     Guest <span className="text-primary">Checkout</span>
                   </h1>
-                  <p className="text-muted-foreground font-black text-[10px] md:text-xs uppercase tracking-[0.2em]">দ্রুত অর্ডার করুন (গেস্ট হিসেবে) / No Account Needed</p>
+                  <p className="text-muted-foreground font-black text-[10px] md:text-xs uppercase tracking-[0.2em]">দ্রুত অর্ডার করুন / No Account Needed</p>
                 </div>
                 {!user && (
                   <Button 
@@ -262,7 +232,7 @@ export default function CheckoutPage() {
                     onClick={() => router.push('/login')}
                     className="text-[9px] md:text-[10px] font-black uppercase text-primary border-primary/20 tracking-widest hover:bg-primary/5 h-10 px-4 rounded-xl w-full md:w-auto"
                   >
-                    Already have an account? Login
+                    Login for Account History
                   </Button>
                 )}
               </div>
@@ -304,7 +274,7 @@ export default function CheckoutPage() {
                         onValueChange={(val) => setFormData({...formData, district: val, upazila: ''})}
                       >
                         <SelectTrigger className={selectTriggerClasses}>
-                          <SelectValue placeholder="Select District / জেলা বেছে নিন" />
+                          <SelectValue placeholder="Select District" />
                         </SelectTrigger>
                         <SelectContent className="max-h-80 rounded-2xl">
                           {districts.map((district) => (
@@ -323,7 +293,7 @@ export default function CheckoutPage() {
                         disabled={!formData.district}
                       >
                         <SelectTrigger className={selectTriggerClasses}>
-                          <SelectValue placeholder={formData.district ? "Select Upazila / থানা বেছে নিন" : "Select District First"} />
+                          <SelectValue placeholder={formData.district ? "Select Upazila" : "Select District First"} />
                         </SelectTrigger>
                         <SelectContent className="max-h-80 rounded-2xl">
                           {upazilas.map((upazila) => (
@@ -341,7 +311,7 @@ export default function CheckoutPage() {
                     <Input 
                       value={formData.address}
                       onChange={(e) => setFormData({...formData, address: e.target.value})}
-                      placeholder="House No, Road, Area (বাসা নং, রোড, এলাকা)"
+                      placeholder="House No, Road, Area"
                       className={inputClasses}
                     />
                   </div>
@@ -362,9 +332,9 @@ export default function CheckoutPage() {
                     <AlertCircle className="w-6 h-6 text-primary shrink-0 mt-0.5" />
                     <div>
                       <p className="text-primary font-bold text-xs md:text-sm leading-relaxed">
-                        <span className="text-primary block mb-1 font-black underline uppercase tracking-widest">Payment Notice / পেমেন্ট নোটিশ:</span>
-                        You can order via Cash on Delivery, but a delivery charge of 120 BDT must be paid in advance via bKash to confirm the order. <br />
-                        ক্যাশ অন ডেলিভারিতে অর্ডার করতে পারবেন তবে ডেলিভারি চার্জ ১২০ টাকা অগ্রিম বিকাশ করতে হবে অর্ডার কনফার্ম করার জন্য।
+                        <span className="text-primary block mb-1 font-black underline uppercase tracking-widest">Notice:</span>
+                        Cash on Delivery available. A delivery charge of 120 BDT must be paid in advance via bKash to confirm. <br />
+                        অর্ডার কনফার্ম করার জন্য ডেলিভারি চার্জ ১২০ টাকা অগ্রিম বিকাশ করতে হবে।
                       </p>
                     </div>
                   </div>
@@ -372,12 +342,12 @@ export default function CheckoutPage() {
                   <div className="pt-6">
                     <div className="p-6 md:p-8 bg-slate-950 dark:bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
                       <div className="text-center md:text-left">
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Payment Method / পেমেন্ট পদ্ধতি</p>
+                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Payment Method</p>
                         <div className="flex items-center justify-center md:justify-start gap-3">
                           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
                             <Truck className="w-5 h-5 text-primary" />
                           </div>
-                          <span className="font-black text-sm uppercase tracking-widest">Cash On Delivery (COD)</span>
+                          <span className="font-black text-sm uppercase tracking-widest">Cash On Delivery</span>
                         </div>
                       </div>
                       <Button 
@@ -439,22 +409,22 @@ export default function CheckoutPage() {
                   
                   <div className="space-y-4">
                     <div className="flex justify-between items-center text-[10px] md:text-xs font-black uppercase tracking-widest text-muted-foreground">
-                      <span>Subtotal / মোট মূল্য</span>
+                      <span>Subtotal</span>
                       <span className="text-foreground">৳ {totalPrice.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between items-center text-[10px] md:text-xs font-black uppercase tracking-widest text-muted-foreground">
-                      <span className="flex items-center gap-2"><Truck className="w-3.5 h-3.5" /> Shipping / ডেলিভারি</span>
+                      <span className="flex items-center gap-2"><Truck className="w-3.5 h-3.5" /> Shipping</span>
                       <span className={deliveryCharge === 0 ? "text-emerald-500 font-black" : "text-foreground"}>
                         {deliveryCharge === 0 ? 'Free' : `৳ ${deliveryCharge.toLocaleString()}`}
                       </span>
                     </div>
                     <div className="pt-4 border-t border-border flex justify-between items-end">
                       <div className="flex flex-col">
-                        <span className="text-[9px] md:text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Final Amount / মোট বিল</span>
+                        <span className="text-[9px] md:text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Final Amount</span>
                         <span className="text-2xl md:text-3xl font-black text-foreground tracking-tighter">৳ {finalTotal.toLocaleString()}</span>
                       </div>
                       <div className="bg-emerald-500/10 text-emerald-500 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl flex items-center gap-2 text-[9px] md:text-[10px] font-black uppercase tracking-widest border border-emerald-500/20">
-                        <CreditCard className="w-3 h-3" /> COD Secured
+                        <CreditCard className="w-3 h-3" /> Secured
                       </div>
                     </div>
                   </div>
@@ -464,9 +434,9 @@ export default function CheckoutPage() {
               <div className="p-6 bg-primary/5 rounded-[2rem] border border-primary/10 flex items-start gap-4">
                 <ShieldCheck className="w-6 h-6 text-primary shrink-0 mt-1" />
                 <div>
-                  <h5 className="font-black text-[10px] uppercase text-primary tracking-widest mb-1">100% Authentic Products</h5>
+                  <h5 className="font-black text-[10px] uppercase text-primary tracking-widest mb-1">Authenticity Guaranteed</h5>
                   <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed">
-                    Quality-checked hardware / গুণগত মান নিশ্চিত পণ্য
+                    Quality-checked hardware / ১০০% অরিজিনাল পণ্য
                   </p>
                 </div>
               </div>
