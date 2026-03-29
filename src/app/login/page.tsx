@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Lock, User, ArrowRight, ShieldCheck, Zap, Shield, KeyRound, AlertCircle, ExternalLink } from 'lucide-react';
+import { Loader2, Mail, Lock, User, ArrowRight, ShieldCheck, Zap, Shield, KeyRound, AlertCircle, ExternalLink, RefreshCw } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { authorizeAdminEmailAction, verifyPinAction } from '@/app/actions/auth';
 
@@ -33,6 +33,7 @@ export default function LoginPage() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isVerifyingPin, setIsVerifyingPin] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   
   const auth = useAuth();
   const { user } = useUser();
@@ -41,24 +42,25 @@ export default function LoginPage() {
 
   // Watch for the specific admin email and authorize automatically
   useEffect(() => {
-    if (user && user.email === ADMIN_EMAIL) {
+    if (user && user.email === ADMIN_EMAIL && !isSuccess) {
       authorizeAdminEmailAction(user.email).then((res) => {
         if (res.success) {
           toast({ title: "Admin Recognized", description: "Loading dashboard..." });
           setIsSuccess(true);
           setTimeout(() => {
-            window.location.href = '/admin'; // Force full reload to /admin
-          }, 1500);
+            window.location.replace('/admin');
+          }, 1000);
         }
       });
-    } else if (user && !isSuccess) {
+    } else if (user && !isSuccess && user.email !== ADMIN_EMAIL) {
       // Normal customer redirect
       router.push('/account');
     }
-  }, [user, isSuccess]);
+  }, [user, isSuccess, router, toast]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
     if (!email || !password || (!isLogin && !name)) {
       toast({ variant: "destructive", title: "Information Missing", description: "Please fill in all fields." });
       return;
@@ -74,10 +76,16 @@ export default function LoginPage() {
         toast({ title: "Account Created Successfully!" });
       }
     } catch (error: any) {
-      const errorMsg = error.code === 'auth/invalid-credential' 
-        ? "Invalid Email or Password. Try the PIN Login below if you are a Moderator." 
-        : error.message;
-      toast({ variant: "destructive", title: "Authentication Failed", description: errorMsg });
+      console.error(error.code);
+      let msg = error.message;
+      if (error.code === 'auth/too-many-requests') {
+        msg = "Firebase blocked your IP temporarily. Please use the 'Moderator PIN Login' below to enter.";
+        setShowPinLogin(true); // Automatically switch to PIN login for admin convenience
+      } else if (error.code === 'auth/invalid-credential') {
+        msg = "Invalid Email or Password. If you are an Admin, use PIN login.";
+      }
+      setErrorMessage(msg);
+      toast({ variant: "destructive", title: "Authentication Failed", description: msg });
     } finally {
       setIsLoading(false);
     }
@@ -100,22 +108,24 @@ export default function LoginPage() {
     if (pin.length < 4) return;
 
     setIsVerifyingPin(true);
+    setErrorMessage(null);
     try {
       const result = await verifyPinAction(pin);
       if (result.success) {
         setIsSuccess(true);
-        toast({ title: "Access Granted", description: `Welcome, ${result.role === 'admin' ? 'Super Admin' : result.name}` });
+        toast({ title: "Access Granted", description: "Taking you to dashboard..." });
         
-        // Use a longer timeout to ensure cookie propagation
+        // Forced reload redirect is best for mobile browser session sync
         setTimeout(() => {
-          window.location.href = '/admin';
-        }, 1500);
+          window.location.replace('/admin');
+        }, 1200);
       } else {
-        toast({ variant: "destructive", title: "Invalid PIN", description: result.message });
+        setErrorMessage(result.message || "Invalid Security PIN");
+        toast({ variant: "destructive", title: "Access Denied", description: result.message });
         setPin('');
       }
     } catch (err) {
-      toast({ variant: "destructive", title: "Error", description: "Verification system failure." });
+      setErrorMessage("Network error during verification.");
     } finally {
       setIsVerifyingPin(false);
     }
@@ -136,29 +146,39 @@ export default function LoginPage() {
             </div>
             <div className="space-y-2">
               <CardTitle className="text-3xl font-black uppercase tracking-tighter">
-                {isSuccess ? 'Redirecting...' : (showPinLogin ? 'Secure Entry' : (isLogin ? 'Welcome Back' : 'Join the Elite'))}
+                {isSuccess ? 'Authorizing...' : (showPinLogin ? 'Security Portal' : (isLogin ? 'Welcome Back' : 'Join the Elite'))}
               </CardTitle>
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
-                {isSuccess ? 'Preparing your dashboard session' : (showPinLogin ? 'Enter security PIN to continue' : (isLogin ? 'Access your tech account' : 'Start your hardware journey'))}
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground px-4">
+                {isSuccess ? 'Preparing your encrypted dashboard session' : (showPinLogin ? 'Enter security PIN to bypass restrictions' : (isLogin ? 'Access your tech account' : 'Start your hardware journey'))}
               </p>
             </div>
           </CardHeader>
 
           <CardContent className="px-8 md:px-10 pb-12">
+            {errorMessage && (
+              <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex gap-3 items-start animate-in zoom-in-95 duration-300">
+                <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                <p className="text-[10px] font-bold text-red-600 uppercase leading-relaxed">{errorMessage}</p>
+              </div>
+            )}
+
             {isSuccess ? (
               <div className="text-center space-y-6">
-                <p className="text-sm font-bold text-muted-foreground animate-pulse">If you are not redirected automatically, click below:</p>
+                <div className="flex flex-col items-center gap-4 py-10">
+                  <RefreshCw className="w-12 h-12 text-primary animate-spin" />
+                  <p className="text-xs font-black uppercase tracking-widest text-muted-foreground animate-pulse">Syncing Session...</p>
+                </div>
                 <Button 
-                  onClick={() => window.location.href = '/admin'}
+                  onClick={() => window.location.replace('/admin')}
                   className="w-full h-14 bg-primary text-white font-black rounded-xl uppercase tracking-widest text-xs flex items-center justify-center gap-2 shadow-xl"
                 >
-                  <ExternalLink className="w-4 h-4" /> Enter Dashboard Now
+                  <ExternalLink className="w-4 h-4" /> Go to Dashboard Now
                 </Button>
               </div>
             ) : showPinLogin ? (
               <form onSubmit={handlePinLogin} className="space-y-6">
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest text-center block">Security PIN</Label>
+                  <Label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest text-center block">Access PIN</Label>
                   <input 
                     type="password" 
                     maxLength={4} 
@@ -169,15 +189,15 @@ export default function LoginPage() {
                     autoFocus 
                   />
                 </div>
-                <Button disabled={isVerifyingPin || pin.length < 4} className="w-full h-14 bg-primary text-white font-black rounded-xl uppercase tracking-widest text-xs">
-                  {isVerifyingPin ? <Loader2 className="animate-spin" /> : "Verify & Enter Dashboard"}
+                <Button disabled={isVerifyingPin || pin.length < 4} className="w-full h-14 bg-primary text-white font-black rounded-xl uppercase tracking-widest text-xs shadow-lg shadow-primary/20">
+                  {isVerifyingPin ? <Loader2 className="animate-spin" /> : "Verify & Enter"}
                 </Button>
                 <button 
                   type="button"
-                  onClick={() => setShowPinLogin(false)}
+                  onClick={() => {setShowPinLogin(false); setErrorMessage(null);}}
                   className="w-full text-[9px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary transition-all"
                 >
-                  Back to Standard Login
+                  Use Email/Password instead
                 </button>
               </form>
             ) : (
@@ -205,13 +225,6 @@ export default function LoginPage() {
                   </Button>
                 </form>
 
-                <div className="mt-6 p-4 bg-primary/5 rounded-2xl border border-primary/10 flex items-start gap-3">
-                  <AlertCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">
-                    Admin or Staff? Use the <span className="text-primary font-black">Moderator PIN Login</span> below for dashboard access.
-                  </p>
-                </div>
-
                 <div className="relative my-8">
                   <div className="absolute inset-0 flex items-center"><Separator className="w-full" /></div>
                   <div className="relative flex justify-center text-[8px] uppercase font-black">
@@ -221,7 +234,7 @@ export default function LoginPage() {
 
                 <div className="space-y-3">
                   <Button variant="ghost" onClick={() => setShowPinLogin(true)} className="w-full h-14 rounded-xl font-black uppercase tracking-widest text-[9px] flex items-center justify-center gap-3 border border-dashed border-primary/20 text-primary hover:bg-primary/5">
-                    <KeyRound className="w-4 h-4" /> Moderator PIN Login
+                    <KeyRound className="w-4 h-4" /> Admin/Moderator PIN Entry
                   </Button>
 
                   <Button variant="outline" disabled={isGoogleLoading} onClick={handleGoogleSignIn} className="w-full h-14 border-border rounded-xl font-black uppercase tracking-widest text-[9px] flex items-center justify-center gap-3">

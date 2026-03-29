@@ -120,14 +120,22 @@ export default function AdminPage() {
             });
             setIsAuthorized(true);
             setIsCheckingCheckingAuth(false);
-          } else if (!user) {
-            // No session and no user, definitively unauthorized
-            window.location.href = '/login';
+          } else {
+            // Give extra 1 second for session cookie sync on mobile
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            const retrySession = await getAdminSessionAction();
+            if (retrySession) {
+              setLoggedUser(retrySession as LoggedUser);
+              setIsAuthorized(true);
+              setIsCheckingCheckingAuth(false);
+            } else {
+              window.location.replace('/login');
+            }
           }
         }
       } catch (err) {
         console.error("Auth validation failed:", err);
-        window.location.href = '/login';
+        window.location.replace('/login');
       }
     };
 
@@ -159,16 +167,25 @@ export default function AdminPage() {
   const handleLogout = async () => {
     await clearAdminSessionAction();
     if (user) await signOut(auth);
-    window.location.href = '/login';
+    window.location.replace('/login');
   };
 
   if (isCheckingAuth || !isAuthorized || !loggedUser) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
         <LoadingSpinner />
-        <p className="mt-8 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground animate-pulse">
-          Validating Security Session...
-        </p>
+        <div className="mt-8 space-y-2 text-center">
+          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground animate-pulse">
+            Establishing Secure Handshake...
+          </p>
+          <Button 
+            variant="ghost" 
+            onClick={() => window.location.replace('/login')}
+            className="text-[8px] uppercase font-black text-primary/40 hover:text-primary"
+          >
+            Retry Login
+          </Button>
+        </div>
       </div>
     );
   }
