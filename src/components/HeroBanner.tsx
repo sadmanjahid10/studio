@@ -12,11 +12,13 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useLanguage } from './LanguageContext';
 
 export default function HeroBanner() {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
+  const { t } = useLanguage();
 
   const plugin = React.useRef(
     Autoplay({ delay: 5000, stopOnInteraction: true })
@@ -96,7 +98,7 @@ export default function HeroBanner() {
                   <div className="max-w-2xl animate-in fade-in slide-in-from-left-8 duration-1000">
                     <div className="flex items-center gap-3 mb-6">
                       <span className="h-1 w-12 bg-primary rounded-full"></span>
-                      <span className="text-primary font-black tracking-[0.3em] uppercase text-[10px]">Dhaka Windows Elite</span>
+                      <span className="text-primary font-black tracking-[0.3em] uppercase text-[10px]">{t('home.hero.badge')}</span>
                     </div>
                     <h1 className="text-5xl md:text-8xl font-black tracking-tighter text-foreground mb-6 leading-[0.9] uppercase">
                       {banner.title}
@@ -110,12 +112,12 @@ export default function HeroBanner() {
                         onClick={handleGetStarted}
                         className="bg-primary hover:scale-105 text-primary-foreground font-black rounded-2xl px-10 h-16 text-sm transition-all shadow-2xl shadow-primary/30 uppercase tracking-widest"
                       >
-                        Get Started
+                        {t('home.hero.getStarted')}
                         <ChevronRight className="ml-2 w-4 h-4" />
                       </Button>
                       <Link href="/about">
                         <Button variant="ghost" size="lg" className="text-foreground hover:text-primary transition-all text-sm font-black flex items-center gap-2 uppercase tracking-widest">
-                          Learn More
+                          {t('home.hero.learnMore')}
                           <ArrowUpRight className="w-4 h-4" />
                         </Button>
                       </Link>

@@ -17,10 +17,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { useCart } from '@/hooks/use-cart';
 import Link from 'next/link';
+import { useLanguage } from './LanguageContext';
 
 export default function CartDrawer() {
   const { cart, removeFromCart, updateQuantity, totalPrice, totalItems } = useCart();
   const [mounted, setMounted] = useState(false);
+  const { t } = useLanguage();
 
   // Use useEffect to handle hydration issues with localStorage-based state
   useEffect(() => {
@@ -42,7 +44,7 @@ export default function CartDrawer() {
       <SheetContent className="bg-card border-l border-border w-full sm:max-w-md flex flex-col p-8">
         <SheetHeader className="pb-6">
           <SheetTitle className="text-foreground font-black text-2xl tracking-tighter uppercase flex items-center gap-3">
-            Your <span className="text-primary">Selection</span>
+            {t('cart.title')}
           </SheetTitle>
         </SheetHeader>
         
@@ -86,8 +88,8 @@ export default function CartDrawer() {
               <div className="bg-muted p-6 rounded-full mb-6">
                 <ShoppingBag className="w-12 h-12 opacity-20" />
               </div>
-              <p className="text-sm font-bold uppercase tracking-widest">Inventory Unselected</p>
-              <p className="text-xs mt-2 text-muted-foreground/60 font-medium">Browse store to add hardware.</p>
+              <p className="text-sm font-bold uppercase tracking-widest">{t('cart.empty')}</p>
+              <p className="text-xs mt-2 text-muted-foreground/60 font-medium">{t('cart.emptyDesc')}</p>
             </div>
           )}
         </ScrollArea>
@@ -96,14 +98,14 @@ export default function CartDrawer() {
           <div className="w-full space-y-6">
             <div className="flex justify-between items-end">
               <div>
-                <span className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] mb-1 block">Total Value</span>
+                <span className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.2em] mb-1 block">{t('cart.total')}</span>
                 <span className="text-foreground font-black text-3xl tracking-tighter">৳ {totalPrice.toLocaleString()}</span>
               </div>
-              <Badge className="bg-muted text-muted-foreground border-border px-3 py-1 font-bold">BDT (Taka)</Badge>
+              <Badge className="bg-muted text-muted-foreground border-border px-3 py-1 font-bold">{totalItems} {t('cart.items')}</Badge>
             </div>
             <Link href="/checkout" className="block w-full">
               <Button disabled={cart.length === 0} className="w-full bg-slate-900 dark:bg-primary text-white font-black h-16 rounded-[1.25rem] text-sm uppercase tracking-widest shadow-2xl transition-all flex items-center justify-center gap-3">
-                Proceed to Secure Checkout
+                {t('cart.checkout')}
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>

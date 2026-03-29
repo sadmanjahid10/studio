@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -5,10 +6,12 @@ import Link from 'next/link';
 import { Cpu, Facebook, Instagram, Mail, Phone, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
+import { useLanguage } from './LanguageContext';
 
 export default function Footer() {
   const db = useFirestore();
   const [mounted, setMounted] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     setMounted(true);
@@ -24,11 +27,11 @@ export default function Footer() {
   const { data: paymentMethods } = useCollection(paymentsRef);
 
   const policyLinks = [
-    { name: 'About Us', path: '/about' },
-    { name: 'Contact', path: '/contact' },
-    { name: 'FAQ', path: '/faq' },
-    { name: 'Privacy Policy', path: '/privacy' },
-    { name: 'Terms of Service', path: '/terms' },
+    { name: t('nav.about'), path: '/about' },
+    { name: t('nav.contact'), path: '/contact' },
+    { name: t('nav.faq'), path: '/faq' },
+    { name: t('nav.privacy'), path: '/privacy' },
+    { name: t('nav.terms'), path: '/terms' },
   ];
 
   const whatsappNumber = '8801646161530';
@@ -40,7 +43,6 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           <div className="space-y-6">
-            {/* Logo Section - Left Aligned */}
             <div className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden mb-6">
               <Link href="/" className="flex items-center w-full h-full">
                 {mounted && settings?.logoUrl ? (
@@ -58,7 +60,7 @@ export default function Footer() {
               </Link>
             </div>
             <p className="text-slate-500 text-sm font-medium leading-relaxed">
-              {settings?.footerDescription || "Experience the future of tech with Dhaka Windows. Your premier destination for high-performance gadgets."}
+              {settings?.footerDescription || t('footer.description')}
             </p>
             <div className="flex items-center gap-4 pt-2">
               <Link href={settings?.facebookUrl || "#"} target="_blank" className="w-10 h-10 rounded-full border border-border flex items-center justify-center text-slate-400 hover:text-primary transition-all"><Facebook className="w-4 h-4" /></Link>
@@ -71,7 +73,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-slate-900 dark:text-white font-black text-xs uppercase tracking-widest mb-8">Categories</h4>
+            <h4 className="text-slate-900 dark:text-white font-black text-xs uppercase tracking-widest mb-8">{t('footer.categories')}</h4>
             <ul className="space-y-4">
               {categories?.slice(0, 5).map((cat) => (
                 <li key={cat.id}><Link href={`/?category=${encodeURIComponent(cat.name)}`} className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{cat.name}</Link></li>
@@ -80,7 +82,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-slate-900 dark:text-white font-black text-xs uppercase tracking-widest mb-8">Company</h4>
+            <h4 className="text-slate-900 dark:text-white font-black text-xs uppercase tracking-widest mb-8">{t('footer.company')}</h4>
             <ul className="space-y-4">
               {policyLinks.map((link) => (
                 <li key={link.name}><Link href={link.path} className="text-slate-500 text-sm font-bold hover:text-primary transition-colors">{link.name}</Link></li>
@@ -89,7 +91,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-slate-900 dark:text-white font-black text-xs uppercase tracking-widest mb-8">Contact Info</h4>
+            <h4 className="text-slate-900 dark:text-white font-black text-xs uppercase tracking-widest mb-8">{t('footer.contact')}</h4>
             <ul className="space-y-5">
               <li className="flex gap-4"><MapPin className="w-5 h-5 text-primary shrink-0" /><span className="text-slate-500 text-sm font-medium">{settings?.address || "Dhaka, Bangladesh"}</span></li>
               <li className="flex gap-4"><Phone className="w-5 h-5 text-primary shrink-0" /><a href={`tel:${hotlineNumber}`} className="text-slate-500 text-sm font-medium hover:text-primary transition-colors">{hotlineNumber}</a></li>
@@ -104,7 +106,7 @@ export default function Footer() {
               <div className="flex items-center gap-4 mb-10">
                 <span className="h-px w-8 md:w-20 bg-slate-200 dark:bg-border"></span>
                 <h3 className="text-xl md:text-2xl font-black text-foreground uppercase tracking-tighter">
-                  WE ACCEPT <span className="text-amber-500">PAYMENTS</span>
+                  {t('footer.payments')}
                 </h3>
                 <span className="h-px w-8 md:w-20 bg-slate-200 dark:bg-border"></span>
               </div>
@@ -134,18 +136,18 @@ export default function Footer() {
         <div className="pt-10 border-t border-slate-100 dark:border-border flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="flex items-center gap-2">
             <p className="text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest text-center md:text-left">
-              © {new Date().getFullYear()} <span className="text-primary">{settings?.storeName || "Dhaka Windows"}</span> — All Rights Reserved. <span className="hidden md:inline mx-2 text-slate-300">|</span> <span className="text-[9px] text-slate-400 font-bold opacity-80">Leading Premium Gadgets & Hardware in Bangladesh.</span>
+              © {new Date().getFullYear()} <span className="text-primary">{settings?.storeName || "Dhaka Windows"}</span> — {t('footer.rights')}
             </p>
           </div>
           
           <div className="flex items-center gap-6">
              <div className="flex items-center gap-2 px-4 py-2 bg-primary/5 rounded-full border border-primary/10 shadow-sm">
                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                <span className="text-[9px] font-black uppercase tracking-widest text-primary">System Online</span>
+                <span className="text-[9px] font-black uppercase tracking-widest text-primary">{t('footer.systemOnline')}</span>
              </div>
              <div className="hidden sm:flex items-center gap-2 text-slate-300 dark:text-slate-700">
                 <ShieldCheck className="w-4 h-4" />
-                <span className="text-[9px] font-black uppercase tracking-widest">SSL Encrypted</span>
+                <span className="text-[9px] font-black uppercase tracking-widest">{t('footer.ssl')}</span>
              </div>
           </div>
         </div>

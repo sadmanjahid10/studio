@@ -9,6 +9,7 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useLanguage } from './LanguageContext';
 
 interface HomeInteractiveProps {
   initialCategory: string;
@@ -63,6 +64,7 @@ const sectionColors = [
 export default function HomeInteractive({ initialCategory, initialSubCategory, initialSearch }: HomeInteractiveProps) {
   const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [activeSubCategory, setActiveSubCategory] = useState(initialSubCategory);
+  const { t } = useLanguage();
   
   const db = useFirestore();
   
@@ -75,13 +77,11 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: allProducts } = useCollection(productsRef);
 
-  // Sync state when URL params change (e.g. from Navbar clicks)
   useEffect(() => {
     if (initialCategory !== activeCategory) {
       setActiveCategory(initialCategory);
       setActiveSubCategory('All');
       
-      // Auto-scroll to shop section when category is selected from outside
       if (initialCategory !== 'All') {
         const shopSection = document.getElementById('shop-section');
         if (shopSection) {
@@ -115,8 +115,6 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
     setActiveCategory(val);
     setActiveSubCategory('All');
     
-    // Update URL without page reload if possible or let the parent handle it
-    // For local interaction, we just update state and scroll
     const shopSection = document.getElementById('shop-section');
     if (shopSection) {
       const offset = 100;
@@ -138,10 +136,10 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 container mx-auto px-4 relative z-10">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500 text-white text-[9px] font-black rounded-full uppercase tracking-[0.2em] mb-1 shadow-lg shadow-amber-500/20 animate-pulse">
-                <Zap className="w-3 h-3 fill-current" /> Lightning Deals
+                <Zap className="w-3 h-3 fill-current" /> {t('home.flashSale.badge')}
               </div>
               <h2 className="text-3xl md:text-5xl font-black tracking-tighter text-foreground uppercase leading-none">
-                Flash <span className="text-amber-500">Sale</span>
+                {t('home.flashSale.title')} <span className="text-amber-500">{t('home.flashSale.subtitle')}</span>
               </h2>
             </div>
           </div>
@@ -160,7 +158,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
         <div className="container mx-auto">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-1.5 bg-primary/10 rounded-lg text-primary shrink-0"><Layers className="w-4 h-4" /></div>
-            <h3 className="font-black text-[9px] uppercase tracking-[0.3em] text-muted-foreground whitespace-nowrap">Inventory Segments</h3>
+            <h3 className="font-black text-[9px] uppercase tracking-[0.3em] text-muted-foreground whitespace-nowrap">{t('home.category.segments')}</h3>
             <div className="h-px bg-border flex-1"></div>
           </div>
           <Tabs value={activeCategory} onValueChange={handleCategoryChange} className="w-full">
@@ -182,7 +180,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                   "
                 >
                   {cat.name === 'All' ? <LayoutGrid className="w-3.5 h-3.5" /> : <Package className="w-3.5 h-3.5" />}
-                  {cat.name}
+                  {cat.name === 'All' ? t('nav.viewAll') : cat.name}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -192,7 +190,6 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
 
       <div className="container mx-auto">
         {activeCategory === 'All' ? (
-          /* HOMEPAGE VIEW: Balanced Categorized Blocks */
           <div className="space-y-16 md:space-y-24 pb-20">
             {categoriesData?.map((cat, i) => {
               const color = sectionColors[i % sectionColors.length];
@@ -203,7 +200,6 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                     color.bg,
                     color.border
                   )}>
-                    {/* Gradient Accent */}
                     <div className={cn(
                       "absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700",
                       "dark:from-white/5"
@@ -213,7 +209,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                       <div className="space-y-3">
                         <div className="flex items-center gap-2">
                           <span className={cn("h-0.5 w-8 rounded-full", color.accent)}></span>
-                          <p className={cn("text-[8px] md:text-[9px] font-black uppercase tracking-[0.4em]", color.text)}>Collection Archive</p>
+                          <p className={cn("text-[8px] md:text-[9px] font-black uppercase tracking-[0.4em]", color.text)}>{t('home.category.archive')}</p>
                         </div>
                         <div className={cn(
                           "inline-flex px-6 py-3 border rounded-xl md:rounded-2xl shadow-sm backdrop-blur-sm",
@@ -233,7 +229,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                           color.btn
                         )}
                       >
-                        Explore All <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                        {t('home.category.exploreAll')} <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                       </Button>
                     </div>
                     
@@ -246,14 +242,13 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
             })}
           </div>
         ) : (
-          /* FILTERED VIEW */
           <div className="space-y-10 pb-20 animate-in fade-in duration-700">
             <div className="flex flex-col gap-6">
               <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-border pb-8 gap-6">
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <span className="h-0.5 w-8 bg-primary rounded-full"></span>
-                    <p className="text-[8px] md:text-[9px] font-black text-primary/60 uppercase tracking-[0.4em]">Inventory</p>
+                    <p className="text-[8px] md:text-[9px] font-black text-primary/60 uppercase tracking-[0.4em]">{t('home.category.archive')}</p>
                   </div>
                   <div className="inline-flex px-8 py-4 bg-primary/5 border-2 border-primary/10 rounded-2xl shadow-sm">
                     <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-primary">
@@ -266,7 +261,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                   onClick={() => handleCategoryChange('All')}
                   className="font-black uppercase text-[9px] tracking-[0.2em] text-muted-foreground hover:text-primary rounded-xl h-10"
                 >
-                  Back to Home
+                  {t('nav.home')}
                 </Button>
               </div>
 
@@ -281,7 +276,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                           : 'bg-background text-muted-foreground hover:bg-muted border border-border'
                       }`}
                     >
-                      All {activeCategory}
+                      {t('nav.viewAll')}
                     </button>
                     {availableSubCategories.map((sub) => (
                       <button

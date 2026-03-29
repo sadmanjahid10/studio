@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -12,6 +13,7 @@ import { collection } from 'firebase/firestore';
 import { useCart } from '@/hooks/use-cart';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useLanguage } from './LanguageContext';
 
 interface ProductGridProps {
   category: string;
@@ -47,6 +49,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
   const router = useRouter();
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get('search')?.toLowerCase() || '';
+  const { t } = useLanguage();
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products, isLoading } = useCollection(productsRef);
@@ -81,7 +84,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
       quantity: 1,
       image: product.imageUrls?.[0] || ''
     });
-    toast({ title: "Added to Bag", description: `${product.name} is ready for checkout.` });
+    toast({ title: t('cart.title'), description: `${product.name} is ready for checkout.` });
   };
 
   const handleBuyNow = (e: React.MouseEvent, product: any) => {
@@ -104,7 +107,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
         <div className="bg-muted/30 p-6 rounded-[2rem] border border-dashed border-border mb-4">
           <SearchX className="w-12 h-12 text-muted-foreground/20" />
         </div>
-        <h3 className="text-lg font-black uppercase tracking-[0.1em] text-foreground opacity-80">No matches found</h3>
+        <h3 className="text-lg font-black uppercase tracking-[0.1em] text-foreground opacity-80">{t('product.notFound')}</h3>
       </div>
     );
   }
@@ -122,7 +125,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                <span className="text-[9px] uppercase font-black tracking-[0.3em] opacity-20">No Visuals</span>
+                <span className="text-[9px] uppercase font-black tracking-[0.3em] opacity-20">{t('product.noVisuals')}</span>
               </div>
             )}
             
@@ -132,7 +135,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
               </Badge>
               {product.isFlashSale && (
                 <Badge className="bg-amber-500 text-white text-[7px] md:text-[8px] font-black py-1 px-2 md:px-3 border-none shadow-lg rounded-full w-fit animate-pulse uppercase tracking-widest">
-                  <Zap className="w-2 md:w-2.5 h-2 md:h-2.5 mr-1 fill-current" /> Flash
+                  <Zap className="w-2 md:w-2.5 h-2 md:h-2.5 mr-1 fill-current" /> {t('product.flash')}
                 </Badge>
               )}
             </div>
@@ -147,7 +150,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
             
             {product.stockStatus === 'Out of Stock' && (
               <div className="absolute inset-0 bg-background/80 backdrop-blur-[1px] flex items-center justify-center z-20">
-                <Badge variant="destructive" className="font-black uppercase text-[8px] md:text-[10px] tracking-[0.2em] px-3 py-1 rounded-full shadow-xl">Sold Out</Badge>
+                <Badge variant="destructive" className="font-black uppercase text-[8px] md:text-[10px] tracking-[0.2em] px-3 py-1 rounded-full shadow-xl">{t('product.soldOut')}</Badge>
               </div>
             )}
           </Link>
@@ -177,7 +180,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
                   onClick={(e) => handleAddToCart(e, product)}
                 >
                   <ShoppingCart className="w-3 h-3 md:w-3.5 md:h-3.5" />
-                  <span className="hidden xs:inline">Add</span>
+                  <span className="hidden xs:inline">{t('product.add')}</span>
                 </Button>
                 <Button 
                   className={`h-9 md:h-12 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20' : 'bg-slate-900 dark:bg-primary shadow-primary/20'} text-white rounded-lg md:rounded-xl font-black uppercase tracking-widest text-[8px] md:text-[9px] transition-all flex items-center justify-center gap-1.5 shadow-lg px-2`}
@@ -185,7 +188,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
                   onClick={(e) => handleBuyNow(e, product)}
                 >
                   <Zap className="w-3 h-3 md:w-3.5 md:h-3.5" />
-                  Buy Now
+                  {t('product.buyNow')}
                 </Button>
               </div>
             </div>
