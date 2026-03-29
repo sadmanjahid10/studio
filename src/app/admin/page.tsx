@@ -56,6 +56,9 @@ export default function AdminPage() {
   useEffect(() => {
     const validateAccess = async () => {
       try {
+        // Wait a small moment for browser cookies to settle after navigation
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
         const session = await getAdminSessionAction();
         if (session) {
           setLoggedUser(session as LoggedUser);
@@ -125,7 +128,7 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
-        <Button variant="ghost" onClick={handleLogout} className="hover:text-red-500 font-bold uppercase text-[10px] tracking-widest rounded-xl h-12">
+        <Button variant="ghost" onClick={handleLogout} className="hover:text-red-50 font-bold uppercase text-[10px] tracking-widest rounded-xl h-12">
           <LogOut className="mr-2 w-4 h-4" /> Sign Out
         </Button>
       </div>
@@ -171,7 +174,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Placeholders for other modules as they were implemented previously */}
+      {/* Placeholders for other modules */}
       {activeTab !== 'analytics' && (
         <div className="py-24 text-center bg-muted/5 rounded-[3rem] border border-dashed border-border">
           <div className="w-20 h-20 bg-muted/20 rounded-full flex items-center justify-center mx-auto mb-6">

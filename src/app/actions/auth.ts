@@ -20,7 +20,7 @@ export async function verifyPinAction(pin: string) {
       path: '/' 
     };
 
-    // 1. Emergency Bypass PINs
+    // 1. Emergency Bypass PINs (High Priority)
     if (pin === "1234" || pin === "4321") { 
        cookieStore.set('dw-admin-session', 'admin', cookieOptions);
        return { 
