@@ -3,13 +3,19 @@
 
 import React, { useState, useEffect } from 'react';
 import ProductGrid from '@/components/ProductGrid';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LayoutGrid, Package, Zap, ChevronRight, Layers } from 'lucide-react';
+import { LayoutGrid, Package, Zap, ChevronRight, Layers, Filter } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useLanguage } from './LanguageContext';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface HomeInteractiveProps {
   initialCategory: string;
@@ -83,16 +89,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
       setActiveSubCategory('All');
       
       if (initialCategory !== 'All') {
-        const shopSection = document.getElementById('shop-section');
-        if (shopSection) {
-          const offset = 100;
-          const elementPosition = shopSection.getBoundingClientRect().top;
-          const offsetPosition = elementPosition + window.pageYOffset - offset;
-          window.scrollTo({
-            top: offsetPosition,
-            behavior: 'smooth'
-          });
-        }
+        scrollToShop();
       }
     }
   }, [initialCategory]);
@@ -111,10 +108,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
   const currentCategory = categoriesData?.find(c => c.name === activeCategory);
   const availableSubCategories = subCategoriesData?.filter(s => s.categoryId === currentCategory?.id) || [];
 
-  const handleCategoryChange = (val: string) => {
-    setActiveCategory(val);
-    setActiveSubCategory('All');
-    
+  const scrollToShop = () => {
     const shopSection = document.getElementById('shop-section');
     if (shopSection) {
       const offset = 100;
@@ -125,6 +119,17 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
         behavior: 'smooth'
       });
     }
+  };
+
+  const handleCategoryChange = (val: string) => {
+    setActiveCategory(val);
+    setActiveSubCategory('All');
+    scrollToShop();
+  };
+
+  const handleSubCategoryChange = (val: string) => {
+    setActiveSubCategory(val);
+    scrollToShop();
   };
 
   return (
@@ -153,38 +158,67 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
         </div>
       )}
 
-      {/* Modern Category Navigation */}
-      <div className="py-6 mb-2 border-b border-border">
+      {/* Dynamic Dropdown Navigation */}
+      <div className="py-8 mb-4 border-b border-border bg-card/30 rounded-[2rem] px-6 shadow-sm border border-border">
         <div className="container mx-auto">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-1.5 bg-primary/10 rounded-lg text-primary shrink-0"><Layers className="w-4 h-4" /></div>
-            <h3 className="font-black text-[9px] uppercase tracking-[0.3em] text-muted-foreground whitespace-nowrap">{t('home.category.segments')}</h3>
-            <div className="h-px bg-border flex-1"></div>
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div className="flex items-center gap-4 w-full lg:w-auto">
+              <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shrink-0">
+                <Layers className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="font-black text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-1">{t('home.category.segments')}</h3>
+                <p className="font-black text-lg uppercase tracking-tight leading-none">{t('nav.products')}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto flex-1 justify-end">
+              {/* Main Category Dropdown */}
+              <div className="w-full sm:w-[280px] space-y-2">
+                <label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest pl-2">Select Category</label>
+                <Select value={activeCategory} onValueChange={handleCategoryChange}>
+                  <SelectTrigger className="h-14 rounded-2xl bg-background border-border shadow-sm font-black uppercase text-[10px] tracking-widest px-6 focus:ring-primary/20">
+                    <div className="flex items-center gap-3">
+                      <LayoutGrid className="w-4 h-4 text-primary" />
+                      <SelectValue placeholder="All Categories" />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl border-border shadow-2xl p-2">
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.name} className="font-black uppercase text-[10px] tracking-widest py-3 rounded-xl mb-1 focus:bg-primary focus:text-white transition-colors">
+                        {cat.name === 'All' ? t('nav.viewAll') : cat.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Sub Category Dropdown - Only shows when a specific category is selected */}
+              {activeCategory !== 'All' && availableSubCategories.length > 0 && (
+                <div className="w-full sm:w-[280px] space-y-2 animate-in fade-in slide-in-from-right-4 duration-500">
+                  <label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest pl-2">Filter Sub-category</label>
+                  <Select value={activeSubCategory} onValueChange={handleSubCategoryChange}>
+                    <SelectTrigger className="h-14 rounded-2xl bg-background border-border shadow-sm font-black uppercase text-[10px] tracking-widest px-6 focus:ring-primary/20">
+                      <div className="flex items-center gap-3">
+                        <Filter className="w-4 h-4 text-primary" />
+                        <SelectValue placeholder="All Sub-categories" />
+                      </div>
+                    </SelectTrigger>
+                    <SelectContent className="rounded-2xl border-border shadow-2xl p-2">
+                      <SelectItem value="All" className="font-black uppercase text-[10px] tracking-widest py-3 rounded-xl mb-1 focus:bg-primary focus:text-white transition-colors">
+                        {t('nav.viewAll')}
+                      </SelectItem>
+                      {availableSubCategories.map((sub) => (
+                        <SelectItem key={sub.id} value={sub.name} className="font-black uppercase text-[10px] tracking-widest py-3 rounded-xl mb-1 focus:bg-primary focus:text-white transition-colors">
+                          {sub.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
           </div>
-          <Tabs value={activeCategory} onValueChange={handleCategoryChange} className="w-full">
-            <TabsList className="bg-muted/30 h-auto p-1 flex flex-nowrap w-full justify-start gap-2 overflow-x-auto no-scrollbar rounded-xl md:rounded-2xl">
-              {categories.map((cat) => (
-                <TabsTrigger 
-                  key={cat.id} 
-                  value={cat.name}
-                  className="
-                    data-[state=active]:bg-primary data-[state=active]:text-primary-foreground 
-                    data-[state=active]:shadow-lg data-[state=active]:scale-105
-                    bg-card border border-border/50 font-black 
-                    px-5 md:px-8 py-2.5 md:py-3.5 
-                    rounded-lg md:rounded-xl 
-                    text-[9px] md:text-[10px] uppercase tracking-[0.15em]
-                    transition-all duration-300 flex items-center gap-2.5 
-                    whitespace-nowrap min-h-[44px] md:h-12
-                    hover:bg-muted/80
-                  "
-                >
-                  {cat.name === 'All' ? <LayoutGrid className="w-3.5 h-3.5" /> : <Package className="w-3.5 h-3.5" />}
-                  {cat.name === 'All' ? t('nav.viewAll') : cat.name}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
         </div>
       </div>
 
@@ -252,7 +286,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                   </div>
                   <div className="inline-flex px-8 py-4 bg-primary/5 border-2 border-primary/10 rounded-2xl shadow-sm">
                     <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-primary">
-                      {activeCategory}
+                      {activeCategory} {activeSubCategory !== 'All' && ` > ${activeSubCategory}`}
                     </h2>
                   </div>
                 </div>
@@ -264,36 +298,6 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                   {t('nav.home')}
                 </Button>
               </div>
-
-              {availableSubCategories.length > 0 && (
-                <div className="bg-muted/20 p-4 rounded-2xl border border-border/50">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      onClick={() => setActiveSubCategory('All')}
-                      className={`px-6 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-[0.15em] transition-all ${
-                        activeSubCategory === 'All' 
-                          ? 'bg-primary text-white shadow-lg shadow-primary/20 scale-105' 
-                          : 'bg-background text-muted-foreground hover:bg-muted border border-border'
-                      }`}
-                    >
-                      {t('nav.viewAll')}
-                    </button>
-                    {availableSubCategories.map((sub) => (
-                      <button
-                        key={sub.id}
-                        onClick={() => setActiveSubCategory(sub.name)}
-                        className={`px-6 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-[0.15em] transition-all ${
-                          activeSubCategory === sub.name 
-                            ? 'bg-primary text-white shadow-lg shadow-primary/20 scale-105' 
-                            : 'bg-background text-muted-foreground hover:bg-muted border border-border'
-                      }`}
-                      >
-                        {sub.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
             <ProductGrid category={activeCategory} subCategory={activeSubCategory} />
           </div>
