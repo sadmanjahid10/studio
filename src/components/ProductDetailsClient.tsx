@@ -86,15 +86,15 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
   if (isLoading) {
     return (
       <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7">
-            <Skeleton className="aspect-square w-full rounded-[3rem]" />
+            <Skeleton className="aspect-square w-full rounded-2xl" />
           </div>
-          <div className="lg:col-span-5 space-y-6">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-16 w-full" />
-            <Skeleton className="h-10 w-1/2" />
-            <Skeleton className="h-40 w-full" />
+          <div className="lg:col-span-5 space-y-4">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-8 w-1/2" />
+            <Skeleton className="h-32 w-full" />
           </div>
         </div>
       </div>
@@ -104,71 +104,71 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
   if (!product) {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 text-center">
-        <Package className="w-16 h-16 text-muted-foreground/20 mb-6" />
-        <h2 className="text-3xl font-black uppercase tracking-tight">{t('product.notFound')}</h2>
-        <Button variant="outline" className="mt-8 rounded-full h-14 px-10" onClick={() => router.push('/')}>{t('nav.home')}</Button>
+        <Package className="w-12 h-12 text-muted-foreground/20 mb-4" />
+        <h2 className="text-xl font-black uppercase tracking-tight">{t('product.notFound')}</h2>
+        <Button variant="outline" className="mt-6 rounded-full h-12 px-8" onClick={() => router.push('/')}>{t('nav.home')}</Button>
       </div>
     );
   }
 
   return (
     <div className="bg-background min-h-screen">
-      <div className="container mx-auto px-4 py-6 md:py-12">
+      <div className="container mx-auto px-4 py-4 md:py-8">
         {/* Breadcrumb / Back */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6">
           <button 
             onClick={() => router.back()}
-            className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-all font-black text-[10px] uppercase tracking-widest group"
+            className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-all font-black text-[9px] uppercase tracking-widest group"
           >
-            <div className="w-10 h-10 rounded-2xl border border-border flex items-center justify-center group-hover:bg-primary/5 group-hover:border-primary/20 transition-all">
-              <ChevronLeft className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-xl border border-border flex items-center justify-center group-hover:bg-primary/5 group-hover:border-primary/20 transition-all">
+              <ChevronLeft className="w-4 h-4" />
             </div>
             {t('nav.viewAll')}
           </button>
           
-          <div className="flex items-center gap-3">
-            <button className="w-10 h-10 rounded-2xl border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all">
-              <Share2 className="w-4 h-4" />
+          <div className="flex items-center gap-2">
+            <button className="w-8 h-8 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all">
+              <Share2 className="w-3.5 h-3.5" />
             </button>
-            <button className="w-10 h-10 rounded-2xl border border-border flex items-center justify-center text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-all">
-              <Heart className="w-4 h-4" />
+            <button className="w-8 h-8 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-all">
+              <Heart className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* Left Column: Media */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="relative aspect-square rounded-[2.5rem] md:rounded-[4rem] overflow-hidden bg-muted/20 border border-border shadow-2xl group">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="relative aspect-square rounded-2xl md:rounded-[2.5rem] overflow-hidden bg-muted/20 border border-border shadow-xl group">
               {product.imageUrls?.[activeImage] ? (
                 <img 
                   src={product.imageUrls[activeImage]} 
                   alt={product.name} 
-                  className="object-cover w-full h-full transition-transform duration-1000 group-hover:scale-110" 
+                  className="object-cover w-full h-full transition-transform duration-1000 group-hover:scale-105" 
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center"><Package className="w-24 h-24 text-muted-foreground/10" /></div>
+                <div className="w-full h-full flex items-center justify-center"><Package className="w-16 h-16 text-muted-foreground/10" /></div>
               )}
               
-              <div className="absolute top-8 left-8 flex flex-col gap-3">
-                <Badge className="bg-white/90 dark:bg-black/90 backdrop-blur-md text-foreground border-none font-black px-5 py-2 rounded-2xl shadow-xl uppercase text-[10px] tracking-widest w-fit">
+              <div className="absolute top-4 left-4 flex flex-col gap-2">
+                <Badge className="bg-white/90 dark:bg-black/90 backdrop-blur-md text-foreground border-none font-black px-3 py-1 rounded-xl shadow-lg uppercase text-[8px] tracking-widest w-fit">
                   {product.category}
                 </Badge>
                 {product.isFlashSale && (
-                  <Badge className="bg-amber-500 text-white border-none font-black px-5 py-2 rounded-2xl shadow-xl uppercase text-[10px] tracking-widest animate-pulse flex items-center gap-2">
-                    <Zap className="w-3.5 h-3.5 fill-current" /> {t('home.flashSale.badge')}
+                  <Badge className="bg-amber-500 text-white border-none font-black px-3 py-1 rounded-xl shadow-lg uppercase text-[8px] tracking-widest animate-pulse flex items-center gap-1.5">
+                    <Zap className="w-2.5 h-2.5 fill-current" /> {t('home.flashSale.badge')}
                   </Badge>
                 )}
               </div>
             </div>
 
             {product.imageUrls && product.imageUrls.length > 1 && (
-              <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
                 {product.imageUrls.map((url, index) => (
                   <button 
                     key={index} 
                     onClick={() => setActiveImage(index)} 
-                    className={`shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 transition-all ${activeImage === index ? 'border-primary shadow-xl scale-95' : 'border-border opacity-60 hover:opacity-100'}`}
+                    className={`shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden border-2 transition-all ${activeImage === index ? 'border-primary shadow-lg scale-95' : 'border-border opacity-60 hover:opacity-100'}`}
                   >
                     <img src={url} alt={`${product.name} ${index}`} className="object-cover w-full h-full" />
                   </button>
@@ -179,34 +179,34 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
 
           {/* Right Column: Content */}
           <div className="lg:col-span-5">
-            <div className="sticky top-28 space-y-8">
-              <div className="space-y-4">
+            <div className="sticky top-28 space-y-6">
+              <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className={`px-3 py-1 rounded-full flex items-center gap-2 ${product.stockStatus === 'In Stock' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-600'}`}>
-                    <div className={`w-1.5 h-1.5 rounded-full ${product.stockStatus === 'In Stock' ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em]">{product.stockStatus}</span>
+                  <div className={`px-2 py-0.5 rounded-full flex items-center gap-1.5 ${product.stockStatus === 'In Stock' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-600'}`}>
+                    <div className={`w-1 h-1 rounded-full ${product.stockStatus === 'In Stock' ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
+                    <span className="text-[8px] font-black uppercase tracking-widest">{product.stockStatus}</span>
                   </div>
                   {product.subCategory && (
-                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">/ {product.subCategory}</span>
+                    <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">/ {product.subCategory}</span>
                   )}
                 </div>
 
-                <h1 className="text-4xl md:text-6xl font-black text-foreground uppercase tracking-tighter leading-[0.9] lg:max-w-md">
+                <h1 className="text-2xl md:text-4xl font-black text-foreground uppercase tracking-tighter leading-tight">
                   {product.name}
                 </h1>
 
-                <div className="flex items-center gap-6 pt-2">
+                <div className="flex items-center gap-4 pt-1">
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Elite Price</span>
-                    <div className="flex items-baseline gap-3">
-                      <p className="text-primary font-black text-4xl md:text-5xl tracking-tighter">৳ {product.price.toLocaleString()}</p>
+                    <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-0.5">Elite Price</span>
+                    <div className="flex items-baseline gap-2">
+                      <p className="text-primary font-black text-2xl md:text-3xl tracking-tighter">৳ {product.price.toLocaleString()}</p>
                       {product.originalPrice && product.originalPrice > product.price && (
-                        <p className="text-xl md:text-2xl text-muted-foreground/40 font-bold line-through">৳ {product.originalPrice.toLocaleString()}</p>
+                        <p className="text-sm md:text-base text-muted-foreground/40 font-bold line-through">৳ {product.originalPrice.toLocaleString()}</p>
                       )}
                     </div>
                   </div>
                   {product.discountPercentage > 0 && (
-                    <div className="bg-red-500 text-white font-black px-4 py-2 rounded-2xl text-xs uppercase shadow-lg">
+                    <div className="bg-red-500 text-white font-black px-2 py-1 rounded-lg text-[10px] uppercase shadow-md">
                       {product.discountPercentage}% OFF
                     </div>
                   )}
@@ -214,42 +214,42 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
               </div>
 
               <div className="relative">
-                <div className="absolute -left-4 top-0 bottom-0 w-1 bg-primary/20 rounded-full"></div>
-                <p className="text-muted-foreground font-medium leading-relaxed pl-4 italic">
+                <div className="absolute -left-3 top-0 bottom-0 w-0.5 bg-primary/20 rounded-full"></div>
+                <p className="text-muted-foreground text-xs md:text-sm font-medium leading-relaxed pl-3 italic">
                   {product.description}
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
-                <div className="bg-card border border-border p-4 rounded-2xl text-center flex flex-col items-center gap-2 hover:border-primary/20 transition-all group">
-                  <Truck className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
-                  <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">Fast Transit</span>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="bg-card border border-border p-3 rounded-xl text-center flex flex-col items-center gap-1.5 hover:border-primary/20 transition-all group">
+                  <Truck className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                  <span className="text-[7px] font-black uppercase tracking-widest text-muted-foreground">Fast Transit</span>
                 </div>
-                <div className="bg-card border border-border p-4 rounded-2xl text-center flex flex-col items-center gap-2 hover:border-primary/20 transition-all group">
-                  <ShieldCheck className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
-                  <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">Authentic</span>
+                <div className="bg-card border border-border p-3 rounded-xl text-center flex flex-col items-center gap-1.5 hover:border-primary/20 transition-all group">
+                  <ShieldCheck className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                  <span className="text-[7px] font-black uppercase tracking-widest text-muted-foreground">Authentic</span>
                 </div>
-                <div className="bg-card border border-border p-4 rounded-2xl text-center flex flex-col items-center gap-2 hover:border-primary/20 transition-all group">
-                  <RefreshCcw className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
-                  <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">24/7 Care</span>
+                <div className="bg-card border border-border p-3 rounded-xl text-center flex flex-col items-center gap-1.5 hover:border-primary/20 transition-all group">
+                  <RefreshCcw className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                  <span className="text-[7px] font-black uppercase tracking-widest text-muted-foreground">24/7 Care</span>
                 </div>
               </div>
 
-              <div className="hidden lg:grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+              <div className="hidden lg:grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                 <Button 
                   onClick={handleAddToCart} 
                   disabled={product.stockStatus === 'Out of Stock'} 
                   variant="outline"
-                  className="h-16 border-2 border-foreground hover:bg-foreground hover:text-background rounded-[1.5rem] font-black uppercase tracking-widest text-xs flex items-center justify-center gap-3 transition-all"
+                  className="h-12 border-2 border-foreground hover:bg-foreground hover:text-background rounded-xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all"
                 >
-                  <ShoppingCart className="w-4 h-4" /> {t('product.add')}
+                  <ShoppingCart className="w-3.5 h-3.5" /> {t('product.add')}
                 </Button>
                 <Button 
                   onClick={handleBuyNow} 
                   disabled={product.stockStatus === 'Out of Stock'} 
-                  className={`h-16 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600' : 'bg-primary'} text-white font-black rounded-[1.5rem] uppercase tracking-widest text-xs shadow-2xl shadow-primary/20 flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-95 transition-all`}
+                  className={`h-12 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600' : 'bg-primary'} text-white font-black rounded-xl uppercase tracking-widest text-[10px] shadow-lg flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 transition-all`}
                 >
-                  <Zap className="w-4 h-4" /> {t('product.buyNow')}
+                  <Zap className="w-3.5 h-3.5" /> {t('product.buyNow')}
                 </Button>
               </div>
             </div>
@@ -257,26 +257,26 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
         </div>
 
         {/* Floating Mobile Action Bar */}
-        <div className={`fixed bottom-0 left-0 right-0 z-50 p-4 bg-background/80 backdrop-blur-xl border-t border-border lg:hidden transition-all duration-500 transform ${isScrolled ? 'translate-y-0' : 'translate-y-full'}`}>
-          <div className="flex gap-3 max-w-lg mx-auto">
+        <div className={`fixed bottom-0 left-0 right-0 z-50 p-3 bg-background/80 backdrop-blur-xl border-t border-border lg:hidden transition-all duration-500 transform ${isScrolled ? 'translate-y-0' : 'translate-y-full'}`}>
+          <div className="flex gap-2 max-w-lg mx-auto">
             <Button 
               onClick={handleAddToCart}
               variant="outline"
-              className="flex-1 h-14 rounded-2xl font-black uppercase text-[10px] tracking-widest border-2 border-foreground"
+              className="flex-1 h-12 rounded-xl font-black uppercase text-[9px] tracking-widest border-2 border-foreground"
             >
-              <ShoppingCart className="w-4 h-4 mr-2" /> {t('product.add')}
+              <ShoppingCart className="w-3.5 h-3.5 mr-1.5" /> {t('product.add')}
             </Button>
             <Button 
               onClick={handleBuyNow}
-              className="flex-1 h-14 rounded-2xl font-black uppercase text-[10px] tracking-widest bg-primary text-white shadow-xl shadow-primary/20"
+              className="flex-1 h-12 rounded-xl font-black uppercase text-[9px] tracking-widest bg-primary text-white shadow-lg"
             >
-              <Zap className="w-4 h-4 mr-2" /> {t('product.buyNow')}
+              <Zap className="w-3.5 h-3.5 mr-1.5" /> {t('product.buyNow')}
             </Button>
           </div>
         </div>
 
-        <div className="mt-24 md:mt-32">
-          <Separator className="mb-16 opacity-50" />
+        <div className="mt-16 md:mt-24">
+          <Separator className="mb-12 opacity-50" />
           <ReviewSection productId={id} />
         </div>
       </div>
