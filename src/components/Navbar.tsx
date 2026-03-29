@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Search, Menu, Cpu, Moon, Sun, X, User, ChevronDown, LayoutGrid, Package } from 'lucide-react';
+import { Search, Menu, Cpu, Moon, Sun, X, User, ChevronDown, LayoutGrid, Package, Info, MessageSquare, HelpCircle, ShieldCheck, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
@@ -141,11 +141,11 @@ export default function Navbar() {
                   </Link>
                 </SheetClose>
 
-                <Accordion type="single" collapsible className="w-full">
+                <Accordion type="single" collapsible className="w-full space-y-2">
                   <AccordionItem value="categories" className="border-none">
                     <AccordionTrigger className="flex items-center gap-3 text-sm font-black p-4 rounded-2xl bg-muted/30 text-foreground hover:bg-primary/5 hover:text-primary transition-all uppercase tracking-widest border border-transparent hover:no-underline [&[data-state=open]]:bg-primary/5 [&[data-state=open]]:text-primary [&[data-state=open]]:border-primary/10">
                       <div className="flex items-center gap-3">
-                        <Package className="w-4 h-4" /> All Products
+                        <Package className="w-4 h-4" /> Products
                       </div>
                     </AccordionTrigger>
                     <AccordionContent className="pt-2 pb-0 flex flex-col gap-1 pl-4 border-l-2 border-primary/10 ml-6">
@@ -163,6 +163,41 @@ export default function Navbar() {
                           </Link>
                         </SheetClose>
                       ))}
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="company" className="border-none">
+                    <AccordionTrigger className="flex items-center gap-3 text-sm font-black p-4 rounded-2xl bg-muted/30 text-foreground hover:bg-primary/5 hover:text-primary transition-all uppercase tracking-widest border border-transparent hover:no-underline [&[data-state=open]]:bg-primary/5 [&[data-state=open]]:text-primary [&[data-state=open]]:border-primary/10">
+                      <div className="flex items-center gap-3">
+                        <Info className="w-4 h-4" /> Company
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pt-2 pb-0 flex flex-col gap-1 pl-4 border-l-2 border-primary/10 ml-6">
+                      <SheetClose asChild>
+                        <Link href="/about" className="text-xs font-bold p-3 rounded-xl hover:bg-muted text-muted-foreground hover:text-primary transition-all flex items-center gap-3">
+                          <Info className="w-3.5 h-3.5 opacity-60" /> About Us
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link href="/contact" className="text-xs font-bold p-3 rounded-xl hover:bg-muted text-muted-foreground hover:text-primary transition-all flex items-center gap-3">
+                          <MessageSquare className="w-3.5 h-3.5 opacity-60" /> Contact Us
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link href="/faq" className="text-xs font-bold p-3 rounded-xl hover:bg-muted text-muted-foreground hover:text-primary transition-all flex items-center gap-3">
+                          <HelpCircle className="w-3.5 h-3.5 opacity-60" /> Help & FAQ
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link href="/privacy" className="text-xs font-bold p-3 rounded-xl hover:bg-muted text-muted-foreground hover:text-primary transition-all flex items-center gap-3">
+                          <ShieldCheck className="w-3.5 h-3.5 opacity-60" /> Privacy Policy
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link href="/terms" className="text-xs font-bold p-3 rounded-xl hover:bg-muted text-muted-foreground hover:text-primary transition-all flex items-center gap-3">
+                          <FileText className="w-3.5 h-3.5 opacity-60" /> Terms of Service
+                        </Link>
+                      </SheetClose>
                     </AccordionContent>
                   </AccordionItem>
                 </Accordion>
