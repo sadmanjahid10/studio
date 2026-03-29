@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import AgeVerificationModal from "@/components/AgeVerificationModal";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/hooks/use-cart";
+import { LanguageProvider } from "@/components/LanguageContext";
 import DynamicThemeListener from "@/components/DynamicThemeListener";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -79,20 +80,22 @@ export default function RootLayout({
       <body className={`${inter.className} min-h-screen`}>
         <ThemeProvider defaultTheme="light" storageKey="dhaka-windows-theme">
           <FirebaseClientProvider>
-            <CartProvider>
-              <VisitorTracker />
-              <PopupAd />
-              <DynamicThemeListener />
-              <Suspense fallback={<div className="h-16 border-b border-border bg-background/80 backdrop-blur-xl animate-pulse" />}>
-                <Navbar />
-              </Suspense>
-              <AgeVerificationModal />
-              <main className="min-h-[70vh]">{children}</main>
-              <WhatsAppButton />
-              <MessengerButton />
-              <Footer />
-              <Toaster />
-            </CartProvider>
+            <LanguageProvider>
+              <CartProvider>
+                <VisitorTracker />
+                <PopupAd />
+                <DynamicThemeListener />
+                <Suspense fallback={<div className="h-16 border-b border-border bg-background/80 backdrop-blur-xl animate-pulse" />}>
+                  <Navbar />
+                </Suspense>
+                <AgeVerificationModal />
+                <main className="min-h-[70vh]">{children}</main>
+                <WhatsAppButton />
+                <MessengerButton />
+                <Footer />
+                <Toaster />
+              </CartProvider>
+            </LanguageProvider>
           </FirebaseClientProvider>
         </ThemeProvider>
       </body>
