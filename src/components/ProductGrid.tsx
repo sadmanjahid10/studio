@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -17,12 +18,13 @@ interface ProductGridProps {
   category: string;
   subCategory?: string;
   limitToId?: string;
+  maxItems?: number;
 }
 
 function ProductSkeleton() {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full">
-      {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+      {[1, 2, 3, 4].map((i) => (
         <Card key={i} className="rounded-xl md:rounded-2xl overflow-hidden border-border">
           <Skeleton className="aspect-square w-full" />
           <CardContent className="p-3 md:p-5 space-y-3">
@@ -39,7 +41,7 @@ function ProductSkeleton() {
   );
 }
 
-export default function ProductGrid({ category, subCategory, limitToId }: ProductGridProps) {
+export default function ProductGrid({ category, subCategory, limitToId, maxItems }: ProductGridProps) {
   const { toast } = useToast();
   const db = useFirestore();
   const { addToCart } = useCart();
@@ -50,7 +52,6 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products, isLoading } = useCollection(productsRef);
 
-  // If we are still loading or products is null (initial state), show skeleton
   if (isLoading || products === null) {
     return <ProductSkeleton />;
   }
@@ -68,6 +69,9 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
     
     return matchesCategory && matchesSubCategory && matchesSearch;
   });
+
+  // Apply maxItems limit if provided
+  const displayedProducts = maxItems ? filteredProducts.slice(0, maxItems) : filteredProducts;
 
   const handleAddToCart = (e: React.MouseEvent, product: any) => {
     e.preventDefault();
@@ -98,26 +102,19 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
   if (filteredProducts.length === 0) {
     if (limitToId) return null;
     return (
-      <div className="flex flex-col items-center justify-center py-32 w-full text-center animate-in fade-in duration-700">
-        <div className="bg-muted/50 p-8 rounded-[2.5rem] border border-dashed border-border mb-6">
-          <SearchX className="w-16 h-16 text-muted-foreground/30" />
+      <div className="flex flex-col items-center justify-center py-20 w-full text-center animate-in fade-in duration-700">
+        <div className="bg-muted/50 p-6 rounded-[2rem] border border-dashed border-border mb-4">
+          <SearchX className="w-12 h-12 text-muted-foreground/30" />
         </div>
-        <h3 className="text-xl font-black uppercase tracking-tight text-foreground">No matches found</h3>
-        <p className="text-muted-foreground text-sm font-medium mt-2 max-w-xs mx-auto">We couldn't find any items matching your current filters.</p>
-        <Button 
-          variant="outline" 
-          onClick={() => router.push('/', { scroll: false })}
-          className="mt-8 rounded-xl font-black uppercase text-[10px] tracking-widest border-primary/20 text-primary hover:bg-primary/5"
-        >
-          Reset Filters
-        </Button>
+        <h3 className="text-lg font-black uppercase tracking-tight text-foreground">No matches found</h3>
+        <p className="text-muted-foreground text-xs font-medium mt-1 max-w-xs mx-auto">Try different filters or search terms.</p>
       </div>
     );
   }
 
   return (
-    <div className={limitToId ? "w-full" : "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700"}>
-      {filteredProducts.map((product) => (
+    <div className={limitToId ? "w-full" : "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full animate-in fade-in slide-in-from-bottom-4 duration-700"}>
+      {displayedProducts.map((product) => (
         <Card key={product.id} className="bg-card border-border shadow-sm rounded-xl md:rounded-2xl overflow-hidden group hover:shadow-xl hover:border-primary/20 transition-all duration-500 flex flex-col">
           <Link href={`/products/${product.id}`} className="block relative aspect-square bg-muted overflow-hidden border-b border-border/50">
             {product.imageUrls && product.imageUrls[0] ? (
@@ -138,14 +135,14 @@ export default function ProductGrid({ category, subCategory, limitToId }: Produc
               </Badge>
               {product.isFlashSale && (
                 <Badge className="bg-amber-500 text-white text-[8px] md:text-[10px] font-black py-0.5 px-2 md:py-1 md:px-3 border-none shadow-lg shadow-amber-500/20 rounded-full w-fit animate-pulse">
-                  <Zap className="w-2.5 h-2.5 mr-1 fill-current" /> FLASH SALE
+                  <Zap className="w-2.5 h-2.5 mr-1 fill-current" /> FLASH
                 </Badge>
               )}
             </div>
 
             {product.discountPercentage > 0 && (
               <div className="absolute top-2 right-2 md:top-3 md:right-3">
-                <div className="bg-red-600 text-white text-[10px] md:text-xs font-black w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-full shadow-lg shadow-red-600/20 border-2 border-white/20">
+                <div className="bg-red-600 text-white text-[10px] md:text-xs font-black w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-full shadow-lg">
                   -{product.discountPercentage}%
                 </div>
               </div>
