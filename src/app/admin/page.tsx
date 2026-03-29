@@ -97,7 +97,7 @@ export default function AdminPage() {
   const { toast } = useToast();
   const db = useFirestore();
 
-  // Auto-authorize if logged in with dhakawindows@gmail.com
+  // Auto-authorize ONLY if logged in with the specific admin email
   useEffect(() => {
     if (user?.email === ADMIN_EMAIL) {
       setIsAuthorized(true);

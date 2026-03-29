@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Lock, User, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
+import { Loader2, Mail, Lock, User, ArrowRight, ShieldCheck, Zap, ShoppingBag } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 const ADMIN_EMAIL = 'dhakawindows@gmail.com';
@@ -34,27 +34,18 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user && user.email === ADMIN_EMAIL) {
-      router.push('/account');
-    } else if (user) {
-      // If someone somehow logged in with another email, kick them out
-      signOut(auth);
+    if (user) {
+      if (user.email === ADMIN_EMAIL) {
+        router.push('/admin');
+      } else {
+        router.push('/account');
+      }
     }
-  }, [user, router, auth]);
+  }, [user, router]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Strict restriction: Only dhakawindows@gmail.com
-    if (email.toLowerCase() !== ADMIN_EMAIL) {
-      toast({ 
-        variant: "destructive", 
-        title: "Access Denied", 
-        description: "Only the official administrator can log in via email." 
-      });
-      return;
-    }
-
     if (!email || !password || (!isLogin && !name)) {
       toast({ variant: "destructive", title: "Information Missing", description: "Please fill in all fields." });
       return;
@@ -64,18 +55,17 @@ export default function LoginPage() {
     try {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, email, password);
-        toast({ title: "Welcome Back Admin!" });
+        toast({ title: "Welcome Back!" });
       } else {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(userCredential.user, { displayName: name });
-        toast({ title: "Admin Registered!" });
+        toast({ title: "Account Created Successfully!" });
       }
-      router.push('/admin');
     } catch (error: any) {
       toast({ 
         variant: "destructive", 
         title: "Authentication Failed", 
-        description: "Invalid credentials or system error." 
+        description: error.message || "Invalid credentials or system error." 
       });
     } finally {
       setIsLoading(false);
@@ -86,18 +76,8 @@ export default function LoginPage() {
     setIsGoogleLoading(true);
     const provider = new GoogleAuthProvider();
     try {
-      const result = await signInWithPopup(auth, provider);
-      if (result.user.email !== ADMIN_EMAIL) {
-        await signOut(auth);
-        toast({ 
-          variant: "destructive", 
-          title: "Unauthorized", 
-          description: "This portal is strictly for the store owner." 
-        });
-      } else {
-        toast({ title: "Authorized", description: "Welcome back, Owner." });
-        router.push('/admin');
-      }
+      await signInWithPopup(auth, provider);
+      toast({ title: "Welcome!", description: "Logged in with Google." });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Google Sign-In Failed" });
     } finally {
@@ -117,34 +97,28 @@ export default function LoginPage() {
         <Card className="border border-border/50 shadow-2xl rounded-[2.5rem] overflow-hidden bg-card/80 backdrop-blur-xl">
           <CardHeader className="text-center pt-12 pb-8">
             <div className="mx-auto mb-6 bg-primary/10 w-20 h-20 rounded-3xl flex items-center justify-center text-primary shadow-inner">
-              <ShieldCheck className="w-10 h-10" />
+              {isLogin ? <ShieldCheck className="w-10 h-10" /> : <User className="w-10 h-10" />}
             </div>
             <div className="space-y-2">
               <CardTitle className="text-3xl font-black uppercase tracking-tighter">
-                {isLogin ? 'Admin Portal' : 'Owner Enrollment'}
+                {isLogin ? 'Welcome Back' : 'Join the Elite'}
               </CardTitle>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
-                {isLogin ? 'Verify Store Authority' : 'Secure Setup'}
+                {isLogin ? 'Access your tech account' : 'Start your hardware journey'}
               </p>
             </div>
           </CardHeader>
 
           <CardContent className="px-8 md:px-10 pb-12">
-            <div className="bg-amber-500/5 border border-amber-500/10 p-4 rounded-2xl mb-6">
-              <p className="text-[9px] font-black text-amber-600 uppercase text-center tracking-widest leading-relaxed">
-                Restriction Active: Only the master email is permitted to authenticate.
-              </p>
-            </div>
-
             <form onSubmit={handleAuth} className="space-y-5">
               {!isLogin && (
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest flex items-center gap-2 px-1">
-                    <User className="w-3 h-3 text-primary" /> Authority Name
+                    <User className="w-3 h-3 text-primary" /> Your Name
                   </Label>
                   <Input 
                     type="text" 
-                    placeholder="Dhaka Windows Admin" 
+                    placeholder="Enter your full name" 
                     className="h-12 rounded-xl bg-muted/30 border-transparent focus:border-primary/30 font-bold transition-all"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -153,11 +127,11 @@ export default function LoginPage() {
               )}
               <div className="space-y-2">
                 <Label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest flex items-center gap-2 px-1">
-                  <Mail className="w-3 h-3 text-primary" /> Admin Email
+                  <Mail className="w-3 h-3 text-primary" /> Email Address
                 </Label>
                 <Input 
                   type="email" 
-                  placeholder={ADMIN_EMAIL}
+                  placeholder="name@example.com"
                   className="h-12 rounded-xl bg-muted/30 border-transparent focus:border-primary/30 font-bold transition-all"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -165,7 +139,7 @@ export default function LoginPage() {
               </div>
               <div className="space-y-2">
                 <Label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest flex items-center gap-2 px-1">
-                  <Lock className="w-3 h-3 text-primary" /> Security Key
+                  <Lock className="w-3 h-3 text-primary" /> Password
                 </Label>
                 <Input 
                   type="password" 
@@ -183,7 +157,7 @@ export default function LoginPage() {
               >
                 {isLoading ? <Loader2 className="animate-spin w-5 h-5" /> : (
                   <span className="flex items-center gap-2">
-                    {isLogin ? 'Verify Authority' : 'Commit Registry'} <ArrowRight className="w-4 h-4" />
+                    {isLogin ? 'Sign In' : 'Create Account'} <ArrowRight className="w-4 h-4" />
                   </span>
                 )}
               </Button>
@@ -192,7 +166,7 @@ export default function LoginPage() {
             <div className="relative my-8">
               <div className="absolute inset-0 flex items-center"><Separator className="w-full" /></div>
               <div className="relative flex justify-center text-[8px] uppercase font-black">
-                <span className="bg-card px-4 text-muted-foreground tracking-[0.4em]">Biometric / Social</span>
+                <span className="bg-card px-4 text-muted-foreground tracking-[0.4em]">Social Authentication</span>
               </div>
             </div>
 
@@ -208,14 +182,14 @@ export default function LoginPage() {
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
               </svg>
-              Owner Google Access
+              Continue with Google
             </Button>
 
             <button 
               onClick={() => setIsLogin(!isLogin)}
               className="w-full mt-8 text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-all text-center"
             >
-              {isLogin ? "Lost master key? Recover here" : "Return to security check"}
+              {isLogin ? "Don't have an account? Sign up here" : "Already a member? Sign in instead"}
             </button>
           </CardContent>
         </Card>
