@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -30,7 +29,7 @@ export default function LoadingSpinner() {
                <img 
                 src={settings.logoUrl} 
                 alt="Loading..." 
-                className="w-full h-full object-contain drop-shadow-2xl animate-pulse"
+                className="w-full h-full object-contain drop-shadow-2xl animate-pulse logo-glow"
                 // @ts-ignore
                 fetchPriority="high"
                 loading="eager"

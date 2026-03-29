@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -81,7 +80,7 @@ export default function Navbar() {
               <img 
                 src={settings.logoUrl} 
                 alt={settings.storeName || "Dhaka Windows"} 
-                className="w-full h-auto object-contain object-left max-h-[60px] md:max-h-[75px]"
+                className="w-full h-auto object-contain object-left max-h-[60px] md:max-h-[75px] logo-glow"
                 // @ts-ignore
                 fetchPriority="high"
               />

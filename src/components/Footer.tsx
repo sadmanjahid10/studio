@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -49,7 +48,7 @@ export default function Footer() {
                   <img 
                     src={settings.logoUrl} 
                     alt={settings.storeName || "Dhaka Windows"} 
-                    className="w-full h-auto object-contain object-left"
+                    className="w-full h-auto object-contain object-left logo-glow"
                     style={{ maxWidth: 'var(--logo-width, 180px)' }}
                   />
                 ) : (
