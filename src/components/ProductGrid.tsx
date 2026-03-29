@@ -104,8 +104,8 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
         <div className="bg-muted/30 p-8 rounded-[2.5rem] border border-dashed border-border mb-6">
           <SearchX className="w-16 h-16 text-muted-foreground/20" />
         </div>
-        <h3 className="text-xl font-black uppercase tracking-tight text-foreground">No matches in this category</h3>
-        <p className="text-muted-foreground text-xs font-bold mt-2 max-w-xs mx-auto uppercase tracking-widest opacity-60">Try exploring other premium hardware</p>
+        <h3 className="text-xl font-black uppercase tracking-[0.2em] text-foreground opacity-80">No matches found</h3>
+        <p className="text-muted-foreground text-[10px] font-bold mt-2 max-w-xs mx-auto uppercase tracking-[0.3em] opacity-60">Try exploring other segments</p>
       </div>
     );
   }
@@ -123,16 +123,16 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                <span className="text-[10px] uppercase font-black tracking-widest opacity-20">No Visuals Available</span>
+                <span className="text-[10px] uppercase font-black tracking-[0.4em] opacity-20">No Visuals</span>
               </div>
             )}
             
             <div className="absolute top-3 left-3 flex flex-col gap-2 z-10">
-              <Badge className="bg-white/90 dark:bg-black/90 backdrop-blur-md text-slate-900 dark:text-white text-[8px] md:text-[9px] font-black py-1 px-3 border-none shadow-sm rounded-full w-fit uppercase tracking-widest">
+              <Badge className="bg-white/90 dark:bg-black/90 backdrop-blur-md text-slate-900 dark:text-white text-[8px] md:text-[9px] font-black py-1 px-3 border-none shadow-sm rounded-full w-fit uppercase tracking-[0.2em]">
                 {product.category}
               </Badge>
               {product.isFlashSale && (
-                <Badge className="bg-amber-500 text-white text-[8px] md:text-[9px] font-black py-1 px-3 border-none shadow-lg shadow-amber-500/30 rounded-full w-fit animate-pulse uppercase tracking-widest">
+                <Badge className="bg-amber-500 text-white text-[8px] md:text-[9px] font-black py-1 px-3 border-none shadow-lg shadow-amber-500/30 rounded-full w-fit animate-pulse uppercase tracking-[0.2em]">
                   <Zap className="w-2.5 h-2.5 mr-1 fill-current" /> Flash
                 </Badge>
               )}
@@ -148,19 +148,19 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
             
             {product.stockStatus === 'Out of Stock' && (
               <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px] flex items-center justify-center z-20">
-                <Badge variant="destructive" className="font-black uppercase text-[10px] md:text-xs tracking-[0.2em] px-4 md:px-6 py-2 rounded-full shadow-2xl">Sold Out</Badge>
+                <Badge variant="destructive" className="font-black uppercase text-[10px] md:text-xs tracking-[0.3em] px-4 md:px-6 py-2 rounded-full shadow-2xl">Sold Out</Badge>
               </div>
             )}
           </Link>
 
           <CardContent className="p-4 md:p-8 flex flex-col flex-1 relative bg-card/50">
             <Link href={`/products/${product.id}`} className="block mb-4">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-[8px] md:text-[9px] font-black text-primary px-2.5 py-1 bg-primary/5 rounded-lg uppercase tracking-[0.2em] border border-primary/10">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-[8px] md:text-[9px] font-black text-primary px-3 py-1.5 bg-primary/5 rounded-lg uppercase tracking-[0.25em] border border-primary/10">
                   {product.category}
                 </span>
                 {product.subCategory && (
-                  <span className="text-[8px] md:text-[9px] font-black text-muted-foreground px-2.5 py-1 bg-muted/50 rounded-lg uppercase tracking-[0.2em] border border-border/50">
+                  <span className="text-[8px] md:text-[9px] font-black text-muted-foreground px-3 py-1.5 bg-muted/50 rounded-lg uppercase tracking-[0.25em] border border-border/50">
                     {product.subCategory}
                   </span>
                 )}
@@ -183,7 +183,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3">
                 <Button 
                   variant="outline"
-                  className="h-10 md:h-14 border-border/60 rounded-xl md:rounded-2xl font-black uppercase tracking-widest text-[9px] md:text-[10px] hover:bg-muted transition-all flex items-center justify-center gap-2 px-4 shadow-sm"
+                  className="h-10 md:h-14 border-border/60 rounded-xl md:rounded-2xl font-black uppercase tracking-[0.25em] text-[9px] md:text-[10px] hover:bg-muted transition-all flex items-center justify-center gap-2 px-4 shadow-sm"
                   disabled={product.stockStatus === 'Out of Stock'}
                   onClick={(e) => handleAddToCart(e, product)}
                 >
@@ -191,7 +191,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
                   <span className="hidden xs:inline">Add</span>
                 </Button>
                 <Button 
-                  className={`h-10 md:h-14 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20' : 'bg-slate-900 dark:bg-primary shadow-primary/20'} text-white rounded-xl md:rounded-2xl font-black uppercase tracking-widest text-[9px] md:text-[10px] transition-all flex items-center justify-center gap-2 shadow-xl px-4`}
+                  className={`h-10 md:h-14 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20' : 'bg-slate-900 dark:bg-primary shadow-primary/20'} text-white rounded-xl md:rounded-2xl font-black uppercase tracking-[0.25em] text-[9px] md:text-[10px] transition-all flex items-center justify-center gap-2 shadow-xl px-4`}
                   disabled={product.stockStatus === 'Out of Stock'}
                   onClick={(e) => handleBuyNow(e, product)}
                 >
