@@ -139,8 +139,8 @@ const translations: Record<Language, Record<string, string>> = {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Use 'bn' as the default language to match the server-rendered HTML
-  const [language, setLanguage] = useState<Language>('bn');
+  // Use 'en' as the default language
+  const [language, setLanguage] = useState<Language>('en');
 
   useEffect(() => {
     const savedLang = localStorage.getItem('dhaka-windows-lang') as Language;

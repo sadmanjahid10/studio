@@ -66,8 +66,8 @@ export default function Navbar() {
     router.push(`/?${createQueryString('search', '')}`, { scroll: false });
   };
 
-  // To avoid hydration mismatch, use server default (BN) during first pass
-  const safeSearchPlaceholder = mounted ? t('nav.searchPlaceholder') : 'পছন্দের গ্যাজেট খুঁজুন...';
+  // To avoid hydration mismatch, use server default (EN) during first pass
+  const safeSearchPlaceholder = mounted ? t('nav.searchPlaceholder') : 'Search premium gadgets...';
 
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
