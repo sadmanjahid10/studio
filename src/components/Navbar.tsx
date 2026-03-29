@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import CartDrawer from './CartDrawer';
-import { useFirestore, useDoc, useMemoFirebase, useUser } from '@/firebase';
+import { useFirestore, useDoc, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { useTheme } from './ThemeProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -68,7 +68,7 @@ export default function Navbar() {
       <div className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-4">
         {/* Logo Section - Left Aligned & Stable */}
         <div 
-          className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden"
+          className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden py-2"
           suppressHydrationWarning
         >
           <Link href="/" className="flex items-center w-full">
