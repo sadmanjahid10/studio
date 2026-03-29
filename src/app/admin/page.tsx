@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -63,6 +64,7 @@ import {
 import { collection, doc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import { createSteadfastOrder } from '@/app/actions/courier';
+import { verifyPinAction, authorizeAdminEmailAction, clearAdminSessionAction } from '@/app/actions/auth';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
 const ADMIN_EMAIL = 'dhakawindows@gmail.com';
@@ -88,6 +90,7 @@ export default function AdminPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [loggedUser, setLoggedUser] = useState<LoggedUser | null>(null);
   const [pin, setPin] = useState('');
+  const [isVerifying, setIsVerifying] = useState(false);
   const [activeTab, setActiveTab] = useState('analytics');
   const [isCourierLoading, setIsCourierLoading] = useState<string | null>(null);
   
@@ -100,12 +103,16 @@ export default function AdminPage() {
   // Auto-authorize ONLY if logged in with the specific admin email
   useEffect(() => {
     if (user?.email === ADMIN_EMAIL) {
-      setIsAuthorized(true);
-      setLoggedUser({ 
-        role: 'admin', 
-        permissions: ALL_MODULES.map(m => m.id) 
+      authorizeAdminEmailAction(user.email).then((res) => {
+        if (res.success) {
+          setIsAuthorized(true);
+          setLoggedUser({ 
+            role: 'admin', 
+            permissions: ALL_MODULES.map(m => m.id) 
+          });
+          setActiveTab('analytics');
+        }
       });
-      setActiveTab('analytics');
     }
   }, [user]);
 
@@ -113,10 +120,10 @@ export default function AdminPage() {
   const [orderStatusFilter, setOrderStatusFilter] = useState('all');
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
-  const { data: products, isLoading: productsLoading } = useCollection(productsRef);
+  const { data: products } = useCollection(productsRef);
 
   const bannersRef = useMemoFirebase(() => collection(db, 'banners'), [db]);
-  const { data: banners, isLoading: bannersLoading } = useCollection(bannersRef);
+  const { data: banners } = useCollection(bannersRef);
 
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categories } = useCollection(categoriesRef);
@@ -125,19 +132,19 @@ export default function AdminPage() {
   const { data: subCategories } = useCollection(subCategoriesRef);
 
   const landingPagesRef = useMemoFirebase(() => collection(db, 'landing-pages'), [db]);
-  const { data: landingPages, isLoading: landingPagesLoading } = useCollection(landingPagesRef);
+  const { data: landingPages } = useCollection(landingPagesRef);
 
   const ordersRef = useMemoFirebase(() => collection(db, 'orders'), [db]);
-  const { data: orders, isLoading: ordersLoading } = useCollection(ordersRef);
+  const { data: orders } = useCollection(ordersRef);
 
   const moderatorsRef = useMemoFirebase(() => collection(db, 'moderators'), [db]);
-  const { data: moderators, isLoading: moderatorsLoading } = useCollection(moderatorsRef);
+  const { data: moderators } = useCollection(moderatorsRef);
 
   const paymentsRef = useMemoFirebase(() => collection(db, 'payment-methods'), [db]);
-  const { data: paymentMethods, isLoading: paymentsLoading } = useCollection(paymentsRef);
+  const { data: paymentMethods } = useCollection(paymentsRef);
 
   const brandsRef = useMemoFirebase(() => collection(db, 'brands'), [db]);
-  const { data: brands, isLoading: brandsLoading } = useCollection(brandsRef);
+  const { data: brands } = useCollection(brandsRef);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -271,8 +278,7 @@ export default function AdminPage() {
     phone: '',
     email: '',
     address: '',
-    deliveryCharge: 120,
-    adminPin: '1234'
+    deliveryCharge: 120
   });
 
   const [popupData, setPopupData] = useState({
@@ -295,8 +301,7 @@ export default function AdminPage() {
         phone: settings.phone || '',
         email: settings.email || '',
         address: settings.address || '',
-        deliveryCharge: settings.deliveryCharge || 120,
-        adminPin: settings.adminPin || '1234'
+        deliveryCharge: settings.deliveryCharge || 120
       });
     }
   }, [settings]);
@@ -312,32 +317,33 @@ export default function AdminPage() {
     }
   }, [popupSettings]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  /**
+   * Handles PIN login securely via Server Action
+   */
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const isAdmin = pin === siteSettings.adminPin;
-    const moderator = moderators?.find(m => m.pin === pin);
+    if (!pin || pin.length < 4) return;
 
-    if (isAdmin) {
-      setIsAuthorized(true);
-      setLoggedUser({ 
-        role: 'admin', 
-        permissions: ALL_MODULES.map(m => m.id) 
-      });
-      setActiveTab('analytics');
-      toast({ title: "Authorized", description: "Super Admin PIN Verification Successful." });
-    } else if (moderator) {
-      setIsAuthorized(true);
-      const perms = moderator.permissions || ['inventory', 'orders'];
-      setLoggedUser({ 
-        role: 'moderator', 
-        name: moderator.name,
-        permissions: perms
-      });
-      setActiveTab(perms[0] || 'inventory');
-      toast({ title: `Welcome, ${moderator.name}`, description: "Moderator Access granted." });
-    } else {
-      toast({ variant: "destructive", title: "Denied", description: "Invalid PIN." });
-      setPin('');
+    setIsVerifying(true);
+    try {
+      const result = await verifyPinAction(pin);
+      if (result.success) {
+        setIsAuthorized(true);
+        setLoggedUser({ 
+          role: result.role as UserRole, 
+          name: result.name,
+          permissions: result.permissions 
+        });
+        setActiveTab(result.permissions[0] || 'analytics');
+        toast({ title: "Authorized", description: "Secure Session Established." });
+      } else {
+        toast({ variant: "destructive", title: "Denied", description: result.message });
+        setPin('');
+      }
+    } catch (err) {
+      toast({ variant: "destructive", title: "Error", description: "Verification system failure." });
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -468,8 +474,9 @@ export default function AdminPage() {
   });
 
   const handleLogout = async () => {
-    if (user?.email === ADMIN_EMAIL) {
-      await signOut(auth);
+    await clearAdminSessionAction(); // Clear server session
+    if (user) {
+      await signOut(auth); // Sign out from Firebase if needed
     }
     setIsAuthorized(false);
     setLoggedUser(null);
@@ -495,9 +502,12 @@ export default function AdminPage() {
                 className="w-full text-center text-4xl font-black tracking-[1em] h-20 rounded-2xl bg-muted/50 border-none outline-none focus:ring-2 focus:ring-primary/20" 
                 value={pin} 
                 onChange={(e) => setPin(e.target.value)} 
+                disabled={isVerifying}
                 autoFocus 
               />
-              <Button type="submit" className="w-full h-16 font-black rounded-2xl uppercase tracking-widest text-sm shadow-xl shadow-primary/20">Verify Access</Button>
+              <Button type="submit" disabled={isVerifying || pin.length < 4} className="w-full h-16 font-black rounded-2xl uppercase tracking-widest text-sm shadow-xl shadow-primary/20">
+                {isVerifying ? <Loader2 className="animate-spin" /> : "Verify Access"}
+              </Button>
             </form>
 
             <div className="relative">

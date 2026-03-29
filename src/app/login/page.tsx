@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -8,8 +9,7 @@ import {
   createUserWithEmailAndPassword, 
   updateProfile,
   signInWithPopup,
-  GoogleAuthProvider,
-  signOut
+  GoogleAuthProvider
 } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Mail, Lock, User, ArrowRight, ShieldCheck, Zap, ShoppingBag } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { authorizeAdminEmailAction } from '@/app/actions/auth';
 
 const ADMIN_EMAIL = 'dhakawindows@gmail.com';
 
@@ -36,7 +37,10 @@ export default function LoginPage() {
   useEffect(() => {
     if (user) {
       if (user.email === ADMIN_EMAIL) {
-        router.push('/admin');
+        // For admin email, also set server-side session cookie
+        authorizeAdminEmailAction(user.email).then(() => {
+          router.push('/admin');
+        });
       } else {
         router.push('/account');
       }
