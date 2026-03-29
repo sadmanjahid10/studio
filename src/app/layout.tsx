@@ -15,6 +15,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import MessengerButton from "@/components/MessengerButton";
 import VisitorTracker from "@/components/VisitorTracker";
 import PopupAd from "@/components/PopupAd";
+import LanguagePopup from "@/components/LanguagePopup";
 import { Suspense } from "react";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -84,6 +85,7 @@ export default function RootLayout({
               <CartProvider>
                 <VisitorTracker />
                 <PopupAd />
+                <LanguagePopup />
                 <DynamicThemeListener />
                 <Suspense fallback={<div className="h-16 border-b border-border bg-background/80 backdrop-blur-xl animate-pulse" />}>
                   <Navbar />
