@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -111,17 +110,19 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
           <div className="space-y-20 pb-20">
             {categoriesData?.map((cat) => (
               <section key={cat.id} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <div className="flex items-end justify-between border-b border-border pb-6">
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70">Hardware Category</p>
-                    <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-primary/80">
-                      {cat.name}
-                    </h2>
+                <div className="flex items-end justify-between border-b border-border pb-8">
+                  <div className="space-y-3">
+                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70 ml-1">Hardware Category</p>
+                    <div className="inline-flex px-6 py-3 bg-primary/5 border border-primary/10 rounded-[1.25rem] shadow-sm">
+                      <h2 className="text-xl md:text-3xl font-black uppercase tracking-tight text-primary">
+                        {cat.name}
+                      </h2>
+                    </div>
                   </div>
                   <Button 
                     variant="ghost" 
                     onClick={() => handleCategoryChange(cat.name)}
-                    className="font-black uppercase text-[10px] tracking-widest text-primary hover:bg-primary/5 rounded-xl gap-2 h-10 group"
+                    className="font-black uppercase text-[10px] tracking-widest text-primary hover:bg-primary/5 rounded-xl gap-2 h-10 group mb-1"
                   >
                     See All <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </Button>
@@ -134,17 +135,19 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
           /* FILTERED VIEW: Show everything for selected category */
           <div className="space-y-8 pb-20">
             <div className="flex flex-col gap-6">
-              <div className="flex items-end justify-between border-b border-border pb-6">
-                <div className="space-y-1">
-                  <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70">Browsing Category</p>
-                  <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-primary/80">
-                    {activeCategory}
-                  </h2>
+              <div className="flex items-end justify-between border-b border-border pb-8">
+                <div className="space-y-3">
+                  <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70 ml-1">Browsing Category</p>
+                  <div className="inline-flex px-8 py-4 bg-primary/5 border border-primary/10 rounded-[1.5rem] shadow-sm">
+                    <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-primary">
+                      {activeCategory}
+                    </h2>
+                  </div>
                 </div>
                 <Button 
                   variant="outline" 
                   onClick={() => handleCategoryChange('All')}
-                  className="font-black uppercase text-[10px] tracking-widest border-border rounded-xl h-10"
+                  className="font-black uppercase text-[10px] tracking-widest border-border rounded-xl h-10 mb-1"
                 >
                   Back to All
                 </Button>
