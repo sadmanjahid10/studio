@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import ProductGrid from '@/components/ProductGrid';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LayoutGrid, Package, Zap, ArrowRight, ChevronRight } from 'lucide-react';
+import { LayoutGrid, Package, Zap, ChevronRight } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
@@ -50,11 +50,11 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
   };
 
   return (
-    <div className="flex flex-col gap-8 md:gap-16">
+    <div className="flex flex-col gap-12 md:gap-20">
       {/* Flash Sale Section - Always on top when in 'All' view */}
       {flashSaleProducts.length > 0 && activeCategory === 'All' && (
-        <div className="bg-amber-500/5 py-12 -mx-4 px-4 md:py-16 border-y border-amber-500/10 mb-4">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 container mx-auto">
+        <div className="bg-amber-500/5 py-12 -mx-4 px-4 md:py-16 border-y border-amber-500/10 mb-4 rounded-[2.5rem] md:rounded-[4rem]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 container mx-auto px-4">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500 text-white text-[10px] font-black rounded-full uppercase tracking-widest mb-2 animate-pulse">
                 <Zap className="w-3.5 h-3.5 fill-current" /> LIMITED TIME OFFER
@@ -64,7 +64,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
               </h2>
             </div>
           </div>
-          <div className="container mx-auto">
+          <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
               {flashSaleProducts.slice(0, 4).map((product) => (
                 <ProductGrid key={product.id} category={product.category} limitToId={product.id} />
@@ -107,9 +107,9 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
       <div className="container mx-auto">
         {activeCategory === 'All' ? (
           /* HOMEPAGE VIEW: Categorized Sections */
-          <div className="space-y-20 pb-20">
+          <div className="space-y-24 pb-20">
             {categoriesData?.map((cat) => (
-              <section key={cat.id} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <section key={cat.id} className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700 p-6 md:p-10 bg-card/30 rounded-[2.5rem] border border-border/50 shadow-sm">
                 <div className="flex items-end justify-between border-b border-border pb-8">
                   <div className="space-y-3">
                     <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70 ml-1">Hardware Category</p>
@@ -133,7 +133,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
           </div>
         ) : (
           /* FILTERED VIEW: Show everything for selected category */
-          <div className="space-y-8 pb-20">
+          <div className="space-y-10 pb-20">
             <div className="flex flex-col gap-6">
               <div className="flex items-end justify-between border-b border-border pb-8">
                 <div className="space-y-3">

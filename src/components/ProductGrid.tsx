@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -28,8 +27,8 @@ function ProductSkeleton() {
         <Card key={i} className="rounded-xl md:rounded-2xl overflow-hidden border-border">
           <Skeleton className="aspect-square w-full" />
           <CardContent className="p-3 md:p-5 space-y-3">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-1/2" />
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3 w-20" />
             <div className="flex gap-2">
               <Skeleton className="h-8 md:h-11 flex-1 rounded-xl" />
               <Skeleton className="h-8 md:h-11 flex-1 rounded-xl" />
@@ -130,11 +129,11 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
             )}
             
             <div className="absolute top-2 left-2 md:top-3 md:left-3 flex flex-col gap-2">
-              <Badge className="bg-background/90 backdrop-blur-md text-foreground text-[8px] md:text-[10px] font-bold py-0.5 px-2 md:py-1 md:px-3 border-border shadow-sm rounded-full w-fit">
+              <Badge className="bg-primary text-white text-[8px] md:text-[10px] font-black py-1 px-3 border-none shadow-md rounded-full w-fit">
                 {product.category}
               </Badge>
               {product.isFlashSale && (
-                <Badge className="bg-amber-500 text-white text-[8px] md:text-[10px] font-black py-0.5 px-2 md:py-1 md:px-3 border-none shadow-lg shadow-amber-500/20 rounded-full w-fit animate-pulse">
+                <Badge className="bg-amber-500 text-white text-[8px] md:text-[10px] font-black py-1 px-3 border-none shadow-lg shadow-amber-500/20 rounded-full w-fit animate-pulse">
                   <Zap className="w-2.5 h-2.5 mr-1 fill-current" /> FLASH
                 </Badge>
               )}
@@ -157,15 +156,22 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
 
           <CardContent className="p-3 md:p-5 flex flex-col flex-1">
             <Link href={`/products/${product.id}`} className="block mb-1 md:mb-2">
-              <h3 className="text-xs md:text-base font-bold text-foreground line-clamp-1 mb-0.5 md:mb-1 group-hover:text-primary transition-colors uppercase tracking-tight">
+              <h3 className="text-xs md:text-base font-bold text-foreground line-clamp-1 mb-1 group-hover:text-primary transition-colors uppercase tracking-tight">
                 {product.name}
               </h3>
-              <p className="text-muted-foreground text-[8px] md:text-[10px] font-bold uppercase tracking-widest mb-2 md:mb-3">
-                {product.category} {product.subCategory && `• ${product.subCategory}`}
-              </p>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[8px] md:text-[9px] font-black text-primary/80 bg-primary/5 px-2 py-0.5 rounded-full uppercase tracking-widest border border-primary/10">
+                  {product.category}
+                </span>
+                {product.subCategory && (
+                  <span className="text-[8px] md:text-[9px] font-black text-muted-foreground bg-muted px-2 py-0.5 rounded-full uppercase tracking-widest border border-border">
+                    {product.subCategory}
+                  </span>
+                )}
+              </div>
             </Link>
             
-            <div className="mt-auto space-y-3 md:space-y-4">
+            <div className="mt-auto space-y-3 md:space-y-4 pt-3">
               <div className="flex flex-col">
                 <div className="flex items-baseline gap-1 md:gap-2">
                   <p className="text-sm md:text-xl font-black text-foreground tracking-tight">৳ {product.price.toLocaleString()}</p>
