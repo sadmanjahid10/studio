@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -60,6 +61,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 export default function AdminPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [pin, setPin] = useState('');
+  const [activeTab, setActiveTab] = useState('analytics');
   const [isCourierLoading, setIsCourierLoading] = useState<string | null>(null);
   const { toast } = useToast();
   const db = useFirestore();
@@ -148,7 +150,6 @@ export default function AdminPage() {
     });
   };
 
-  // Helper to remove white backgrounds from logos
   const removeBackground = async (dataUrl: string): Promise<string> => {
     return new Promise((resolve) => {
       const img = new Image();
@@ -162,18 +163,16 @@ export default function AdminPage() {
         ctx.drawImage(img, 0, 0);
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const data = imageData.data;
-        // Scan each pixel
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i];
           const g = data[i + 1];
           const b = data[i + 2];
-          // If pixel is very close to white (threshold 245)
           if (r > 245 && g > 245 && b > 245) {
-            data[i + 3] = 0; // Make transparent
+            data[i + 3] = 0;
           }
         }
         ctx.putImageData(imageData, 0, 0);
-        resolve(canvas.toDataURL('image/png')); // Export as PNG for transparency
+        resolve(canvas.toDataURL('image/png'));
       };
     });
   };
@@ -281,7 +280,6 @@ export default function AdminPage() {
       toast({ title: "Optimizing...", description: "Processing high-quality visuals." });
       let compressed = await compressImage(file, target === 'popup' || target === 'landing' ? 1200 : 800);
       
-      // Auto-remove background for logo/favicon
       if (target === 'logo' || target === 'favicon') {
         toast({ title: "Refining...", description: "Removing background for transparency." });
         compressed = await removeBackground(compressed);
@@ -423,7 +421,17 @@ export default function AdminPage() {
     );
   }
 
-  const tabClass = "flex items-center gap-2 px-6 h-full font-black text-[10px] uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-xl transition-all";
+  const TabIcon = ({ value }: { value: string }) => {
+    switch (value) {
+      case 'analytics': return <BarChart3 className="w-4 h-4" />;
+      case 'inventory': return <Package className="w-4 h-4" />;
+      case 'orders': return <ShoppingBag className="w-4 h-4" />;
+      case 'landing': return <Layout className="w-4 h-4" />;
+      case 'branding': return <SettingsIcon className="w-4 h-4" />;
+      case 'moderators': return <Users className="w-4 h-4" />;
+      default: return <LayoutDashboard className="w-4 h-4" />;
+    }
+  };
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-7xl">
@@ -442,15 +450,41 @@ export default function AdminPage() {
         </Button>
       </div>
 
-      <Tabs defaultValue="analytics" className="space-y-8">
-        <TabsList className="bg-card border border-border p-1.5 rounded-2xl h-16 shadow-sm overflow-x-auto no-scrollbar w-full justify-start md:justify-center">
-          <TabsTrigger value="analytics" className={tabClass}><BarChart3 className="w-4 h-4" /> Stats</TabsTrigger>
-          <TabsTrigger value="inventory" className={tabClass}><Package className="w-4 h-4" /> Products</TabsTrigger>
-          <TabsTrigger value="orders" className={tabClass}><ShoppingBag className="w-4 h-4" /> Orders</TabsTrigger>
-          <TabsTrigger value="landing" className={tabClass}><Layout className="w-4 h-4" /> Landing Pages</TabsTrigger>
-          <TabsTrigger value="branding" className={tabClass}><SettingsIcon className="w-4 h-4" /> Branding</TabsTrigger>
-          <TabsTrigger value="moderators" className={tabClass}><Users className="w-4 h-4" /> Team</TabsTrigger>
-        </TabsList>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
+        <div className="flex justify-center mb-10">
+          <div className="w-full max-w-sm">
+            <Select value={activeTab} onValueChange={setActiveTab}>
+              <SelectTrigger className="h-16 rounded-[1.5rem] bg-card border-border font-black uppercase text-[11px] tracking-widest px-8 shadow-md hover:border-primary/30 transition-all focus:ring-2 focus:ring-primary/10">
+                <div className="flex items-center gap-4">
+                  <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                    <TabIcon value={activeTab} />
+                  </div>
+                  <SelectValue placeholder="Select Module" />
+                </div>
+              </SelectTrigger>
+              <SelectContent className="rounded-2xl border-border p-2">
+                <SelectItem value="analytics" className="rounded-xl font-bold uppercase text-[10px] tracking-widest py-4 cursor-pointer focus:bg-primary/5 focus:text-primary">
+                  <div className="flex items-center gap-3"><BarChart3 className="w-4 h-4" /> Stats & Traffic</div>
+                </SelectItem>
+                <SelectItem value="inventory" className="rounded-xl font-bold uppercase text-[10px] tracking-widest py-4 cursor-pointer focus:bg-primary/5 focus:text-primary">
+                  <div className="flex items-center gap-3"><Package className="w-4 h-4" /> Product Inventory</div>
+                </SelectItem>
+                <SelectItem value="orders" className="rounded-xl font-bold uppercase text-[10px] tracking-widest py-4 cursor-pointer focus:bg-primary/5 focus:text-primary">
+                  <div className="flex items-center gap-3"><ShoppingBag className="w-4 h-4" /> Order Fulfillment</div>
+                </SelectItem>
+                <SelectItem value="landing" className="rounded-xl font-bold uppercase text-[10px] tracking-widest py-4 cursor-pointer focus:bg-primary/5 focus:text-primary">
+                  <div className="flex items-center gap-3"><Layout className="w-4 h-4" /> Campaign Pages</div>
+                </SelectItem>
+                <SelectItem value="branding" className="rounded-xl font-bold uppercase text-[10px] tracking-widest py-4 cursor-pointer focus:bg-primary/5 focus:text-primary">
+                  <div className="flex items-center gap-3"><SettingsIcon className="w-4 h-4" /> Store Branding</div>
+                </SelectItem>
+                <SelectItem value="moderators" className="rounded-xl font-bold uppercase text-[10px] tracking-widest py-4 cursor-pointer focus:bg-primary/5 focus:text-primary">
+                  <div className="flex items-center gap-3"><Users className="w-4 h-4" /> Team Management</div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
 
         <TabsContent value="analytics" className="animate-in fade-in duration-500">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
