@@ -127,7 +127,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
             )}
             
             <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-              <Badge className="bg-white/90 dark:bg-black/90 backdrop-blur-md text-slate-900 dark:text-white text-[8px] font-black py-1 px-3 border-none shadow-sm rounded-full w-fit uppercase tracking-widest">
+              <Badge className="bg-primary text-white text-[8px] font-black py-1.5 px-3 border-none shadow-lg rounded-full w-fit uppercase tracking-widest">
                 {product.category}
               </Badge>
               {product.isFlashSale && (

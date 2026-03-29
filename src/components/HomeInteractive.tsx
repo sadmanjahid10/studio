@@ -7,12 +7,57 @@ import { LayoutGrid, Package, Zap, ChevronRight, Layers } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface HomeInteractiveProps {
   initialCategory: string;
   initialSubCategory: string;
   initialSearch: string;
 }
+
+// Premium color schemes for rotating category sections
+const sectionColors = [
+  { 
+    bg: 'bg-blue-500/5', 
+    border: 'border-blue-500/20', 
+    text: 'text-blue-600', 
+    accent: 'bg-blue-500', 
+    iconBg: 'bg-blue-500/10',
+    btn: 'border-blue-500/30 text-blue-600 hover:bg-blue-600 hover:text-white'
+  },
+  { 
+    bg: 'bg-emerald-500/5', 
+    border: 'border-emerald-500/20', 
+    text: 'text-emerald-600', 
+    accent: 'bg-emerald-500', 
+    iconBg: 'bg-emerald-500/10',
+    btn: 'border-emerald-500/30 text-emerald-600 hover:bg-emerald-600 hover:text-white'
+  },
+  { 
+    bg: 'bg-amber-500/5', 
+    border: 'border-amber-500/20', 
+    text: 'text-amber-600', 
+    accent: 'bg-amber-500', 
+    iconBg: 'bg-amber-500/10',
+    btn: 'border-amber-500/30 text-amber-600 hover:bg-amber-600 hover:text-white'
+  },
+  { 
+    bg: 'bg-purple-500/5', 
+    border: 'border-purple-500/20', 
+    text: 'text-purple-600', 
+    accent: 'bg-purple-500', 
+    iconBg: 'bg-purple-500/10',
+    btn: 'border-purple-500/30 text-purple-600 hover:bg-purple-600 hover:text-white'
+  },
+  { 
+    bg: 'bg-rose-500/5', 
+    border: 'border-rose-500/20', 
+    text: 'text-rose-600', 
+    accent: 'bg-rose-500', 
+    iconBg: 'bg-rose-500/10',
+    btn: 'border-rose-500/30 text-rose-600 hover:bg-rose-600 hover:text-white'
+  },
+];
 
 export default function HomeInteractive({ initialCategory, initialSubCategory, initialSearch }: HomeInteractiveProps) {
   const [activeCategory, setActiveCategory] = useState(initialCategory);
@@ -119,38 +164,56 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
         {activeCategory === 'All' ? (
           /* HOMEPAGE VIEW: Balanced Categorized Blocks */
           <div className="space-y-16 md:space-y-24 pb-20">
-            {categoriesData?.map((cat) => (
-              <section key={cat.id} className="animate-in fade-in slide-in-from-bottom-4 duration-1000">
-                <div className="p-6 md:p-10 bg-card rounded-[2rem] md:rounded-[3rem] border border-border/60 shadow-xl shadow-primary/[0.02] relative overflow-hidden group">
-                  <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-primary/[0.02] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-                  
-                  <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-border/40 pb-6 mb-8 gap-6 relative z-10">
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <span className="h-0.5 w-8 bg-primary rounded-full"></span>
-                        <p className="text-[8px] md:text-[9px] font-black text-primary/60 uppercase tracking-[0.4em]">Inventory</p>
+            {categoriesData?.map((cat, i) => {
+              const color = sectionColors[i % sectionColors.length];
+              return (
+                <section key={cat.id} className="animate-in fade-in slide-in-from-bottom-4 duration-1000">
+                  <div className={cn(
+                    "p-6 md:p-10 rounded-[2rem] md:rounded-[3rem] border shadow-xl shadow-primary/[0.02] relative overflow-hidden group",
+                    color.bg,
+                    color.border
+                  )}>
+                    {/* Gradient Accent */}
+                    <div className={cn(
+                      "absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700",
+                      "dark:from-white/5"
+                    )}></div>
+                    
+                    <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-black/5 dark:border-white/5 pb-6 mb-8 gap-6 relative z-10">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <span className={cn("h-0.5 w-8 rounded-full", color.accent)}></span>
+                          <p className={cn("text-[8px] md:text-[9px] font-black uppercase tracking-[0.4em]", color.text)}>Collection Archive</p>
+                        </div>
+                        <div className={cn(
+                          "inline-flex px-6 py-3 border rounded-xl md:rounded-2xl shadow-sm backdrop-blur-sm",
+                          "bg-white/80 dark:bg-black/40",
+                          color.border
+                        )}>
+                          <h2 className={cn("text-xl md:text-3xl font-black uppercase tracking-tight", color.text)}>
+                            {cat.name}
+                          </h2>
+                        </div>
                       </div>
-                      <div className="inline-flex px-6 py-3 bg-primary/5 border border-primary/10 rounded-xl md:rounded-2xl shadow-sm backdrop-blur-sm">
-                        <h2 className="text-xl md:text-3xl font-black uppercase tracking-tight text-slate-900 dark:text-foreground">
-                          {cat.name}
-                        </h2>
-                      </div>
+                      <Button 
+                        variant="outline" 
+                        onClick={() => handleCategoryChange(cat.name)}
+                        className={cn(
+                          "font-black uppercase text-[9px] tracking-[0.2em] rounded-xl gap-2.5 h-12 px-8 transition-all group shadow-md bg-white dark:bg-card",
+                          color.btn
+                        )}
+                      >
+                        Explore All <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                      </Button>
                     </div>
-                    <Button 
-                      variant="outline" 
-                      onClick={() => handleCategoryChange(cat.name)}
-                      className="font-black uppercase text-[9px] tracking-[0.2em] text-primary border-primary/20 hover:bg-primary hover:text-white rounded-xl gap-2.5 h-12 px-8 transition-all group shadow-md"
-                    >
-                      Explore All <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </Button>
+                    
+                    <div className="relative z-10">
+                      <ProductGrid category={cat.name} maxItems={4} />
+                    </div>
                   </div>
-                  
-                  <div className="relative z-10">
-                    <ProductGrid category={cat.name} maxItems={4} />
-                  </div>
-                </div>
-              </section>
-            ))}
+                </section>
+              );
+            })}
           </div>
         ) : (
           /* FILTERED VIEW */
@@ -160,7 +223,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <span className="h-0.5 w-8 bg-primary rounded-full"></span>
-                    <p className="text-[8px] md:text-[9px] font-black text-primary/60 uppercase tracking-[0.4em]">Collection Archive</p>
+                    <p className="text-[8px] md:text-[9px] font-black text-primary/60 uppercase tracking-[0.4em]">Inventory</p>
                   </div>
                   <div className="inline-flex px-8 py-4 bg-primary/5 border-2 border-primary/10 rounded-2xl shadow-sm">
                     <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-primary">
