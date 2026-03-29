@@ -41,11 +41,13 @@ export default function LoginPage() {
   // Watch for the specific admin email and authorize automatically
   useEffect(() => {
     if (user && user.email === ADMIN_EMAIL) {
-      authorizeAdminEmailAction(user.email).then(() => {
-        toast({ title: "Admin Recognized", description: "Loading dashboard..." });
-        setTimeout(() => {
-          window.location.href = '/admin';
-        }, 1000);
+      authorizeAdminEmailAction(user.email).then((res) => {
+        if (res.success) {
+          toast({ title: "Admin Recognized", description: "Loading dashboard..." });
+          setTimeout(() => {
+            window.location.href = '/admin'; // Force full reload to /admin
+          }, 1000);
+        }
       });
     } else if (user) {
       // Normal customer redirect
@@ -64,7 +66,7 @@ export default function LoginPage() {
     try {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, email, password);
-        toast({ title: "Welcome Back!" });
+        // Auth state change will be handled by useEffect
       } else {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(userCredential.user, { displayName: name });
@@ -72,7 +74,7 @@ export default function LoginPage() {
       }
     } catch (error: any) {
       const errorMsg = error.code === 'auth/invalid-credential' 
-        ? "Invalid Email or Password. Check your credentials or use the PIN Login below." 
+        ? "Invalid Email or Password. Try the PIN Login below if you are a Moderator." 
         : error.message;
       toast({ variant: "destructive", title: "Authentication Failed", description: errorMsg });
     } finally {
@@ -101,7 +103,7 @@ export default function LoginPage() {
       const result = await verifyPinAction(pin);
       if (result.success) {
         toast({ title: "Access Granted", description: `Welcome, ${result.role === 'admin' ? 'Super Admin' : result.name}` });
-        // Use window.location.href to force a fresh request with the new cookie
+        // Use window.location.href to ensure the cookie is recognized by middleware
         setTimeout(() => {
           window.location.href = '/admin';
         }, 800);
@@ -193,7 +195,7 @@ export default function LoginPage() {
                 <div className="mt-6 p-4 bg-primary/5 rounded-2xl border border-primary/10 flex items-start gap-3">
                   <AlertCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                   <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">
-                    Access Denied? Use the <span className="text-primary font-black">Moderator PIN Login</span> below if you are the owner or staff.
+                    Admin or Staff? Use the <span className="text-primary font-black">Moderator PIN Login</span> below for dashboard access.
                   </p>
                 </div>
 
