@@ -62,6 +62,11 @@ const translations: Record<Language, Record<string, string>> = {
     'cart.checkout': 'Proceed to Secure Checkout',
     'cart.items': 'Items',
     
+    'checkout.success.title': 'Order Successful!',
+    'checkout.success.subtitle': 'Confirmation Received',
+    'checkout.whatsappConfirm': 'Confirm via WhatsApp',
+    'checkout.backHome': 'Back to Home',
+    
     'footer.description': 'Experience the future of tech with Dhaka Windows. Your premier destination for high-performance gadgets.',
     'footer.categories': 'Categories',
     'footer.company': 'Company',
@@ -122,6 +127,11 @@ const translations: Record<Language, Record<string, string>> = {
     'cart.total': 'মোট মূল্য',
     'cart.checkout': 'অর্ডার কনফার্ম করুন',
     'cart.items': 'টি পণ্য',
+
+    'checkout.success.title': 'অর্ডার সফল হয়েছে!',
+    'checkout.success.subtitle': 'আমরা আপনার অর্ডার পেয়েছি',
+    'checkout.whatsappConfirm': 'হোয়াটসঅ্যাপে নিশ্চিত করুন',
+    'checkout.backHome': 'হোমে ফিরে যান',
 
     'footer.description': 'ঢাকা উইন্ডোজের সাথে প্রযুক্তির ভবিষ্যৎ অনুভব করুন। হাই-পারফরম্যান্স গ্যাজেটের জন্য আপনার বিশ্বস্ত ঠিকানা।',
     'footer.categories': 'বিভাগসমূহ',

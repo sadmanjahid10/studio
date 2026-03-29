@@ -27,7 +27,8 @@ import {
   AlertCircle, 
   Package, 
   Zap,
-  ChevronDown
+  ChevronDown,
+  MessageCircle
 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
@@ -38,6 +39,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useLanguage } from '@/components/LanguageContext';
 
 // Bangladesh Districts and their common Upazilas (Simplified list for standard use)
 const BD_GEOGRAPHY: { [key: string]: string[] } = {
@@ -58,11 +60,13 @@ const BD_GEOGRAPHY: { [key: string]: string[] } = {
 export default function CheckoutPage() {
   const { cart, totalPrice, clearCart } = useCart();
   const { toast } = useToast();
+  const { t, language } = useLanguage();
   const router = useRouter();
   const db = useFirestore();
   const { user } = useUser();
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState<any>(null);
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products } = useCollection(productsRef);
@@ -138,8 +142,8 @@ export default function CheckoutPage() {
         phone: formData.phone,
         district: formData.district,
         upazila: formData.upazila,
-        address: formData.address, // House/Road detailed info
-        fullAddress: fullAddress, // Combined for easy reading
+        address: formData.address,
+        fullAddress: fullAddress,
         note: formData.note
       },
       cartItems: cart.map(item => ({
@@ -159,8 +163,26 @@ export default function CheckoutPage() {
     setTimeout(() => {
       setIsProcessing(false);
       setIsSuccess(true);
+      setPlacedOrder(orderData);
       clearCart();
     }, 1500);
+  };
+
+  const handleWhatsAppConfirm = () => {
+    if (!placedOrder) return;
+    const adminPhone = '8801646161530'; // Your number from existing code
+    const itemsList = placedOrder.cartItems.map((i: any) => `- ${i.name} (x${i.quantity})`).join('%0A');
+    
+    const message = `*New Order from Dhaka Windows!*%0A%0A` +
+      `*Order ID:* #${placedOrder.id.slice(0, 8).toUpperCase()}%0A` +
+      `*Customer:* ${placedOrder.customerInfo.name}%0A` +
+      `*Phone:* ${placedOrder.customerInfo.phone}%0A` +
+      `*Total:* ৳${placedOrder.total}%0A` +
+      `*Address:* ${placedOrder.customerInfo.fullAddress}%0A%0A` +
+      `*Items:*%0A${itemsList}%0A%0A` +
+      `_Please confirm my order as soon as possible._`;
+
+    window.open(`https://wa.me/${adminPhone}?text=${message}`, '_blank');
   };
 
   if (isSuccess) {
@@ -173,19 +195,28 @@ export default function CheckoutPage() {
           </div>
         </div>
         <h2 className="text-4xl md:text-5xl font-black text-foreground uppercase tracking-tighter mb-4 text-center">
-          Order Successful! <br className="hidden md:block" />
-          <span className="text-emerald-500">অর্ডার সফল হয়েছে!</span>
+          {t('checkout.success.title')}
         </h2>
         <p className="text-muted-foreground font-bold text-center max-w-lg mb-12 leading-relaxed text-sm md:text-base">
-          Your order has been received. {user ? 'You can track it in your account dashboard.' : 'Our representative will contact you shortly to confirm.'} <br />
-          আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।
+          {t('checkout.success.subtitle')}. {language === 'bn' ? 'আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।' : 'Our representative will contact you shortly to confirm.'}
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
+        
+        <div className="flex flex-col gap-4 w-full max-w-md">
+          {/* WhatsApp Confirmation Button */}
           <Button 
-            onClick={() => router.push(user ? '/account' : '/')}
-            className="flex-1 bg-primary text-primary-foreground hover:opacity-90 font-black h-16 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-2xl"
+            onClick={handleWhatsAppConfirm}
+            className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-black h-16 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-xl flex items-center justify-center gap-3 scale-105"
           >
-            {user ? 'View My Orders' : 'Back to Home'}
+            <MessageCircle className="w-5 h-5 fill-current" />
+            {t('checkout.whatsappConfirm')}
+          </Button>
+
+          <Button 
+            variant="ghost"
+            onClick={() => router.push(user ? '/account' : '/')}
+            className="w-full font-black h-14 rounded-2xl uppercase tracking-widest text-[10px] text-muted-foreground hover:text-primary transition-all"
+          >
+            {user ? 'View My Orders' : t('checkout.backHome')}
           </Button>
         </div>
       </div>
@@ -203,9 +234,9 @@ export default function CheckoutPage() {
       <div className="container mx-auto px-4 py-8 md:py-16">
         <button 
           onClick={() => router.back()}
-          className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-all font-black text-[10px] uppercase tracking-widest mb-10 group"
+          className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-all font-black text-[9px] uppercase tracking-widest mb-10 group"
         >
-          <div className="w-8 h-8 rounded-full border border-border flex items-center justify-center group-hover:border-primary/50 group-hover:bg-primary/5 transition-all">
+          <div className="w-8 h-8 rounded-full border border-border flex items-center justify-center group-hover:border-primary/5 group-hover:bg-primary/5 transition-all">
             <ArrowLeft className="w-4 h-4" />
           </div>
           Go Back / ফিরে যান
