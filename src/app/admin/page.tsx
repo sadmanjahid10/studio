@@ -87,6 +87,7 @@ const ALL_MODULES = [
 ];
 
 export default function AdminPage() {
+  const [isCheckingAuth, setIsCheckingCheckingAuth] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [loggedUser, setLoggedUser] = useState<LoggedUser | null>(null);
   const [activeTab, setActiveTab] = useState('analytics');
@@ -97,33 +98,40 @@ export default function AdminPage() {
   const { toast } = useToast();
   const db = useFirestore();
 
-  // Validate session against Server Session or Firebase user
+  // Robust Auth Check
   useEffect(() => {
-    const checkAuth = async () => {
-      // 1. Check Server Session First (highest priority for PIN login)
-      const session = await getAdminSessionAction();
-      if (session) {
-        setIsAuthorized(true);
-        setLoggedUser(session as LoggedUser);
-        return;
-      }
-
-      // 2. Check Firebase User
-      if (!isUserLoading) {
-        if (user?.email === ADMIN_EMAIL) {
+    const validateAccess = async () => {
+      try {
+        // 1. Check Server Session (PIN login or established email session)
+        const session = await getAdminSessionAction();
+        if (session) {
+          setLoggedUser(session as LoggedUser);
           setIsAuthorized(true);
-          setLoggedUser({ 
-            role: 'admin', 
-            permissions: ALL_MODULES.map(m => m.id) 
-          });
-        } else {
-          // No session and no authorized user, redirect back to login
-          window.location.href = '/login';
+          setIsCheckingCheckingAuth(false);
+          return;
         }
+
+        // 2. Fallback to Firebase User check (only for main admin)
+        if (!isUserLoading) {
+          if (user?.email === ADMIN_EMAIL) {
+            setLoggedUser({ 
+              role: 'admin', 
+              permissions: ALL_MODULES.map(m => m.id) 
+            });
+            setIsAuthorized(true);
+            setIsCheckingCheckingAuth(false);
+          } else if (!user) {
+            // No session and no user, definitively unauthorized
+            window.location.href = '/login';
+          }
+        }
+      } catch (err) {
+        console.error("Auth validation failed:", err);
+        window.location.href = '/login';
       }
     };
 
-    checkAuth();
+    validateAccess();
   }, [user, isUserLoading]);
 
   // Firestore Queries
@@ -154,12 +162,12 @@ export default function AdminPage() {
     window.location.href = '/login';
   };
 
-  if (!isAuthorized || !loggedUser) {
+  if (isCheckingAuth || !isAuthorized || !loggedUser) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
         <LoadingSpinner />
         <p className="mt-8 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground animate-pulse">
-          Authenticating Elite Access...
+          Validating Security Session...
         </p>
       </div>
     );

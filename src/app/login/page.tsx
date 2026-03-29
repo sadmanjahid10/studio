@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Lock, User, ArrowRight, ShieldCheck, Zap, Shield, KeyRound, AlertCircle } from 'lucide-react';
+import { Loader2, Mail, Lock, User, ArrowRight, ShieldCheck, Zap, Shield, KeyRound, AlertCircle, ExternalLink } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { authorizeAdminEmailAction, verifyPinAction } from '@/app/actions/auth';
 
@@ -32,6 +32,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isVerifyingPin, setIsVerifyingPin] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   
   const auth = useAuth();
   const { user } = useUser();
@@ -44,16 +45,17 @@ export default function LoginPage() {
       authorizeAdminEmailAction(user.email).then((res) => {
         if (res.success) {
           toast({ title: "Admin Recognized", description: "Loading dashboard..." });
+          setIsSuccess(true);
           setTimeout(() => {
             window.location.href = '/admin'; // Force full reload to /admin
-          }, 1000);
+          }, 1500);
         }
       });
-    } else if (user) {
+    } else if (user && !isSuccess) {
       // Normal customer redirect
       router.push('/account');
     }
-  }, [user]);
+  }, [user, isSuccess]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,7 +68,6 @@ export default function LoginPage() {
     try {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, email, password);
-        // Auth state change will be handled by useEffect
       } else {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(userCredential.user, { displayName: name });
@@ -102,11 +103,13 @@ export default function LoginPage() {
     try {
       const result = await verifyPinAction(pin);
       if (result.success) {
+        setIsSuccess(true);
         toast({ title: "Access Granted", description: `Welcome, ${result.role === 'admin' ? 'Super Admin' : result.name}` });
-        // Use window.location.href to ensure the cookie is recognized by middleware
+        
+        // Use a longer timeout to ensure cookie propagation
         setTimeout(() => {
           window.location.href = '/admin';
-        }, 800);
+        }, 1500);
       } else {
         toast({ variant: "destructive", title: "Invalid PIN", description: result.message });
         setPin('');
@@ -129,20 +132,30 @@ export default function LoginPage() {
         <Card className="border border-border/50 shadow-2xl rounded-[2.5rem] overflow-hidden bg-card/80 backdrop-blur-xl">
           <CardHeader className="text-center pt-12 pb-8">
             <div className="mx-auto mb-6 bg-primary/10 w-20 h-20 rounded-3xl flex items-center justify-center text-primary shadow-inner">
-              {showPinLogin ? <Shield className="w-10 h-10" /> : (isLogin ? <ShieldCheck className="w-10 h-10" /> : <User className="w-10 h-10" />)}
+              {isSuccess ? <Loader2 className="w-10 h-10 animate-spin" /> : (showPinLogin ? <Shield className="w-10 h-10" /> : (isLogin ? <ShieldCheck className="w-10 h-10" /> : <User className="w-10 h-10" />))}
             </div>
             <div className="space-y-2">
               <CardTitle className="text-3xl font-black uppercase tracking-tighter">
-                {showPinLogin ? 'Secure Entry' : (isLogin ? 'Welcome Back' : 'Join the Elite')}
+                {isSuccess ? 'Redirecting...' : (showPinLogin ? 'Secure Entry' : (isLogin ? 'Welcome Back' : 'Join the Elite'))}
               </CardTitle>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
-                {showPinLogin ? 'Enter security PIN to continue' : (isLogin ? 'Access your tech account' : 'Start your hardware journey')}
+                {isSuccess ? 'Preparing your dashboard session' : (showPinLogin ? 'Enter security PIN to continue' : (isLogin ? 'Access your tech account' : 'Start your hardware journey'))}
               </p>
             </div>
           </CardHeader>
 
           <CardContent className="px-8 md:px-10 pb-12">
-            {showPinLogin ? (
+            {isSuccess ? (
+              <div className="text-center space-y-6">
+                <p className="text-sm font-bold text-muted-foreground animate-pulse">If you are not redirected automatically, click below:</p>
+                <Button 
+                  onClick={() => window.location.href = '/admin'}
+                  className="w-full h-14 bg-primary text-white font-black rounded-xl uppercase tracking-widest text-xs flex items-center justify-center gap-2 shadow-xl"
+                >
+                  <ExternalLink className="w-4 h-4" /> Enter Dashboard Now
+                </Button>
+              </div>
+            ) : showPinLogin ? (
               <form onSubmit={handlePinLogin} className="space-y-6">
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest text-center block">Security PIN</Label>
