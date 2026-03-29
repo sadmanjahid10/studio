@@ -100,30 +100,30 @@ export default function AdminPage() {
   // Validate session against Server Session or Firebase user
   useEffect(() => {
     const checkAuth = async () => {
-      // 1. Check Firebase User First
-      if (user?.email === ADMIN_EMAIL) {
-        setIsAuthorized(true);
-        setLoggedUser({ 
-          role: 'admin', 
-          permissions: ALL_MODULES.map(m => m.id) 
-        });
-        return;
-      }
-
-      // 2. Fallback to Server Session (for PIN login)
+      // 1. Check Server Session First (highest priority for PIN login)
       const session = await getAdminSessionAction();
       if (session) {
         setIsAuthorized(true);
         setLoggedUser(session as LoggedUser);
-      } else if (!isUserLoading) {
-        // If no firebase user and no session, force redirect
-        window.location.href = '/login';
+        return;
+      }
+
+      // 2. Check Firebase User
+      if (!isUserLoading) {
+        if (user?.email === ADMIN_EMAIL) {
+          setIsAuthorized(true);
+          setLoggedUser({ 
+            role: 'admin', 
+            permissions: ALL_MODULES.map(m => m.id) 
+          });
+        } else {
+          // No session and no authorized user, redirect back to login
+          window.location.href = '/login';
+        }
       }
     };
 
-    if (!isUserLoading) {
-      checkAuth();
-    }
+    checkAuth();
   }, [user, isUserLoading]);
 
   // Firestore Queries
@@ -154,7 +154,7 @@ export default function AdminPage() {
     window.location.href = '/login';
   };
 
-  if (isUserLoading || !isAuthorized || !loggedUser) {
+  if (!isAuthorized || !loggedUser) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
         <LoadingSpinner />
@@ -244,7 +244,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Orders module and others remain visible based on permissions... */}
+      {/* Placeholder for other modules */}
       {activeTab === 'orders' && (
         <div className="py-10 text-center bg-muted/5 rounded-[2.5rem] border border-dashed border-border">
           <ShoppingBag className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
