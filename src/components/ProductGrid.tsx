@@ -22,11 +22,11 @@ interface ProductGridProps {
 
 function ProductSkeleton() {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 w-full">
       {[1, 2, 3, 4].map((i) => (
         <Card key={i} className="rounded-xl md:rounded-[2.5rem] overflow-hidden border-border shadow-sm">
           <Skeleton className="aspect-square w-full" />
-          <CardContent className="p-3 md:p-8 space-y-3">
+          <CardContent className="p-3 md:p-6 space-y-3">
             <Skeleton className="h-5 w-3/4 rounded-full" />
             <Skeleton className="h-4 w-1/2 rounded-full" />
             <div className="flex gap-2 pt-1">
@@ -110,7 +110,7 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
   }
 
   return (
-    <div className={limitToId ? "w-full" : "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full animate-in fade-in slide-in-from-bottom-2 duration-700"}>
+    <div className={limitToId ? "w-full" : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 w-full animate-in fade-in slide-in-from-bottom-2 duration-700"}>
       {displayedProducts.map((product) => (
         <Card key={product.id} className="bg-card border-border/60 shadow-lg rounded-xl md:rounded-[2.5rem] overflow-hidden group hover:shadow-2xl hover:border-primary/30 transition-all duration-500 flex flex-col h-full">
           <Link href={`/products/${product.id}`} className="block relative aspect-square bg-muted/20 overflow-hidden border-b border-border/40">
