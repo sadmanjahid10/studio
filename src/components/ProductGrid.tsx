@@ -22,16 +22,16 @@ interface ProductGridProps {
 
 function ProductSkeleton() {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8 w-full">
+    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full">
       {[1, 2, 3, 4].map((i) => (
-        <Card key={i} className="rounded-2xl md:rounded-[2.5rem] overflow-hidden border-border shadow-sm">
+        <Card key={i} className="rounded-xl md:rounded-[2.5rem] overflow-hidden border-border shadow-sm">
           <Skeleton className="aspect-square w-full" />
-          <CardContent className="p-4 md:p-8 space-y-4">
-            <Skeleton className="h-6 w-3/4 rounded-full" />
+          <CardContent className="p-3 md:p-8 space-y-3">
+            <Skeleton className="h-5 w-3/4 rounded-full" />
             <Skeleton className="h-4 w-1/2 rounded-full" />
-            <div className="flex gap-2 pt-2">
-              <Skeleton className="h-12 flex-1 rounded-xl" />
-              <Skeleton className="h-12 flex-1 rounded-xl" />
+            <div className="flex gap-2 pt-1">
+              <Skeleton className="h-10 flex-1 rounded-lg" />
+              <Skeleton className="h-10 flex-1 rounded-lg" />
             </div>
           </CardContent>
         </Card>
@@ -110,9 +110,9 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
   }
 
   return (
-    <div className={limitToId ? "w-full" : "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8 w-full animate-in fade-in slide-in-from-bottom-2 duration-700"}>
+    <div className={limitToId ? "w-full" : "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8 w-full animate-in fade-in slide-in-from-bottom-2 duration-700"}>
       {displayedProducts.map((product) => (
-        <Card key={product.id} className="bg-card border-border/60 shadow-lg rounded-[1.5rem] md:rounded-[2.5rem] overflow-hidden group hover:shadow-2xl hover:border-primary/30 transition-all duration-500 flex flex-col h-full">
+        <Card key={product.id} className="bg-card border-border/60 shadow-lg rounded-xl md:rounded-[2.5rem] overflow-hidden group hover:shadow-2xl hover:border-primary/30 transition-all duration-500 flex flex-col h-full">
           <Link href={`/products/${product.id}`} className="block relative aspect-square bg-muted/20 overflow-hidden border-b border-border/40">
             {product.imageUrls && product.imageUrls[0] ? (
               <img 
@@ -126,20 +126,20 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
               </div>
             )}
             
-            <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-              <Badge className="bg-primary text-white text-[8px] font-black py-1.5 px-3 border-none shadow-lg rounded-full w-fit uppercase tracking-widest">
+            <div className="absolute top-2 left-2 md:top-3 md:left-3 flex flex-col gap-1 z-10">
+              <Badge className="bg-primary text-white text-[7px] md:text-[8px] font-black py-1 px-2 md:px-3 border-none shadow-lg rounded-full w-fit uppercase tracking-widest">
                 {product.category}
               </Badge>
               {product.isFlashSale && (
-                <Badge className="bg-amber-500 text-white text-[8px] font-black py-1 px-3 border-none shadow-lg rounded-full w-fit animate-pulse uppercase tracking-widest">
-                  <Zap className="w-2.5 h-2.5 mr-1 fill-current" /> Flash
+                <Badge className="bg-amber-500 text-white text-[7px] md:text-[8px] font-black py-1 px-2 md:px-3 border-none shadow-lg rounded-full w-fit animate-pulse uppercase tracking-widest">
+                  <Zap className="w-2 md:w-2.5 h-2 md:h-2.5 mr-1 fill-current" /> Flash
                 </Badge>
               )}
             </div>
 
             {product.discountPercentage > 0 && (
-              <div className="absolute top-3 right-3 z-10">
-                <div className="bg-red-600 text-white text-[10px] font-black w-9 h-9 flex items-center justify-center rounded-full shadow-xl">
+              <div className="absolute top-2 right-2 md:top-3 md:right-3 z-10">
+                <div className="bg-red-600 text-white text-[8px] md:text-[10px] font-black w-7 h-7 md:w-9 md:h-9 flex items-center justify-center rounded-full shadow-xl">
                   -{product.discountPercentage}%
                 </div>
               </div>
@@ -147,49 +147,44 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
             
             {product.stockStatus === 'Out of Stock' && (
               <div className="absolute inset-0 bg-background/80 backdrop-blur-[1px] flex items-center justify-center z-20">
-                <Badge variant="destructive" className="font-black uppercase text-[10px] tracking-[0.2em] px-4 py-1.5 rounded-full shadow-xl">Sold Out</Badge>
+                <Badge variant="destructive" className="font-black uppercase text-[8px] md:text-[10px] tracking-[0.2em] px-3 py-1 rounded-full shadow-xl">Sold Out</Badge>
               </div>
             )}
           </Link>
 
-          <CardContent className="p-4 md:p-7 flex flex-col flex-1 relative bg-card/50">
-            <Link href={`/products/${product.id}`} className="block mb-3">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-[8px] font-black text-primary px-2.5 py-1.5 bg-primary/5 rounded-lg uppercase tracking-widest border border-primary/10">
-                  {product.category}
-                </span>
-              </div>
-              <h3 className="text-sm md:text-base font-black text-foreground line-clamp-2 min-h-[2.5rem] group-hover:text-primary transition-colors uppercase tracking-tight leading-tight">
+          <CardContent className="p-3 md:p-6 flex flex-col flex-1 relative bg-card/50">
+            <Link href={`/products/${product.id}`} className="block mb-2 md:mb-3">
+              <h3 className="text-xs md:text-base font-black text-foreground line-clamp-2 min-h-[2rem] md:min-h-[2.5rem] group-hover:text-primary transition-colors uppercase tracking-tight leading-tight">
                 {product.name}
               </h3>
             </Link>
             
-            <div className="mt-auto space-y-4 pt-4 border-t border-border/30">
+            <div className="mt-auto space-y-3 pt-3 border-t border-border/30">
               <div className="flex flex-col">
-                <div className="flex items-baseline gap-2">
-                  <p className="text-xl md:text-2xl font-black text-primary tracking-tighter">৳ {product.price.toLocaleString()}</p>
+                <div className="flex items-baseline gap-1.5 md:gap-2">
+                  <p className="text-lg md:text-2xl font-black text-primary tracking-tighter">৳ {product.price.toLocaleString()}</p>
                   {product.originalPrice && product.originalPrice > product.price && (
-                    <span className="text-[10px] md:text-xs text-muted-foreground line-through font-bold opacity-50">৳ {product.originalPrice.toLocaleString()}</span>
+                    <span className="text-[9px] md:text-xs text-muted-foreground line-through font-bold opacity-50">৳ {product.originalPrice.toLocaleString()}</span>
                   )}
                 </div>
               </div>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 <Button 
                   variant="outline"
-                  className="h-10 md:h-12 border-border/60 rounded-xl font-black uppercase tracking-widest text-[9px] hover:bg-muted transition-all flex items-center justify-center gap-2 px-3 shadow-sm"
+                  className="h-9 md:h-12 border-border/60 rounded-lg md:rounded-xl font-black uppercase tracking-widest text-[8px] md:text-[9px] hover:bg-muted transition-all flex items-center justify-center gap-1.5 px-2 shadow-sm"
                   disabled={product.stockStatus === 'Out of Stock'}
                   onClick={(e) => handleAddToCart(e, product)}
                 >
-                  <ShoppingCart className="w-3.5 h-3.5" />
+                  <ShoppingCart className="w-3 h-3 md:w-3.5 md:h-3.5" />
                   <span className="hidden xs:inline">Add</span>
                 </Button>
                 <Button 
-                  className={`h-10 md:h-12 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20' : 'bg-slate-900 dark:bg-primary shadow-primary/20'} text-white rounded-xl font-black uppercase tracking-widest text-[9px] transition-all flex items-center justify-center gap-2 shadow-lg px-3`}
+                  className={`h-9 md:h-12 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20' : 'bg-slate-900 dark:bg-primary shadow-primary/20'} text-white rounded-lg md:rounded-xl font-black uppercase tracking-widest text-[8px] md:text-[9px] transition-all flex items-center justify-center gap-1.5 shadow-lg px-2`}
                   disabled={product.stockStatus === 'Out of Stock'}
                   onClick={(e) => handleBuyNow(e, product)}
                 >
-                  <Zap className="w-3.5 h-3.5" />
+                  <Zap className="w-3 h-3 md:w-3.5 md:h-3.5" />
                   Buy Now
                 </Button>
               </div>
