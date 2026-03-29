@@ -41,10 +41,11 @@ export default function LoginPage() {
   useEffect(() => {
     if (user && user.email === ADMIN_EMAIL) {
       authorizeAdminEmailAction(user.email).then(() => {
-        router.push('/admin');
+        // Force a full refresh to ensure middleware picks up the cookie
+        window.location.href = '/admin';
       });
     }
-  }, [user, router]);
+  }, [user]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,7 +92,8 @@ export default function LoginPage() {
       const result = await verifyPinAction(pin);
       if (result.success) {
         toast({ title: "Access Granted", description: `Welcome, ${result.role === 'admin' ? 'Super Admin' : result.name}` });
-        router.push('/admin');
+        // Use window.location for a harder redirect to pick up cookies
+        window.location.href = '/admin';
       } else {
         toast({ variant: "destructive", title: "Invalid PIN", description: result.message });
         setPin('');
