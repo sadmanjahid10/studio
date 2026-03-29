@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -23,48 +22,24 @@ interface HomeInteractiveProps {
   initialSearch: string;
 }
 
-// Premium color schemes for rotating category sections
+// Subtle, elegant color schemes for category sections
 const sectionColors = [
   { 
-    bg: 'bg-blue-500/5', 
-    border: 'border-blue-500/20', 
-    text: 'text-blue-600', 
-    accent: 'bg-blue-500', 
-    iconBg: 'bg-blue-500/10',
-    btn: 'border-blue-500/30 text-blue-600 hover:bg-blue-600 hover:text-white'
+    bg: 'bg-muted/20', 
+    border: 'border-border/50', 
+    text: 'text-foreground', 
+    accent: 'bg-primary', 
+    iconBg: 'bg-primary/5',
+    btn: 'border-border hover:border-primary hover:text-primary'
   },
   { 
-    bg: 'bg-emerald-500/5', 
-    border: 'border-emerald-500/20', 
-    text: 'text-emerald-600', 
-    accent: 'bg-emerald-500', 
-    iconBg: 'bg-emerald-500/10',
-    btn: 'border-emerald-500/30 text-emerald-600 hover:bg-emerald-600 hover:text-white'
-  },
-  { 
-    bg: 'bg-amber-500/5', 
-    border: 'border-amber-500/20', 
-    text: 'text-amber-600', 
-    accent: 'bg-amber-500', 
-    iconBg: 'bg-amber-500/10',
-    btn: 'border-amber-500/30 text-amber-600 hover:bg-amber-600 hover:text-white'
-  },
-  { 
-    bg: 'bg-purple-500/5', 
-    border: 'border-purple-500/20', 
-    text: 'text-purple-600', 
-    accent: 'bg-purple-500', 
-    iconBg: 'bg-purple-500/10',
-    btn: 'border-purple-500/30 text-purple-600 hover:bg-purple-600 hover:text-white'
-  },
-  { 
-    bg: 'bg-rose-500/5', 
-    border: 'border-rose-500/20', 
-    text: 'text-rose-600', 
-    accent: 'bg-rose-500', 
-    iconBg: 'bg-rose-500/10',
-    btn: 'border-rose-500/30 text-rose-600 hover:bg-rose-600 hover:text-white'
-  },
+    bg: 'bg-muted/20', 
+    border: 'border-border/50', 
+    text: 'text-foreground', 
+    accent: 'bg-primary', 
+    iconBg: 'bg-primary/5',
+    btn: 'border-border hover:border-primary hover:text-primary'
+  }
 ];
 
 export default function HomeInteractive({ initialCategory, initialSubCategory, initialSearch }: HomeInteractiveProps) {
@@ -133,17 +108,16 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
   };
 
   return (
-    <div className="flex flex-col gap-10 md:gap-20">
+    <div className="flex flex-col gap-10 md:gap-16">
       {/* Flash Sale Section */}
       {flashSaleProducts.length > 0 && activeCategory === 'All' && (
-        <div className="bg-amber-500/5 py-10 md:py-16 -mx-4 px-4 border-y border-amber-500/10 rounded-[2.5rem] md:rounded-[4rem] relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
+        <div className="bg-amber-500/[0.03] py-10 md:py-16 -mx-4 px-4 border-y border-amber-500/10 rounded-[2rem] md:rounded-[3rem] relative overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 container mx-auto px-4 relative z-10">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500 text-white text-[9px] font-black rounded-full uppercase tracking-[0.2em] mb-1 shadow-lg shadow-amber-500/20 animate-pulse">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500 text-white text-[9px] font-black rounded-full uppercase tracking-[0.2em] mb-1 shadow-lg shadow-amber-500/10">
                 <Zap className="w-3 h-3 fill-current" /> {t('home.flashSale.badge')}
               </div>
-              <h2 className="text-3xl md:text-5xl font-black tracking-tighter text-foreground uppercase leading-none">
+              <h2 className="text-3xl md:text-4xl font-black tracking-tighter text-foreground uppercase leading-none">
                 {t('home.flashSale.title')} <span className="text-amber-500">{t('home.flashSale.subtitle')}</span>
               </h2>
             </div>
@@ -158,37 +132,33 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
         </div>
       )}
 
-      {/* Dynamic Dropdown Navigation - Premium Colorful Design */}
-      <div className="py-10 mb-4 bg-gradient-to-br from-primary/10 via-background to-primary/5 rounded-[2.5rem] px-8 shadow-2xl shadow-primary/5 border border-primary/20 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-48 h-48 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-        <div className="absolute bottom-0 left-0 w-32 h-32 bg-accent/10 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2"></div>
-        
-        <div className="container mx-auto relative z-10">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div className="flex items-center gap-5 w-full lg:w-auto">
-              <div className="w-14 h-14 bg-primary rounded-[1.25rem] flex items-center justify-center text-white shadow-xl shadow-primary/20 shrink-0 transform -rotate-3 hover:rotate-0 transition-transform">
-                <Layers className="w-7 h-7" />
+      {/* Premium Minimalist Filter Bar */}
+      <div className="py-8 mb-4 bg-muted/30 dark:bg-card/50 backdrop-blur-sm rounded-[2rem] px-6 md:px-10 border border-border shadow-sm">
+        <div className="container mx-auto">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4 w-full lg:w-auto">
+              <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shrink-0">
+                <Layers className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-black text-[10px] uppercase tracking-[0.4em] text-primary/60 mb-1">{t('home.category.segments')}</h3>
-                <p className="font-black text-2xl uppercase tracking-tighter leading-none text-foreground">{t('nav.products')}</p>
+                <h3 className="font-black text-[9px] uppercase tracking-[0.3em] text-muted-foreground mb-0.5">{t('home.category.segments')}</h3>
+                <p className="font-black text-xl uppercase tracking-tighter text-foreground">{t('nav.products')}</p>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-6 w-full lg:w-auto flex-1 justify-end">
-              {/* Main Category Dropdown */}
-              <div className="w-full sm:w-[280px] space-y-2">
-                <label className="text-[10px] font-black uppercase text-primary/70 tracking-[0.2em] pl-2">{t('footer.categories')}</label>
+            <div className="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto flex-1 justify-end">
+              {/* Main Category Select */}
+              <div className="w-full sm:w-[240px]">
                 <Select value={activeCategory} onValueChange={handleCategoryChange}>
-                  <SelectTrigger className="h-16 rounded-2xl bg-white/80 dark:bg-card/80 backdrop-blur-md border-primary/20 shadow-xl shadow-primary/5 font-black uppercase text-[11px] tracking-widest px-6 focus:ring-primary/30 hover:border-primary transition-all group">
-                    <div className="flex items-center gap-3">
-                      <LayoutGrid className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
-                      <SelectValue placeholder="All Categories" />
+                  <SelectTrigger className="h-14 rounded-2xl bg-background/50 border-border font-bold uppercase text-[10px] tracking-widest px-5 hover:border-primary/50 transition-all">
+                    <div className="flex items-center gap-2">
+                      <LayoutGrid className="w-4 h-4 text-primary/60" />
+                      <SelectValue placeholder="Category" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent className="rounded-[1.5rem] border-primary/10 shadow-2xl p-2 bg-white/95 dark:bg-card/95 backdrop-blur-xl">
+                  <SelectContent className="rounded-2xl">
                     {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={cat.name} className="font-black uppercase text-[10px] tracking-widest py-4 rounded-xl mb-1 focus:bg-primary focus:text-white cursor-pointer transition-colors">
+                      <SelectItem key={cat.id} value={cat.name} className="font-bold uppercase text-[10px] tracking-widest py-3 cursor-pointer">
                         {cat.name === 'All' ? t('nav.viewAll') : cat.name}
                       </SelectItem>
                     ))}
@@ -196,23 +166,22 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
                 </Select>
               </div>
 
-              {/* Sub Category Dropdown - Only shows when a specific category is selected */}
+              {/* Sub Category Select */}
               {activeCategory !== 'All' && availableSubCategories.length > 0 && (
-                <div className="w-full sm:w-[280px] space-y-2 animate-in fade-in slide-in-from-right-4 duration-500">
-                  <label className="text-[10px] font-black uppercase text-primary/70 tracking-[0.2em] pl-2">Filter Sub-category</label>
+                <div className="w-full sm:w-[240px] animate-in fade-in slide-in-from-right-2 duration-300">
                   <Select value={activeSubCategory} onValueChange={handleSubCategoryChange}>
-                    <SelectTrigger className="h-16 rounded-2xl bg-white/80 dark:bg-card/80 backdrop-blur-md border-primary/20 shadow-xl shadow-primary/5 font-black uppercase text-[11px] tracking-widest px-6 focus:ring-primary/30 hover:border-primary transition-all group">
-                      <div className="flex items-center gap-3">
-                        <Filter className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
-                        <SelectValue placeholder="All Sub-categories" />
+                    <SelectTrigger className="h-14 rounded-2xl bg-background/50 border-border font-bold uppercase text-[10px] tracking-widest px-5 hover:border-primary/50 transition-all">
+                      <div className="flex items-center gap-2">
+                        <Filter className="w-4 h-4 text-primary/60" />
+                        <SelectValue placeholder="Sub-category" />
                       </div>
                     </SelectTrigger>
-                    <SelectContent className="rounded-[1.5rem] border-primary/10 shadow-2xl p-2 bg-white/95 dark:bg-card/95 backdrop-blur-xl">
-                      <SelectItem value="All" className="font-black uppercase text-[10px] tracking-widest py-4 rounded-xl mb-1 focus:bg-primary focus:text-white cursor-pointer transition-colors">
+                    <SelectContent className="rounded-2xl">
+                      <SelectItem value="All" className="font-bold uppercase text-[10px] tracking-widest py-3 cursor-pointer">
                         {t('nav.viewAll')}
                       </SelectItem>
                       {availableSubCategories.map((sub) => (
-                        <SelectItem key={sub.id} value={sub.name} className="font-black uppercase text-[10px] tracking-widest py-4 rounded-xl mb-1 focus:bg-primary focus:text-white cursor-pointer transition-colors">
+                        <SelectItem key={sub.id} value={sub.name} className="font-bold uppercase text-[10px] tracking-widest py-3 cursor-pointer">
                           {sub.name}
                         </SelectItem>
                       ))}
@@ -227,46 +196,30 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
 
       <div className="container mx-auto">
         {activeCategory === 'All' ? (
-          <div className="space-y-16 md:space-y-24 pb-20">
+          <div className="space-y-16 md:space-y-20 pb-20">
             {categoriesData?.map((cat, i) => {
-              const color = sectionColors[i % sectionColors.length];
+              const color = sectionColors[i % sectionColors.length] || sectionColors[0];
               return (
-                <section key={cat.id} className="animate-in fade-in slide-in-from-bottom-4 duration-1000">
+                <section key={cat.id} className="animate-in fade-in duration-700">
                   <div className={cn(
-                    "p-6 md:p-10 rounded-[2rem] md:rounded-[3rem] border shadow-xl shadow-primary/[0.02] relative overflow-hidden group",
-                    color.bg,
-                    color.border
+                    "p-6 md:p-8 rounded-[2rem] border border-border/40 shadow-sm relative overflow-hidden bg-card/30 group",
                   )}>
-                    <div className={cn(
-                      "absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700",
-                      "dark:from-white/5"
-                    )}></div>
-                    
-                    <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-black/5 dark:border-white/5 pb-6 mb-8 gap-6 relative z-10">
-                      <div className="space-y-3">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-border/20 pb-6 mb-8 gap-6 relative z-10">
+                      <div className="space-y-2">
                         <div className="flex items-center gap-2">
-                          <span className={cn("h-0.5 w-8 rounded-full", color.accent)}></span>
-                          <p className={cn("text-[8px] md:text-[9px] font-black uppercase tracking-[0.4em]", color.text)}>{t('home.category.archive')}</p>
+                          <span className="h-0.5 w-6 rounded-full bg-primary/40"></span>
+                          <p className="text-[8px] font-black uppercase tracking-[0.3em] text-muted-foreground">{t('home.category.archive')}</p>
                         </div>
-                        <div className={cn(
-                          "inline-flex px-6 py-3 border rounded-xl md:rounded-2xl shadow-sm backdrop-blur-sm",
-                          "bg-white/80 dark:bg-black/40",
-                          color.border
-                        )}>
-                          <h2 className={cn("text-xl md:text-3xl font-black uppercase tracking-tight", color.text)}>
-                            {cat.name}
-                          </h2>
-                        </div>
+                        <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-foreground">
+                          {cat.name}
+                        </h2>
                       </div>
                       <Button 
-                        variant="outline" 
+                        variant="ghost" 
                         onClick={() => handleCategoryChange(cat.name)}
-                        className={cn(
-                          "font-black uppercase text-[9px] tracking-[0.2em] rounded-xl gap-2.5 h-12 px-8 transition-all group shadow-md bg-white dark:bg-card",
-                          color.btn
-                        )}
+                        className="font-black uppercase text-[9px] tracking-[0.2em] rounded-xl gap-2 h-10 px-6 transition-all hover:bg-primary/5 hover:text-primary"
                       >
-                        {t('home.category.exploreAll')} <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                        {t('home.category.exploreAll')} <ChevronRight className="w-3.5 h-3.5" />
                       </Button>
                     </div>
                     
@@ -279,24 +232,22 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
             })}
           </div>
         ) : (
-          <div className="space-y-10 pb-20 animate-in fade-in duration-700">
+          <div className="space-y-10 pb-20 animate-in fade-in duration-500">
             <div className="flex flex-col gap-6">
               <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-border pb-8 gap-6">
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="h-0.5 w-8 bg-primary rounded-full"></span>
-                    <p className="text-[8px] md:text-[9px] font-black text-primary/60 uppercase tracking-[0.4em]">{t('home.category.archive')}</p>
+                    <span className="h-0.5 w-6 bg-primary/40 rounded-full"></span>
+                    <p className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.3em]">{t('home.category.archive')}</p>
                   </div>
-                  <div className="inline-flex px-8 py-4 bg-primary/5 border-2 border-primary/10 rounded-2xl shadow-sm">
-                    <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-primary">
-                      {activeCategory} {activeSubCategory !== 'All' && ` > ${activeSubCategory}`}
-                    </h2>
-                  </div>
+                  <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tight text-foreground">
+                    {activeCategory} {activeSubCategory !== 'All' && <span className="text-primary/40 mx-2">/</span>} {activeSubCategory !== 'All' && activeSubCategory}
+                  </h2>
                 </div>
                 <Button 
                   variant="ghost" 
                   onClick={() => handleCategoryChange('All')}
-                  className="font-black uppercase text-[9px] tracking-[0.2em] text-muted-foreground hover:text-primary rounded-xl h-10"
+                  className="font-black uppercase text-[9px] tracking-[0.2em] text-muted-foreground hover:text-primary h-10 px-4"
                 >
                   {t('nav.home')}
                 </Button>
