@@ -148,6 +148,36 @@ export default function AdminPage() {
     });
   };
 
+  // Helper to remove white backgrounds from logos
+  const removeBackground = async (dataUrl: string): Promise<string> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.src = dataUrl;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(dataUrl);
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        // Scan each pixel
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          // If pixel is very close to white (threshold 245)
+          if (r > 245 && g > 245 && b > 245) {
+            data[i + 3] = 0; // Make transparent
+          }
+        }
+        ctx.putImageData(imageData, 0, 0);
+        resolve(canvas.toDataURL('image/png')); // Export as PNG for transparency
+      };
+    });
+  };
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -248,8 +278,15 @@ export default function AdminPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      toast({ title: "Optimizing...", description: "Please wait while we process the image." });
-      const compressed = await compressImage(file, target === 'popup' || target === 'landing' ? 1200 : 800);
+      toast({ title: "Optimizing...", description: "Processing high-quality visuals." });
+      let compressed = await compressImage(file, target === 'popup' || target === 'landing' ? 1200 : 800);
+      
+      // Auto-remove background for logo/favicon
+      if (target === 'logo' || target === 'favicon') {
+        toast({ title: "Refining...", description: "Removing background for transparency." });
+        compressed = await removeBackground(compressed);
+      }
+
       if (target === 'product' && typeof index === 'number') {
         const newUrls = [...formData.imageUrls];
         newUrls[index] = compressed;
@@ -269,7 +306,7 @@ export default function AdminPage() {
       } else if (target === 'popup') {
         setPopupData({ ...popupData, imageUrl: compressed });
       }
-      toast({ title: "Success", description: "Image optimized and loaded." });
+      toast({ title: "Success", description: "Visual assets optimized." });
     } catch (err) {
       toast({ variant: "destructive", title: "Error", description: "Failed to process image." });
     }
@@ -360,7 +397,7 @@ export default function AdminPage() {
   if (!isAuthorized) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background p-6">
-        <Card className="w-full max-md rounded-[2.5rem] shadow-2xl border-none">
+        <Card className="w-full max-w-md rounded-[2.5rem] shadow-2xl border-none">
           <CardHeader className="text-center pt-10">
             <div className="mx-auto w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center text-primary mb-6">
               <Shield className="w-10 h-10" />

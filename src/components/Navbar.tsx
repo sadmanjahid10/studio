@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -65,18 +64,21 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
-      <div className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-4">
+      <div 
+        className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-4"
+        suppressHydrationWarning
+      >
         {/* Logo Section - Left Aligned & Stable */}
         <div 
-          className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden py-2"
+          className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden"
           suppressHydrationWarning
         >
-          <Link href="/" className="flex items-center w-full">
+          <Link href="/" className="flex items-center w-full h-full">
             {mounted && settings?.logoUrl ? (
               <img 
                 src={settings.logoUrl} 
                 alt={settings.storeName || "Dhaka Windows"} 
-                className="w-full h-auto object-contain object-left"
+                className="w-full h-auto object-contain object-left max-h-[50px] md:max-h-[60px]"
                 // @ts-ignore
                 fetchPriority="high"
               />
