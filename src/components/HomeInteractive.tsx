@@ -158,34 +158,37 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
         </div>
       )}
 
-      {/* Dynamic Dropdown Navigation */}
-      <div className="py-8 mb-4 border-b border-border bg-card/30 rounded-[2rem] px-6 shadow-sm border border-border">
-        <div className="container mx-auto">
+      {/* Dynamic Dropdown Navigation - Premium Colorful Design */}
+      <div className="py-10 mb-4 bg-gradient-to-br from-primary/10 via-background to-primary/5 rounded-[2.5rem] px-8 shadow-2xl shadow-primary/5 border border-primary/20 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-48 h-48 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-accent/10 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2"></div>
+        
+        <div className="container mx-auto relative z-10">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div className="flex items-center gap-4 w-full lg:w-auto">
-              <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shrink-0">
-                <Layers className="w-6 h-6" />
+            <div className="flex items-center gap-5 w-full lg:w-auto">
+              <div className="w-14 h-14 bg-primary rounded-[1.25rem] flex items-center justify-center text-white shadow-xl shadow-primary/20 shrink-0 transform -rotate-3 hover:rotate-0 transition-transform">
+                <Layers className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="font-black text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-1">{t('home.category.segments')}</h3>
-                <p className="font-black text-lg uppercase tracking-tight leading-none">{t('nav.products')}</p>
+                <h3 className="font-black text-[10px] uppercase tracking-[0.4em] text-primary/60 mb-1">{t('home.category.segments')}</h3>
+                <p className="font-black text-2xl uppercase tracking-tighter leading-none text-foreground">{t('nav.products')}</p>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto flex-1 justify-end">
+            <div className="flex flex-col sm:flex-row items-center gap-6 w-full lg:w-auto flex-1 justify-end">
               {/* Main Category Dropdown */}
               <div className="w-full sm:w-[280px] space-y-2">
-                <label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest pl-2">Select Category</label>
+                <label className="text-[10px] font-black uppercase text-primary/70 tracking-[0.2em] pl-2">{t('footer.categories')}</label>
                 <Select value={activeCategory} onValueChange={handleCategoryChange}>
-                  <SelectTrigger className="h-14 rounded-2xl bg-background border-border shadow-sm font-black uppercase text-[10px] tracking-widest px-6 focus:ring-primary/20">
+                  <SelectTrigger className="h-16 rounded-2xl bg-white/80 dark:bg-card/80 backdrop-blur-md border-primary/20 shadow-xl shadow-primary/5 font-black uppercase text-[11px] tracking-widest px-6 focus:ring-primary/30 hover:border-primary transition-all group">
                     <div className="flex items-center gap-3">
-                      <LayoutGrid className="w-4 h-4 text-primary" />
+                      <LayoutGrid className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
                       <SelectValue placeholder="All Categories" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl border-border shadow-2xl p-2">
+                  <SelectContent className="rounded-[1.5rem] border-primary/10 shadow-2xl p-2 bg-white/95 dark:bg-card/95 backdrop-blur-xl">
                     {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={cat.name} className="font-black uppercase text-[10px] tracking-widest py-3 rounded-xl mb-1 focus:bg-primary focus:text-white transition-colors">
+                      <SelectItem key={cat.id} value={cat.name} className="font-black uppercase text-[10px] tracking-widest py-4 rounded-xl mb-1 focus:bg-primary focus:text-white cursor-pointer transition-colors">
                         {cat.name === 'All' ? t('nav.viewAll') : cat.name}
                       </SelectItem>
                     ))}
@@ -196,20 +199,20 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
               {/* Sub Category Dropdown - Only shows when a specific category is selected */}
               {activeCategory !== 'All' && availableSubCategories.length > 0 && (
                 <div className="w-full sm:w-[280px] space-y-2 animate-in fade-in slide-in-from-right-4 duration-500">
-                  <label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest pl-2">Filter Sub-category</label>
+                  <label className="text-[10px] font-black uppercase text-primary/70 tracking-[0.2em] pl-2">Filter Sub-category</label>
                   <Select value={activeSubCategory} onValueChange={handleSubCategoryChange}>
-                    <SelectTrigger className="h-14 rounded-2xl bg-background border-border shadow-sm font-black uppercase text-[10px] tracking-widest px-6 focus:ring-primary/20">
+                    <SelectTrigger className="h-16 rounded-2xl bg-white/80 dark:bg-card/80 backdrop-blur-md border-primary/20 shadow-xl shadow-primary/5 font-black uppercase text-[11px] tracking-widest px-6 focus:ring-primary/30 hover:border-primary transition-all group">
                       <div className="flex items-center gap-3">
-                        <Filter className="w-4 h-4 text-primary" />
+                        <Filter className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
                         <SelectValue placeholder="All Sub-categories" />
                       </div>
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl border-border shadow-2xl p-2">
-                      <SelectItem value="All" className="font-black uppercase text-[10px] tracking-widest py-3 rounded-xl mb-1 focus:bg-primary focus:text-white transition-colors">
+                    <SelectContent className="rounded-[1.5rem] border-primary/10 shadow-2xl p-2 bg-white/95 dark:bg-card/95 backdrop-blur-xl">
+                      <SelectItem value="All" className="font-black uppercase text-[10px] tracking-widest py-4 rounded-xl mb-1 focus:bg-primary focus:text-white cursor-pointer transition-colors">
                         {t('nav.viewAll')}
                       </SelectItem>
                       {availableSubCategories.map((sub) => (
-                        <SelectItem key={sub.id} value={sub.name} className="font-black uppercase text-[10px] tracking-widest py-3 rounded-xl mb-1 focus:bg-primary focus:text-white transition-colors">
+                        <SelectItem key={sub.id} value={sub.name} className="font-black uppercase text-[10px] tracking-widest py-4 rounded-xl mb-1 focus:bg-primary focus:text-white cursor-pointer transition-colors">
                           {sub.name}
                         </SelectItem>
                       ))}
