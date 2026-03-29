@@ -12,9 +12,48 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ShieldCheck, ShoppingBag, ArrowLeft, Loader2, CheckCircle2, Truck, CreditCard, User, Phone, MapPin, MessageSquare, AlertCircle, Package, Zap } from 'lucide-react';
+import { 
+  ShieldCheck, 
+  ShoppingBag, 
+  ArrowLeft, 
+  Loader2, 
+  CheckCircle2, 
+  Truck, 
+  CreditCard, 
+  User, 
+  Phone, 
+  MapPin, 
+  MessageSquare, 
+  AlertCircle, 
+  Package, 
+  Zap,
+  ChevronDown
+} from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+// Bangladesh Districts and their common Upazilas (Simplified list for standard use)
+const BD_GEOGRAPHY: { [key: string]: string[] } = {
+  "Dhaka": ["Adabor", "Badda", "Bangsal", "Bimanbandar", "Cantonment", "Chak Bazar", "Dakshinkhan", "Darus Salam", "Dhanmondi", "Demra", "Dhamrai", "Dohar", "Gendaria", "Gulshan", "Hazaribagh", "Jatrabari", "Kadamtali", "Kafrul", "Kalabagan", "Kamrangirchar", "Keraniganj", "Khilgaon", "Khilkhet", "Kotwali", "Lalbagh", "Mirpur", "Mohammadpur", "Motijheel", "Nawabganj", "New Market", "Pallabi", "Paltan", "Ramna", "Rampura", "Sabujbagh", "Savar", "Shah Ali", "Shahbagh", "Sher-e-Bangla Nagar", "Shyampur", "Sutrapur", "Tejgaon", "Turag", "Uttar Khan", "Vatara", "Wari"],
+  "Chittagong": ["Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda", "Chittagong Sadar"],
+  "Gazipur": ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],
+  "Narayanganj": ["Narayanganj Sadar", "Araihazar", "Bandar", "Rupganj", "Sonargaon"],
+  "Sylhet": ["Sylhet Sadar", "Beanibazar", "Bishwanath", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat"],
+  "Rajshahi": ["Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"],
+  "Khulna": ["Batiaghata", "Dacope", "Dumuria", "Dighalia", "Koyra", "Paikgachha", "Phultala", "Rupa", "Terokhada"],
+  "Barisal": ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Gaurnadi", "Hizla", "Barisal Sadar", "Mehendiganj", "Muladi", "Wazirpur"],
+  "Comilla": ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Daudkandi", "Debidwar", "Homna", "Laksam", "Muradnagar", "Nangalkot", "Comilla Sadar", "Titas"],
+  "Mymensingh": ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Mymensingh Sadar", "Muktagacha", "Nandail", "Phulpur", "Trishal"],
+  "Bogura": ["Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatola"],
+  "Rangpur": ["Badarganj", "Gangachara", "Kaunia", "Rangpur Sadar", "Mithapukur", "Pirgachha", "Pirganj", "Taraganj"]
+};
 
 export default function CheckoutPage() {
   const { cart, totalPrice, clearCart } = useCart();
@@ -25,21 +64,19 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // Fetch products to check individual shipping settings
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products } = useCollection(productsRef);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
   
-  // Logic: Only apply delivery charge if at least one product in cart has applyDeliveryCharge set to true
   const [deliveryCharge, setDeliveryCharge] = useState(0);
 
   useEffect(() => {
     if (settings && products && cart.length > 0) {
       const anyProductRequiresShipping = cart.some(item => {
         const product = products.find(p => p.id === item.id);
-        return product?.applyDeliveryCharge !== false; // Default to true if not found or explicitly true
+        return product?.applyDeliveryCharge !== false;
       });
 
       if (anyProductRequiresShipping) {
@@ -55,11 +92,12 @@ export default function CheckoutPage() {
   const [formData, setFormData] = useState({
     name: user?.displayName || '',
     phone: '',
+    district: '',
+    upazila: '',
     address: '',
     note: ''
   });
 
-  // Prefill name if user is logged in
   useEffect(() => {
     if (user?.displayName && !formData.name) {
       setFormData(prev => ({ ...prev, name: user.displayName! }));
@@ -68,11 +106,11 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone || !formData.address) {
+    if (!formData.name || !formData.phone || !formData.district || !formData.upazila || !formData.address) {
       toast({ 
         variant: "destructive", 
         title: "Information Missing", 
-        description: "Please fill in all required fields to proceed." 
+        description: "Please fill in all required fields (including District and Upazila) to proceed." 
       });
       return;
     }
@@ -90,13 +128,18 @@ export default function CheckoutPage() {
     const orderId = crypto.randomUUID();
     const orderRef = doc(db, 'orders', orderId);
 
+    const fullAddress = `${formData.address}, ${formData.upazila}, ${formData.district}`;
+
     const orderData = {
       id: orderId,
-      userId: user?.uid || null, // Attach UID if logged in (Supports Guest Checkout if null)
+      userId: user?.uid || null,
       customerInfo: {
         name: formData.name,
         phone: formData.phone,
-        address: formData.address,
+        district: formData.district,
+        upazila: formData.upazila,
+        address: formData.address, // House/Road detailed info
+        fullAddress: fullAddress, // Combined for easy reading
         note: formData.note
       },
       cartItems: cart.map(item => ({
@@ -150,6 +193,10 @@ export default function CheckoutPage() {
   }
 
   const inputClasses = "h-14 bg-background border-border focus:border-primary/50 focus:ring-1 focus:ring-primary/10 rounded-2xl font-bold transition-all shadow-sm";
+  const selectTriggerClasses = "h-14 bg-background border-border focus:border-primary/50 focus:ring-1 focus:ring-primary/10 rounded-2xl font-bold shadow-sm";
+
+  const districts = Object.keys(BD_GEOGRAPHY).sort();
+  const upazilas = formData.district ? BD_GEOGRAPHY[formData.district].sort() : [];
 
   return (
     <div className="bg-background min-h-screen">
@@ -215,15 +262,55 @@ export default function CheckoutPage() {
                       />
                     </div>
                   </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-3">
+                      <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground tracking-widest">
+                        <MapPin className="w-3.5 h-3.5 text-primary" /> District / জেলা *
+                      </Label>
+                      <Select 
+                        value={formData.district} 
+                        onValueChange={(val) => setFormData({...formData, district: val, upazila: ''})}
+                      >
+                        <SelectTrigger className={selectTriggerClasses}>
+                          <SelectValue placeholder="Select District / জেলা বেছে নিন" />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-80 rounded-2xl">
+                          {districts.map((district) => (
+                            <SelectItem key={district} value={district} className="font-bold py-3 rounded-xl">{district}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-3">
+                      <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground tracking-widest">
+                        <MapPin className="w-3.5 h-3.5 text-primary" /> Upazila / থানা *
+                      </Label>
+                      <Select 
+                        value={formData.upazila} 
+                        onValueChange={(val) => setFormData({...formData, upazila: val})}
+                        disabled={!formData.district}
+                      >
+                        <SelectTrigger className={selectTriggerClasses}>
+                          <SelectValue placeholder={formData.district ? "Select Upazila / থানা বেছে নিন" : "Select District First"} />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-80 rounded-2xl">
+                          {upazilas.map((upazila) => (
+                            <SelectItem key={upazila} value={upazila} className="font-bold py-3 rounded-xl">{upazila}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
                   
                   <div className="space-y-3">
                     <Label className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground tracking-widest">
-                      <MapPin className="w-3.5 h-3.5 text-primary" /> Delivery Address / ঠিকানা *
+                      <MapPin className="w-3.5 h-3.5 text-primary" /> Full Address / বিস্তারিত ঠিকানা *
                     </Label>
                     <Input 
                       value={formData.address}
                       onChange={(e) => setFormData({...formData, address: e.target.value})}
-                      placeholder="House No, Road, Area and City"
+                      placeholder="House No, Road, Area (বাসা নং, রোড, এলাকা)"
                       className={inputClasses}
                     />
                   </div>
