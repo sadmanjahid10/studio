@@ -117,13 +117,6 @@ export default function Navbar() {
             {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
           </Button>
 
-          <Link href={user ? '/account' : '/login'}>
-            <Button variant="ghost" size="icon" className="hover:bg-muted rounded-full group relative h-10 w-10">
-              <User className={`w-5 h-5 ${user ? 'text-primary' : 'text-foreground'}`} />
-              {user && <span className="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full border-2 border-background"></span>}
-            </Button>
-          </Link>
-
           <CartDrawer />
 
           <Sheet>
