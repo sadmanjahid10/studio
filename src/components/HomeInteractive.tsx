@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ProductGrid from '@/components/ProductGrid';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LayoutGrid, Package, Zap, ChevronRight, Layers } from 'lucide-react';
@@ -74,6 +75,32 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: allProducts } = useCollection(productsRef);
 
+  // Sync state when URL params change (e.g. from Navbar clicks)
+  useEffect(() => {
+    if (initialCategory !== activeCategory) {
+      setActiveCategory(initialCategory);
+      setActiveSubCategory('All');
+      
+      // Auto-scroll to shop section when category is selected from outside
+      if (initialCategory !== 'All') {
+        const shopSection = document.getElementById('shop-section');
+        if (shopSection) {
+          const offset = 100;
+          const elementPosition = shopSection.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - offset;
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          });
+        }
+      }
+    }
+  }, [initialCategory]);
+
+  useEffect(() => {
+    setActiveSubCategory(initialSubCategory);
+  }, [initialSubCategory]);
+
   const flashSaleProducts = allProducts?.filter(p => p.isFlashSale && p.stockStatus !== 'Out of Stock') || [];
 
   const categories = categoriesData ? [
@@ -87,6 +114,9 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
   const handleCategoryChange = (val: string) => {
     setActiveCategory(val);
     setActiveSubCategory('All');
+    
+    // Update URL without page reload if possible or let the parent handle it
+    // For local interaction, we just update state and scroll
     const shopSection = document.getElementById('shop-section');
     if (shopSection) {
       const offset = 100;
@@ -125,7 +155,7 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
         </div>
       )}
 
-      {/* Modern Category Navigation - STICKY REMOVED */}
+      {/* Modern Category Navigation */}
       <div className="py-6 mb-2 border-b border-border">
         <div className="container mx-auto">
           <div className="flex items-center gap-3 mb-4">
