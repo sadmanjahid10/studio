@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Cpu, Facebook, Instagram, Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
+import { Cpu, Facebook, Instagram, Mail, Phone, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 
@@ -130,13 +130,26 @@ export default function Footer() {
           </div>
         )}
 
-        <div className="pt-10 border-t border-slate-100 dark:border-border flex flex-col items-center text-center gap-6">
-          <p className="text-slate-900 dark:text-white text-sm font-black uppercase tracking-widest">
-            Copyright © {new Date().getFullYear()} {settings?.storeName || "Dhaka Windows"}
-          </p>
-          <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] max-w-md leading-relaxed">
-            Leading Premium Gadgets & High-Performance Hardware Store in Bangladesh. Authentic Quality Guaranteed.
-          </p>
+        <div className="pt-10 border-t border-slate-100 dark:border-border flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="flex flex-col items-center md:items-start gap-2">
+            <p className="text-slate-900 dark:text-white text-sm font-black uppercase tracking-widest">
+              © {new Date().getFullYear()} <span className="text-primary">{settings?.storeName || "Dhaka Windows"}</span>. All Rights Reserved.
+            </p>
+            <p className="text-slate-400 text-[9px] font-bold uppercase tracking-[0.2em] leading-relaxed text-center md:text-left">
+              Leading Premium Gadgets & High-Performance Hardware in Bangladesh.
+            </p>
+          </div>
+          
+          <div className="flex items-center gap-6">
+             <div className="flex items-center gap-2 px-4 py-2 bg-primary/5 rounded-full border border-primary/10 shadow-sm">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span className="text-[9px] font-black uppercase tracking-widest text-primary">Secure Platform Online</span>
+             </div>
+             <div className="hidden sm:flex items-center gap-2 text-slate-300 dark:text-slate-700">
+                <ShieldCheck className="w-4 h-4" />
+                <span className="text-[9px] font-black uppercase tracking-widest">SSL Encrypted</span>
+             </div>
+          </div>
         </div>
       </div>
     </footer>
