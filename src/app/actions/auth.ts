@@ -19,7 +19,7 @@ export async function verifyPinAction(pin: string) {
     const settingsData = await settingsResponse.json();
     const adminPin = settingsData?.fields?.adminPin?.stringValue;
 
-    if (adminPin === pin) {
+    if (adminPin && adminPin === pin) {
       const cookieStore = await cookies();
       cookieStore.set('dw-admin-session', 'admin', { 
         httpOnly: true, 
@@ -68,6 +68,27 @@ export async function verifyPinAction(pin: string) {
     console.error('Auth Verification Error:', error);
     return { success: false, message: 'Internal Server Error during verification.' };
   }
+}
+
+/**
+ * Gets the current admin session details from the cookie.
+ */
+export async function getAdminSessionAction() {
+  const cookieStore = await cookies();
+  const session = cookieStore.get('dw-admin-session')?.value;
+  
+  if (!session) return null;
+  
+  if (session === 'admin') {
+    return { role: 'admin', permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators'] };
+  }
+  
+  if (session.startsWith('moderator:')) {
+    const name = session.split(':')[1];
+    return { role: 'moderator', name, permissions: ['analytics', 'inventory', 'orders', 'landing'] };
+  }
+  
+  return null;
 }
 
 /**
