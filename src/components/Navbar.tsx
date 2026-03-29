@@ -1,12 +1,14 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Search, Menu, Cpu, Moon, Sun, X, User } from 'lucide-react';
+import { Search, Menu, Cpu, Moon, Sun, X, User, ChevronDown, LayoutGrid, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import CartDrawer from './CartDrawer';
 import { useFirestore, useDoc, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
@@ -127,37 +129,65 @@ export default function Navbar() {
                 <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-background border-l border-border w-[280px] flex flex-col p-8">
-              <SheetHeader className="mb-8">
-                <SheetTitle className="text-primary font-black text-xl text-left uppercase tracking-tighter">Store Menu</SheetTitle>
+            <SheetContent side="right" className="bg-background border-l border-border w-[300px] flex flex-col p-6 overflow-hidden">
+              <SheetHeader className="mb-6">
+                <SheetTitle className="text-primary font-black text-2xl text-left uppercase tracking-tighter">Store Menu</SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col gap-1 flex-1 overflow-y-auto no-scrollbar">
+              
+              <div className="flex flex-col gap-2 flex-1 overflow-y-auto no-scrollbar pr-2">
                 <SheetClose asChild>
-                  <Link href="/?category=All" className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground hover:text-primary transition-all">
-                    All Products
+                  <Link href="/" className="flex items-center gap-3 text-sm font-black p-4 rounded-2xl bg-muted/30 text-foreground hover:bg-primary/5 hover:text-primary transition-all uppercase tracking-widest border border-transparent hover:border-primary/10">
+                    <LayoutGrid className="w-4 h-4" /> Home
                   </Link>
                 </SheetClose>
-                {categories?.map((cat) => (
-                  <SheetClose asChild key={cat.id}>
-                    <Link href={`/?category=${encodeURIComponent(cat.name)}`} className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground hover:text-primary transition-all">
-                      {cat.name}
+
+                <Accordion type="single" collapsible className="w-full">
+                  <AccordionItem value="categories" className="border-none">
+                    <AccordionTrigger className="flex items-center gap-3 text-sm font-black p-4 rounded-2xl bg-muted/30 text-foreground hover:bg-primary/5 hover:text-primary transition-all uppercase tracking-widest border border-transparent hover:no-underline [&[data-state=open]]:bg-primary/5 [&[data-state=open]]:text-primary [&[data-state=open]]:border-primary/10">
+                      <div className="flex items-center gap-3">
+                        <Package className="w-4 h-4" /> All Products
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pt-2 pb-0 flex flex-col gap-1 pl-4 border-l-2 border-primary/10 ml-6">
+                      <SheetClose asChild>
+                        <Link href="/?category=All" className="text-xs font-bold p-3 rounded-xl hover:bg-muted text-muted-foreground hover:text-primary transition-all flex items-center gap-2">
+                          <div className="w-1 h-1 rounded-full bg-current opacity-40"></div>
+                          View All
+                        </Link>
+                      </SheetClose>
+                      {categories?.map((cat) => (
+                        <SheetClose asChild key={cat.id}>
+                          <Link href={`/?category=${encodeURIComponent(cat.name)}`} className="text-xs font-bold p-3 rounded-xl hover:bg-muted text-muted-foreground hover:text-primary transition-all flex items-center gap-2">
+                            <div className="w-1 h-1 rounded-full bg-current opacity-40"></div>
+                            {cat.name}
+                          </Link>
+                        </SheetClose>
+                      ))}
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+
+                <Separator className="my-4 opacity-50" />
+                
+                <div className="space-y-2">
+                  <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest px-4 mb-2">My Account</p>
+                  <SheetClose asChild>
+                    <Link href={user ? '/account' : '/login'} className="text-sm font-bold p-4 rounded-2xl bg-muted/20 hover:bg-muted text-foreground flex items-center gap-3 transition-all border border-transparent">
+                      <div className="w-8 h-8 rounded-lg bg-background flex items-center justify-center border border-border shadow-sm">
+                        <User className="w-4 h-4 text-primary" />
+                      </div>
+                      {user ? 'My Profile' : 'Login / Signup'}
                     </Link>
                   </SheetClose>
-                ))}
-                <Separator className="my-4" />
-                <SheetClose asChild>
-                  <Link href={user ? '/account' : '/login'} className="text-sm font-bold p-3 rounded-xl hover:bg-muted text-foreground flex items-center gap-3">
-                    <User className="w-4 h-4" /> {user ? 'My Profile' : 'Login / Signup'}
-                  </Link>
-                </SheetClose>
+                </div>
               </div>
               
               <div className="mt-auto pt-6 border-t border-border flex flex-col gap-4">
-                <div className="px-2 py-1">
+                <div className="px-2">
                   <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-3">Preferences</p>
                   <Button 
                     variant="ghost" 
-                    className="w-full justify-start gap-3 h-12 rounded-xl hover:bg-primary/5 hover:text-primary transition-all font-bold text-sm"
+                    className="w-full justify-start gap-3 h-14 rounded-2xl hover:bg-primary/5 hover:text-primary transition-all font-black text-[10px] uppercase tracking-widest border border-border/50 shadow-sm"
                     onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                   >
                     <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center">
