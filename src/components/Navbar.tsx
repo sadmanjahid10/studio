@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -8,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import CartDrawer from './CartDrawer';
-import { useFirestore, useDoc, useCollection, useMemoFirebase, useUser } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useUser } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { useTheme } from './ThemeProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -64,10 +65,10 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-xl">
-      <div className="container mx-auto px-4 h-16 md:h-24 flex items-center justify-between gap-4">
+      <div className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-4">
         {/* Logo Section - Left Aligned & Stable */}
         <div 
-          className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden py-2"
+          className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden"
           suppressHydrationWarning
         >
           <Link href="/" className="flex items-center w-full">
@@ -88,14 +89,14 @@ export default function Navbar() {
         </div>
 
         {/* Desktop Search */}
-        <div className="hidden md:flex flex-1 max-w-lg relative group mx-4">
+        <div className="hidden lg:flex flex-1 max-w-md relative group mx-4">
           <Input 
             placeholder="Search premium gadgets..." 
-            className="bg-muted/50 border-transparent focus:bg-background focus:border-primary/50 h-12 pl-12 pr-10 rounded-2xl transition-all text-sm shadow-sm w-full"
+            className="bg-muted/50 border-transparent focus:bg-background focus:border-primary/50 h-11 pl-12 pr-10 rounded-2xl transition-all text-sm shadow-sm w-full"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           {searchQuery && (
             <button 
               onClick={clearSearch}
@@ -107,8 +108,8 @@ export default function Navbar() {
         </div>
 
         {/* Icons Area */}
-        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
-          <Button variant="ghost" size="icon" className="md:hidden hover:bg-muted rounded-full" onClick={() => setIsSearchOpen(!isSearchOpen)}>
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <Button variant="ghost" size="icon" className="lg:hidden hover:bg-muted rounded-full" onClick={() => setIsSearchOpen(!isSearchOpen)}>
             {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
           </Button>
 
@@ -174,7 +175,7 @@ export default function Navbar() {
       
       {/* Mobile Search Overlay */}
       {isSearchOpen && (
-        <div className="md:hidden p-4 bg-background border-b border-border animate-in slide-in-from-top duration-300">
+        <div className="lg:hidden p-4 bg-background border-b border-border animate-in slide-in-from-top duration-300">
           <div className="relative">
             <Input 
               placeholder="What are you looking for?" 

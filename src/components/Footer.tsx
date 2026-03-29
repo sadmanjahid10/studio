@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -42,7 +43,7 @@ export default function Footer() {
           <div className="space-y-6">
             {/* Logo Section - Left Aligned & Stable Structure */}
             <div 
-              className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden mb-6 py-2"
+              className="flex items-center justify-start dynamic-logo-width shrink-0 overflow-hidden mb-6"
               suppressHydrationWarning
             >
               <Link href="/" className="flex items-center w-full">
