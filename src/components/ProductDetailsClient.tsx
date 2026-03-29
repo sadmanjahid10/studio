@@ -36,7 +36,8 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
   const { toast } = useToast();
   const db = useFirestore();
   const { addToCart } = useCart();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isBN = language === 'bn';
   
   const productRef = useMemoFirebase(() => doc(db, 'products', id), [db, id]);
   const { data: product, isLoading } = useDoc(productRef);
@@ -111,6 +112,10 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
     );
   }
 
+  const stockText = product.stockStatus === 'In Stock' 
+    ? (isBN ? 'স্টক আছে' : 'In Stock')
+    : (isBN ? 'স্টক শেষ' : 'Out of Stock');
+
   return (
     <div className="bg-background min-h-screen">
       <div className="container mx-auto px-4 py-4 md:py-8">
@@ -139,7 +144,7 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* Left Column: Media */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="relative aspect-square rounded-2xl md:rounded-[2.5rem] overflow-hidden bg-muted/20 border border-border shadow-xl group">
+            <div className="relative aspect-square rounded-xl md:rounded-2xl overflow-hidden bg-muted/20 border border-border shadow-xl group">
               {product.imageUrls?.[activeImage] ? (
                 <img 
                   src={product.imageUrls[activeImage]} 
@@ -180,58 +185,61 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
           {/* Right Column: Content */}
           <div className="lg:col-span-5">
             <div className="sticky top-28 space-y-6">
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center gap-3">
                   <div className={`px-2 py-0.5 rounded-full flex items-center gap-1.5 ${product.stockStatus === 'In Stock' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-600'}`}>
                     <div className={`w-1 h-1 rounded-full ${product.stockStatus === 'In Stock' ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
-                    <span className="text-[8px] font-black uppercase tracking-widest">{product.stockStatus}</span>
+                    <span className="text-[8px] font-black uppercase tracking-widest">{stockText}</span>
                   </div>
                   {product.subCategory && (
                     <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">/ {product.subCategory}</span>
                   )}
                 </div>
 
-                <h1 className="text-2xl md:text-4xl font-black text-foreground uppercase tracking-tighter leading-tight">
+                <h1 className="text-xl md:text-2xl font-black text-foreground uppercase tracking-tight leading-tight">
                   {product.name}
                 </h1>
 
                 <div className="flex items-center gap-4 pt-1">
                   <div className="flex flex-col">
-                    <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-0.5">Elite Price</span>
+                    <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-0.5">{isBN ? 'সেরা দাম' : 'Elite Price'}</span>
                     <div className="flex items-baseline gap-2">
-                      <p className="text-primary font-black text-2xl md:text-3xl tracking-tighter">৳ {product.price.toLocaleString()}</p>
+                      <p className="text-primary font-black text-xl md:text-2xl tracking-tighter">৳ {product.price.toLocaleString()}</p>
                       {product.originalPrice && product.originalPrice > product.price && (
-                        <p className="text-sm md:text-base text-muted-foreground/40 font-bold line-through">৳ {product.originalPrice.toLocaleString()}</p>
+                        <p className="text-xs md:text-sm text-muted-foreground/40 font-bold line-through">৳ {product.originalPrice.toLocaleString()}</p>
                       )}
                     </div>
                   </div>
                   {product.discountPercentage > 0 && (
                     <div className="bg-red-500 text-white font-black px-2 py-1 rounded-lg text-[10px] uppercase shadow-md">
-                      {product.discountPercentage}% OFF
+                      {product.discountPercentage}% {isBN ? 'ছাড়' : 'OFF'}
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="relative">
-                <div className="absolute -left-3 top-0 bottom-0 w-0.5 bg-primary/20 rounded-full"></div>
-                <p className="text-muted-foreground text-xs md:text-sm font-medium leading-relaxed pl-3 italic">
-                  {product.description}
-                </p>
+              <div className="space-y-2">
+                <h4 className="text-[9px] font-black uppercase tracking-widest text-primary">{isBN ? 'পণ্যের বিবরণ' : 'Description'}</h4>
+                <div className="relative">
+                  <div className="absolute -left-3 top-0 bottom-0 w-0.5 bg-primary/20 rounded-full"></div>
+                  <p className="text-muted-foreground text-xs font-medium leading-relaxed pl-3 italic">
+                    {product.description}
+                  </p>
+                </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="bg-card border border-border p-3 rounded-xl text-center flex flex-col items-center gap-1.5 hover:border-primary/20 transition-all group">
-                  <Truck className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                  <span className="text-[7px] font-black uppercase tracking-widest text-muted-foreground">Fast Transit</span>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="bg-card border border-border p-2 rounded-xl text-center flex flex-col items-center gap-1 hover:border-primary/20 transition-all group">
+                  <Truck className="w-3.5 h-3.5 text-primary group-hover:scale-110 transition-transform" />
+                  <span className="text-[7px] font-black uppercase tracking-widest text-muted-foreground">{isBN ? 'দ্রুত ডেলিভারি' : 'Fast Transit'}</span>
                 </div>
-                <div className="bg-card border border-border p-3 rounded-xl text-center flex flex-col items-center gap-1.5 hover:border-primary/20 transition-all group">
-                  <ShieldCheck className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                  <span className="text-[7px] font-black uppercase tracking-widest text-muted-foreground">Authentic</span>
+                <div className="bg-card border border-border p-2 rounded-xl text-center flex flex-col items-center gap-1 hover:border-primary/20 transition-all group">
+                  <ShieldCheck className="w-3.5 h-3.5 text-primary group-hover:scale-110 transition-transform" />
+                  <span className="text-[7px] font-black uppercase tracking-widest text-muted-foreground">{isBN ? '১০০% আসল' : 'Authentic'}</span>
                 </div>
-                <div className="bg-card border border-border p-3 rounded-xl text-center flex flex-col items-center gap-1.5 hover:border-primary/20 transition-all group">
-                  <RefreshCcw className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                  <span className="text-[7px] font-black uppercase tracking-widest text-muted-foreground">24/7 Care</span>
+                <div className="bg-card border border-border p-2 rounded-xl text-center flex flex-col items-center gap-1 hover:border-primary/20 transition-all group">
+                  <RefreshCcw className="w-3.5 h-3.5 text-primary group-hover:scale-110 transition-transform" />
+                  <span className="text-[7px] font-black uppercase tracking-widest text-muted-foreground">{isBN ? 'সাপোর্ট' : '24/7 Care'}</span>
                 </div>
               </div>
 
@@ -240,14 +248,14 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
                   onClick={handleAddToCart} 
                   disabled={product.stockStatus === 'Out of Stock'} 
                   variant="outline"
-                  className="h-12 border-2 border-foreground hover:bg-foreground hover:text-background rounded-xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all"
+                  className="h-11 border-2 border-foreground hover:bg-foreground hover:text-background rounded-xl font-black uppercase tracking-widest text-[9px] flex items-center justify-center gap-2 transition-all"
                 >
                   <ShoppingCart className="w-3.5 h-3.5" /> {t('product.add')}
                 </Button>
                 <Button 
                   onClick={handleBuyNow} 
                   disabled={product.stockStatus === 'Out of Stock'} 
-                  className={`h-12 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600' : 'bg-primary'} text-white font-black rounded-xl uppercase tracking-widest text-[10px] shadow-lg flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 transition-all`}
+                  className={`h-11 ${product.isFlashSale ? 'bg-amber-500 hover:bg-amber-600' : 'bg-primary'} text-white font-black rounded-xl uppercase tracking-widest text-[9px] shadow-lg flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 transition-all`}
                 >
                   <Zap className="w-3.5 h-3.5" /> {t('product.buyNow')}
                 </Button>
@@ -262,21 +270,21 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
             <Button 
               onClick={handleAddToCart}
               variant="outline"
-              className="flex-1 h-12 rounded-xl font-black uppercase text-[9px] tracking-widest border-2 border-foreground"
+              className="flex-1 h-11 rounded-xl font-black uppercase text-[9px] tracking-widest border-2 border-foreground"
             >
               <ShoppingCart className="w-3.5 h-3.5 mr-1.5" /> {t('product.add')}
             </Button>
             <Button 
               onClick={handleBuyNow}
-              className="flex-1 h-12 rounded-xl font-black uppercase text-[9px] tracking-widest bg-primary text-white shadow-lg"
+              className="flex-1 h-11 rounded-xl font-black uppercase text-[9px] tracking-widest bg-primary text-white shadow-lg"
             >
               <Zap className="w-3.5 h-3.5 mr-1.5" /> {t('product.buyNow')}
             </Button>
           </div>
         </div>
 
-        <div className="mt-16 md:mt-24">
-          <Separator className="mb-12 opacity-50" />
+        <div className="mt-12 md:mt-20">
+          <Separator className="mb-10 opacity-50" />
           <ReviewSection productId={id} />
         </div>
       </div>
