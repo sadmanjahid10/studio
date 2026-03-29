@@ -32,7 +32,8 @@ import {
   Bell,
   Award,
   Link as LinkIcon,
-  Layout
+  Layout,
+  Smartphone
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -212,6 +213,7 @@ export default function AdminPage() {
   const [moderatorFormData, setModeratorFormData] = useState({ name: '', pin: '' });
   const [siteSettings, setSiteSettings] = useState({
     logoUrl: '',
+    appIconUrl: '',
     faviconUrl: '',
     logoWidth: 180,
     storeName: 'Dhaka Windows',
@@ -235,6 +237,7 @@ export default function AdminPage() {
     if (settings) {
       setSiteSettings({
         logoUrl: settings.logoUrl || '',
+        appIconUrl: settings.appIconUrl || '',
         faviconUrl: settings.faviconUrl || '',
         logoWidth: settings.logoWidth || 180,
         storeName: settings.storeName || 'Dhaka Windows',
@@ -280,7 +283,7 @@ export default function AdminPage() {
       toast({ title: "Optimizing...", description: "Processing high-quality visuals." });
       let compressed = await compressImage(file, target === 'popup' || target === 'landing' ? 1200 : 800);
       
-      if (target === 'logo' || target === 'favicon') {
+      if (target === 'logo' || target === 'favicon' || target === 'appIcon') {
         toast({ title: "Refining...", description: "Removing background for transparency." });
         compressed = await removeBackground(compressed);
       }
@@ -299,6 +302,8 @@ export default function AdminPage() {
         setBrandFormData({ ...brandFormData, logoUrl: compressed });
       } else if (target === 'logo') {
         setSiteSettings({ ...siteSettings, logoUrl: compressed });
+      } else if (target === 'appIcon') {
+        setSiteSettings({ ...siteSettings, appIconUrl: compressed });
       } else if (target === 'favicon') {
         setSiteSettings({ ...siteSettings, faviconUrl: compressed });
       } else if (target === 'popup') {
@@ -585,7 +590,7 @@ export default function AdminPage() {
                             <img src={url} className="w-full h-full object-cover" />
                             <button onClick={() => {
                               const newUrls = [...formData.imageUrls];
-                              newUrls[i] = '';
+                              newUrls[index] = '';
                               setFormData({...formData, imageUrls: newUrls});
                             }} className="absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity">
                               <X className="w-3 h-3" />
@@ -989,10 +994,11 @@ export default function AdminPage() {
                   <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Logo Width (px)</Label>
                   <Input type="number" min={50} max={450} value={siteSettings.logoWidth} onChange={(e) => setSiteSettings({...siteSettings, logoWidth: Number(e.target.value)})} className="h-14 rounded-2xl" />
                 </div>
-                <div className="grid grid-cols-2 gap-6">
+                
+                <div className="grid grid-cols-1 gap-6">
                   <div className="space-y-4">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Main Logo</Label>
-                    <div className="aspect-square rounded-3xl border-2 border-dashed flex flex-col items-center justify-center p-4 bg-muted/20 relative group overflow-hidden">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Main Website Logo</Label>
+                    <div className="h-32 rounded-3xl border-2 border-dashed flex flex-col items-center justify-center p-4 bg-muted/20 relative group overflow-hidden">
                       {siteSettings.logoUrl ? (
                         <>
                           <img src={siteSettings.logoUrl} className="max-w-full max-h-full object-contain" />
@@ -1009,23 +1015,49 @@ export default function AdminPage() {
                       )}
                     </div>
                   </div>
-                  <div className="space-y-4">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Favicon (Tab)</Label>
-                    <div className="aspect-square rounded-3xl border-2 border-dashed flex flex-col items-center justify-center p-4 bg-muted/20 relative group overflow-hidden">
-                      {siteSettings.faviconUrl ? (
-                        <>
-                          <img src={siteSettings.faviconUrl} className="w-12 h-12 object-contain" />
-                          <label className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center cursor-pointer text-white text-[8px] font-black uppercase tracking-widest">
-                            Change <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'favicon')} />
+
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                        <Smartphone className="w-3 h-3" /> App Icon (PWA)
+                      </Label>
+                      <div className="aspect-square rounded-3xl border-2 border-dashed flex flex-col items-center justify-center p-4 bg-primary/5 relative group overflow-hidden">
+                        {siteSettings.appIconUrl ? (
+                          <>
+                            <img src={siteSettings.appIconUrl} className="max-w-full max-h-full object-contain rounded-xl" />
+                            <label className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center cursor-pointer text-white text-[8px] font-black uppercase tracking-widest">
+                              Change <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'appIcon')} />
+                            </label>
+                          </>
+                        ) : (
+                          <label className="cursor-pointer text-center p-4">
+                            <Smartphone className="w-8 h-8 text-primary/30 mx-auto mb-2" />
+                            <span className="text-[8px] font-black uppercase">Square Icon</span>
+                            <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'appIcon')} />
                           </label>
-                        </>
-                      ) : (
-                        <label className="cursor-pointer text-center p-4">
-                          <ImageIcon className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
-                          <span className="text-[8px] font-black uppercase">Upload Icon</span>
-                          <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'favicon')} />
-                        </label>
-                      )}
+                        )}
+                      </div>
+                      <p className="text-[8px] font-bold text-muted-foreground uppercase leading-tight">Recommended: Square 512x512px PNG</p>
+                    </div>
+
+                    <div className="space-y-4">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Favicon (Tab)</Label>
+                      <div className="aspect-square rounded-3xl border-2 border-dashed flex flex-col items-center justify-center p-4 bg-muted/20 relative group overflow-hidden">
+                        {siteSettings.faviconUrl ? (
+                          <>
+                            <img src={siteSettings.faviconUrl} className="w-12 h-12 object-contain" />
+                            <label className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center cursor-pointer text-white text-[8px] font-black uppercase tracking-widest">
+                              Change <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'favicon')} />
+                            </label>
+                          </>
+                        ) : (
+                          <label className="cursor-pointer text-center p-4">
+                            <ImageIcon className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+                            <span className="text-[8px] font-black uppercase">Upload Icon</span>
+                            <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'favicon')} />
+                          </label>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>

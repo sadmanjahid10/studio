@@ -1,8 +1,10 @@
 
 import { Metadata, Viewport } from "next";
+import AdminPwaManager from "@/components/AdminPwaManager";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | Dhaka Windows",
+  // Fallback static manifest for initial load, will be overridden by AdminPwaManager
   manifest: "/admin-manifest.json",
   appleWebApp: {
     capable: true,
@@ -29,6 +31,7 @@ export default function AdminLayout({
 }) {
   return (
     <div className="admin-pwa-wrapper">
+      <AdminPwaManager />
       {children}
     </div>
   );

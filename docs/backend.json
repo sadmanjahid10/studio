@@ -147,6 +147,7 @@
       "type": "object",
       "properties": {
         "logoUrl": { "type": "string" },
+        "appIconUrl": { "type": "string", "description": "The URL of the square icon used for the PWA app." },
         "faviconUrl": { "type": "string", "description": "The URL of the site favicon." },
         "logoWidth": { "type": "number", "description": "Width of the logo in pixels." },
         "primaryColor": { "type": "string", "description": "Primary brand color in Hex format." },
