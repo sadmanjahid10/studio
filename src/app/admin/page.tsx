@@ -1,7 +1,7 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { 
   Shield, 
   Package, 
@@ -34,7 +34,8 @@ import {
   Link as LinkIcon,
   Layout,
   Smartphone,
-  Lock
+  Lock,
+  Mail
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,13 +54,18 @@ import {
   useCollection, 
   useDoc,
   useMemoFirebase,
+  useUser,
+  useAuth,
   setDocumentNonBlocking,
   updateDocumentNonBlocking, 
   deleteDocumentNonBlocking 
 } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
+import { signOut } from 'firebase/auth';
 import { createSteadfastOrder } from '@/app/actions/courier';
 import LoadingSpinner from '@/components/LoadingSpinner';
+
+const ADMIN_EMAIL = 'dhakawindows@gmail.com';
 
 type UserRole = 'admin' | 'moderator';
 
@@ -84,8 +90,24 @@ export default function AdminPage() {
   const [pin, setPin] = useState('');
   const [activeTab, setActiveTab] = useState('analytics');
   const [isCourierLoading, setIsCourierLoading] = useState<string | null>(null);
+  
+  const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
   const { toast } = useToast();
   const db = useFirestore();
+
+  // Auto-authorize if logged in with dhakawindows@gmail.com
+  useEffect(() => {
+    if (user?.email === ADMIN_EMAIL) {
+      setIsAuthorized(true);
+      setLoggedUser({ 
+        role: 'admin', 
+        permissions: ALL_MODULES.map(m => m.id) 
+      });
+      setActiveTab('analytics');
+    }
+  }, [user]);
 
   const [orderSearchTerm, setOrderSearchTerm] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState('all');
@@ -302,7 +324,7 @@ export default function AdminPage() {
         permissions: ALL_MODULES.map(m => m.id) 
       });
       setActiveTab('analytics');
-      toast({ title: "Authorized", description: "Full Admin Access." });
+      toast({ title: "Authorized", description: "Super Admin PIN Verification Successful." });
     } else if (moderator) {
       setIsAuthorized(true);
       const perms = moderator.permissions || ['inventory', 'orders'];
@@ -445,9 +467,18 @@ export default function AdminPage() {
     return loggedUser?.permissions.includes(mod.id);
   });
 
+  const handleLogout = async () => {
+    if (user?.email === ADMIN_EMAIL) {
+      await signOut(auth);
+    }
+    setIsAuthorized(false);
+    setLoggedUser(null);
+    router.push('/');
+  };
+
   if (!isAuthorized) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background p-6">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-background p-6">
         <Card className="w-full max-w-md rounded-[2.5rem] shadow-2xl border-none">
           <CardHeader className="text-center pt-10">
             <div className="mx-auto w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center text-primary mb-6">
@@ -456,7 +487,7 @@ export default function AdminPage() {
             <CardTitle className="text-3xl font-black uppercase tracking-tighter">Admin Access</CardTitle>
             <CardDescription className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground mt-2">Enter your 4-digit security PIN</CardDescription>
           </CardHeader>
-          <CardContent className="p-10">
+          <CardContent className="p-10 space-y-8">
             <form onSubmit={handleLogin} className="space-y-6">
               <input 
                 type="password" 
@@ -466,8 +497,23 @@ export default function AdminPage() {
                 onChange={(e) => setPin(e.target.value)} 
                 autoFocus 
               />
-              <Button type="submit" className="w-full h-16 font-black rounded-2xl uppercase tracking-widest text-sm shadow-xl shadow-primary/20">Access Dashboard</Button>
+              <Button type="submit" className="w-full h-16 font-black rounded-2xl uppercase tracking-widest text-sm shadow-xl shadow-primary/20">Verify Access</Button>
             </form>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center"><Separator className="w-full" /></div>
+              <div className="relative flex justify-center text-[8px] uppercase font-black">
+                <span className="bg-card px-4 text-muted-foreground tracking-[0.4em]">Main Authority</span>
+              </div>
+            </div>
+
+            <Button 
+              onClick={() => router.push('/login')}
+              variant="outline" 
+              className="w-full h-14 rounded-2xl font-black uppercase tracking-widest text-[9px] border-primary/20 hover:bg-primary/5 text-primary flex items-center justify-center gap-3"
+            >
+              <Mail className="w-4 h-4" /> Owner Email Login
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -491,7 +537,7 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
-        <Button variant="ghost" onClick={() => { setIsAuthorized(false); setLoggedUser(null); }} className="hover:text-red-500 font-bold uppercase text-[10px] tracking-widest rounded-xl">
+        <Button variant="ghost" onClick={handleLogout} className="hover:text-red-500 font-bold uppercase text-[10px] tracking-widest rounded-xl">
           <LogOut className="mr-2 w-4 h-4" /> Sign Out
         </Button>
       </div>
