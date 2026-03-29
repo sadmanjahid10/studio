@@ -125,10 +125,10 @@ export default function HomeInteractive({ initialCategory, initialSubCategory, i
         </div>
       )}
 
-      {/* Modern Category Navigation */}
-      <div className="sticky top-16 md:top-20 z-30 bg-background/95 backdrop-blur-xl py-4 border-b border-border -mx-4 px-4 shadow-sm">
+      {/* Modern Category Navigation - STICKY REMOVED */}
+      <div className="py-6 mb-2 border-b border-border">
         <div className="container mx-auto">
-          <div className="flex items-center gap-3 mb-3">
+          <div className="flex items-center gap-3 mb-4">
             <div className="p-1.5 bg-primary/10 rounded-lg text-primary shrink-0"><Layers className="w-4 h-4" /></div>
             <h3 className="font-black text-[9px] uppercase tracking-[0.3em] text-muted-foreground whitespace-nowrap">Inventory Segments</h3>
             <div className="h-px bg-border flex-1"></div>
