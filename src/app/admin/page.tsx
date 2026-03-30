@@ -37,9 +37,11 @@ import {
   setDocumentNonBlocking,
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking,
+  useAuth
 } from '@/firebase';
+import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 import { collection, doc, query, orderBy } from 'firebase/firestore';
-import { clearAdminSessionAction, getAdminSessionAction, verifyAdminEmailAction } from '@/app/actions/auth';
+import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction } from '@/app/actions/auth';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
 
@@ -61,6 +63,7 @@ const ALL_MODULES = [
 
 export default function AdminPage() {
   const db = useFirestore();
+  const auth = useAuth();
   const { toast } = useToast();
 
   const [loggedUser, setLoggedUser] = useState<LoggedUser | null>(null);
@@ -95,27 +98,44 @@ export default function AdminPage() {
     syncAuth();
   }, []);
 
-  // Handle Email Login
+  // Handle Firebase Email Login
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(true);
     setAuthError(null);
     try {
-      const result = await verifyAdminEmailAction(email, password);
-      if (result.success) {
-        setLoggedUser(result as unknown as LoggedUser);
-        toast({ title: "Authenticated", description: "Terminal access granted." });
+      // 1. Sign in with Firebase Auth (Industry Standard Security)
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // 2. Verify against ownerEmail in Firestore for authorization
+      if (settings?.ownerEmail && user.email === settings.ownerEmail) {
+        // 3. Set secure server-side session cookie
+        const result = await setAdminSessionAction(user.email);
+        if (result.success) {
+          setLoggedUser({
+            role: 'admin',
+            permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners']
+          });
+          toast({ title: "Secure Terminal Access", description: "Authenticated via Firebase." });
+        } else {
+          setAuthError(result.message || "Session creation failed.");
+          await firebaseSignOut(auth);
+        }
       } else {
-        setAuthError(result.message);
+        setAuthError("Unauthorized: This account is not registered as the store owner.");
+        await firebaseSignOut(auth);
       }
-    } catch (err) {
-      setAuthError("Auth processing error.");
+    } catch (err: any) {
+      console.error(err);
+      setAuthError(err.message || "Invalid credentials.");
     } finally {
       setIsProcessing(false);
     }
   };
 
   const handleLogout = async () => {
+    await firebaseSignOut(auth);
     await clearAdminSessionAction();
     setLoggedUser(null);
   };
@@ -202,7 +222,7 @@ export default function AdminPage() {
                 Admin Entry
               </CardTitle>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mt-2">
-                Database Credentials Required
+                Secure Firebase Authentication
               </p>
             </CardHeader>
 
@@ -216,7 +236,7 @@ export default function AdminPage() {
 
               <form onSubmit={handleEmailAuth} className="space-y-5">
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Master Email</Label>
+                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Admin Email</Label>
                   <div className="relative">
                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
@@ -230,7 +250,7 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Master Password</Label>
+                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Password</Label>
                   <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
@@ -244,7 +264,7 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <Button className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-xs shadow-lg mt-4" disabled={isProcessing}>
-                  {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "Verify & Login"}
+                  {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "Secure Login"}
                 </Button>
               </form>
             </CardContent>
@@ -253,8 +273,6 @@ export default function AdminPage() {
       </div>
     );
   }
-
-  const allowedModules = ALL_MODULES;
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl animate-in fade-in duration-700">
@@ -268,9 +286,9 @@ export default function AdminPage() {
             <h1 className="text-2xl font-black uppercase tracking-tighter">Terminal Dashboard</h1>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline" className="text-[8px] font-black uppercase border-primary/20 text-primary bg-primary/5">
-                Database Verified
+                Session Active
               </Badge>
-              <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Master Session</span>
+              <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Master Admin</span>
             </div>
           </div>
         </div>
@@ -292,7 +310,7 @@ export default function AdminPage() {
               </div>
             </SelectTrigger>
             <SelectContent className="rounded-2xl">
-              {allowedModules.map(mod => (
+              {ALL_MODULES.map(mod => (
                 <SelectItem key={mod.id} value={mod.id} className="font-bold uppercase text-[10px] py-4 rounded-xl">
                   <div className="flex items-center gap-3">
                     {mod.icon} {mod.name}
@@ -403,24 +421,16 @@ export default function AdminPage() {
               <Card className="rounded-[2.5rem] border-border shadow-sm border-primary/20 bg-primary/5">
                 <CardHeader className="p-8 border-b border-primary/10">
                   <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><Lock className="w-5 h-5 text-primary" /> Master Credentials</CardTitle>
-                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Manage email and password stored in database</CardDescription>
+                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Manage authorized admin email address</CardDescription>
                 </CardHeader>
                 <CardContent className="p-8 space-y-8">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                      <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Admin Login Email</Label>
-                      <div className="relative">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
-                        <Input value={designForm.ownerEmail || ''} onChange={(e) => setDesignForm({...designForm, ownerEmail: e.target.value})} className="h-14 pl-12 rounded-xl bg-white border-primary/20" placeholder="Master admin email" />
-                      </div>
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Owner Email (Authorized Access)</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
+                      <Input value={designForm.ownerEmail || ''} onChange={(e) => setDesignForm({...designForm, ownerEmail: e.target.value})} className="h-14 pl-12 rounded-xl bg-white border-primary/20" placeholder="Master admin email" />
                     </div>
-                    <div className="space-y-3">
-                      <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Admin Login Password</Label>
-                      <div className="relative">
-                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
-                        <Input type="password" value={designForm.adminPassword || ''} onChange={(e) => setDesignForm({...designForm, adminPassword: e.target.value})} className="h-14 pl-12 rounded-xl bg-white border-primary/20" placeholder="Set new password" />
-                      </div>
-                    </div>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase mt-2">Note: To change password, use Firebase Console or reset via email.</p>
                   </div>
                 </CardContent>
               </Card>
@@ -430,7 +440,7 @@ export default function AdminPage() {
                 <div className="p-8">
                   <h3 className="font-black text-sm uppercase tracking-widest mb-6">Operations</h3>
                   <Button onClick={saveSettings} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20">
-                    <Save className="w-4 h-4 mr-2" /> Update Credentials
+                    <Save className="w-4 h-4 mr-2" /> Update Authorization
                   </Button>
                 </div>
               </Card>

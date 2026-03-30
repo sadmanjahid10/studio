@@ -6,21 +6,14 @@ import { cookies } from 'next/headers';
 const PROJECT_ID = "studio-2032972937-67d30";
 
 /**
- * Verifies admin login using Email and Password stored EXCLUSIVELY in Firestore settings.
- * This is now the ONLY way to access the admin dashboard. No fallbacks allowed.
+ * Sets a secure admin session cookie after the client has verified 
+ * credentials with Firebase Auth and confirmed the email matches the owner.
  */
-export async function verifyAdminEmailAction(email: string, pass: string) {
+export async function setAdminSessionAction(email: string) {
   try {
     const cookieStore = await cookies();
-    const cookieOptions = { 
-      httpOnly: true, 
-      secure: true, 
-      sameSite: 'lax' as const, 
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-      path: '/' 
-    };
-
-    // Fetch from Firestore REST API to verify against database values
+    
+    // Fetch the owner email from Firestore to verify the authorization server-side
     const response = await fetch(
       `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/settings/general`,
       { cache: 'no-store' }
@@ -28,31 +21,25 @@ export async function verifyAdminEmailAction(email: string, pass: string) {
 
     if (response.ok) {
       const settingsData = await response.json();
-      const dbEmail = settingsData?.fields?.ownerEmail?.stringValue;
-      const dbPass = settingsData?.fields?.adminPassword?.stringValue;
+      const dbOwnerEmail = settingsData?.fields?.ownerEmail?.stringValue;
 
-      // Strict check against database values only
-      if (email && pass && email === dbEmail && pass === dbPass) {
-        cookieStore.set('dw-admin-session', 'admin', cookieOptions);
-        return { 
-          success: true, 
-          role: 'admin', 
-          permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners'] 
-        };
+      // Only set the session if the email matches the database owner
+      if (email === dbOwnerEmail) {
+        cookieStore.set('dw-admin-session', 'admin', { 
+          httpOnly: true, 
+          secure: true, 
+          sameSite: 'lax' as const, 
+          maxAge: 60 * 60 * 24 * 7, // 7 days
+          path: '/' 
+        });
+        return { success: true };
       }
     }
 
-    return { success: false, message: 'Invalid Admin Credentials. Please check database settings.' };
+    return { success: false, message: 'Unauthorized: Email does not match master admin.' };
   } catch (error) {
-    return { success: false, message: 'Auth System Error. Check database connection.' };
+    return { success: false, message: 'Auth session error.' };
   }
-}
-
-/**
- * PIN verification has been permanently disabled.
- */
-export async function verifyPinAction(pin: string) {
-  return { success: false, message: 'PIN Login is disabled. Use Email/Password.' };
 }
 
 /**
