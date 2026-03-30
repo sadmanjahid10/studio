@@ -7,6 +7,7 @@ const PROJECT_ID = "studio-2032972937-67d30";
 
 /**
  * Verifies the PIN securely on the server and sets a session cookie.
+ * Used primarily for moderator access.
  */
 export async function verifyPinAction(pin: string) {
   try {
@@ -26,7 +27,7 @@ export async function verifyPinAction(pin: string) {
        return { 
          success: true, 
          role: 'admin', 
-         permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators'] 
+         permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners'] 
        };
     }
 
@@ -46,7 +47,7 @@ export async function verifyPinAction(pin: string) {
           return { 
             success: true, 
             role: 'admin', 
-            permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators'] 
+            permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners'] 
           };
         }
       }
@@ -88,7 +89,7 @@ export async function verifyPinAction(pin: string) {
     return { success: false, message: 'Invalid Security PIN.' };
   } catch (error) {
     console.error('Auth System Error:', error);
-    return { success: false, message: 'System Error. Try PIN 1234.' };
+    return { success: false, message: 'System Error. Contact Support.' };
   }
 }
 
@@ -102,7 +103,7 @@ export async function getAdminSessionAction() {
   if (!session) return null;
   
   if (session === 'admin') {
-    return { role: 'admin', permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators'] };
+    return { role: 'admin', permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners'] };
   }
   
   if (session.startsWith('moderator:')) {
