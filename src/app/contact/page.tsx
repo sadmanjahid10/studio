@@ -8,13 +8,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useLanguage } from '@/components/LanguageContext';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export default function ContactPage() {
   const { language } = useLanguage();
   const isBN = language === 'bn';
-  const hotlineNumber = '01646161530';
+  
+  const db = useFirestore();
+  const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
+  const { data: settings } = useDoc(settingsRef);
+
+  const hotlineNumber = settings?.phone || '01646161530';
   const whatsappNumber = '8801646161530';
   const messengerUrl = 'https://m.me/453298084525761';
+  const contactEmail = settings?.email || 'info@dhakawindows.com';
 
   const t = {
     title: isBN ? 'যোগাযোগ' : 'Contact',
@@ -56,7 +64,7 @@ export default function ContactPage() {
                   <MapPin className="w-5 h-5" />
                   <span className="text-[10px] font-black uppercase tracking-widest">{t.address}</span>
                 </div>
-                <p className="text-sm font-bold">Dhaka, Bangladesh</p>
+                <p className="text-sm font-bold">{settings?.address || "Dhaka, Bangladesh"}</p>
               </div>
               
               <div className="space-y-4">
@@ -106,7 +114,7 @@ export default function ContactPage() {
                   <Mail className="w-5 h-5" />
                   <span className="text-[10px] font-black uppercase tracking-widest">{t.email}</span>
                 </div>
-                <p className="text-sm font-bold">info@dhakawindows.com</p>
+                <p className="text-sm font-bold">{contactEmail}</p>
               </div>
             </div>
           </div>

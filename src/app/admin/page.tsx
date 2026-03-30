@@ -230,7 +230,7 @@ export default function AdminPage() {
   const saveDesign = () => {
     if (!designForm) return;
     setDocumentNonBlocking(doc(db, 'settings', 'general'), designForm, { merge: true });
-    toast({ title: "Design Updated", description: "Store aesthetics and identifiers saved." });
+    toast({ title: "Settings Updated", description: "Store aesthetics and identifiers saved." });
   };
 
   // --- Banner Logic ---
@@ -433,6 +433,10 @@ export default function AdminPage() {
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest">Store Name</Label>
                     <Input value={designForm.storeName || ''} onChange={(e) => setDesignForm({...designForm, storeName: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest">Public Contact Email (Shows in Footer)</Label>
+                    <Input value={designForm.email || ''} onChange={(e) => setDesignForm({...designForm, email: e.target.value})} placeholder="e.g. hello@dhakawindows.com" />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest">Footer Description</Label>
@@ -673,8 +677,8 @@ export default function AdminPage() {
                 </CardHeader>
                 <CardContent className="px-8 pb-8 space-y-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest">Main Admin Email</Label>
-                    <Input value={designForm.email || ''} onChange={(e) => setDesignForm({...designForm, email: e.target.value})} placeholder="e.g. info@dhakawindows.com" />
+                    <Label className="text-[10px] font-black uppercase tracking-widest">Main Admin Email (Internal)</Label>
+                    <Input value={designForm.ownerEmail || ''} onChange={(e) => setDesignForm({...designForm, ownerEmail: e.target.value})} placeholder="Owner email" />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest">Authorized Backup Email</Label>
