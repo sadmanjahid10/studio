@@ -34,7 +34,8 @@ import {
   TrendingUp,
   Users,
   Clock,
-  CalendarDays
+  CalendarDays,
+  Bell
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,6 +60,7 @@ import { collection, doc, query, orderBy } from 'firebase/firestore';
 import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction } from '@/app/actions/auth';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 type ModuleId = 'analytics' | 'inventory' | 'categories' | 'orders' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments';
 
@@ -413,9 +415,21 @@ export default function AdminPage() {
             <Badge variant="outline" className="text-[8px] font-black uppercase border-primary/20 text-primary bg-primary/5 mt-1">Super Admin Active</Badge>
           </div>
         </div>
-        <Button variant="ghost" onClick={handleLogout} className="hover:text-red-500 font-bold uppercase text-[10px] tracking-widest h-12 rounded-xl px-6 bg-muted/20">
-          <LogOut className="mr-2 w-4 h-4" /> Sign Out
-        </Button>
+        <div className="flex items-center gap-4">
+          <div className="relative group">
+            <div className="w-12 h-12 rounded-xl bg-muted/20 flex items-center justify-center text-muted-foreground relative">
+              <Bell className="w-5 h-5" />
+              {stats.pendingOrders > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-[9px] font-black animate-pulse shadow-lg shadow-red-500/20">
+                  {stats.pendingOrders}
+                </span>
+              )}
+            </div>
+          </div>
+          <Button variant="ghost" onClick={handleLogout} className="hover:text-red-500 font-bold uppercase text-[10px] tracking-widest h-12 rounded-xl px-6 bg-muted/20">
+            <LogOut className="mr-2 w-4 h-4" /> Sign Out
+          </Button>
+        </div>
       </div>
 
       {/* Module Selector - DROP-UP SYSTEM */}
@@ -425,8 +439,11 @@ export default function AdminPage() {
           <Select value={activeTab} onValueChange={(val) => setActiveTab(val as ModuleId)}>
             <SelectTrigger className="h-14 border-none bg-transparent shadow-none font-black uppercase text-xs tracking-widest focus:ring-0">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary relative">
                   {activeModule?.icon}
+                  {activeTab !== 'orders' && stats.pendingOrders > 0 && activeModule?.id !== 'orders' && (
+                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                  )}
                 </div>
                 <SelectValue />
               </div>
@@ -434,8 +451,13 @@ export default function AdminPage() {
             <SelectContent className="rounded-2xl border-primary/10 p-2 max-h-[60vh]">
               {ALL_MODULES.map(mod => (
                 <SelectItem key={mod.id} value={mod.id} className="rounded-xl py-3 cursor-pointer font-black uppercase text-[10px] tracking-widest my-1 focus:bg-primary/5 focus:text-primary">
-                  <div className="flex items-center gap-3">
-                    {mod.icon} {mod.name}
+                  <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center gap-3">
+                      {mod.icon} {mod.name}
+                    </div>
+                    {mod.id === 'orders' && stats.pendingOrders > 0 && (
+                      <Badge className="bg-red-500 text-white border-none ml-2 text-[8px] px-1.5 h-4 min-w-4 flex items-center justify-center">{stats.pendingOrders}</Badge>
+                    )}
                   </div>
                 </SelectItem>
               ))}
@@ -459,13 +481,18 @@ export default function AdminPage() {
                 <p className="text-[9px] font-bold text-emerald-600/60 uppercase mt-2">{stats.todayOrders} Orders Total</p>
               </Card>
 
-              <Card className="rounded-[2.5rem] bg-red-500/5 p-8 border border-red-500/10 shadow-sm relative overflow-hidden group">
+              <Card 
+                onClick={() => setActiveTab('orders')}
+                className="rounded-[2.5rem] bg-red-500/5 p-8 border border-red-500/10 shadow-sm relative overflow-hidden group cursor-pointer hover:bg-red-500/10 transition-all active:scale-95"
+              >
                 <div className="absolute -right-4 -top-4 w-24 h-24 bg-red-500/10 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
                 <h3 className="text-[10px] font-black uppercase text-red-600 mb-2 tracking-widest flex items-center gap-2">
                   <Clock className="w-3 h-3" /> New Orders
                 </h3>
                 <p className="text-3xl font-black text-red-900 tracking-tighter">{stats.pendingOrders}</p>
-                <p className="text-[9px] font-bold text-red-600/60 uppercase mt-2">Awaiting Processing</p>
+                <p className="text-[9px] font-bold text-red-600/60 uppercase mt-2 flex items-center gap-2">
+                  Awaiting Processing <ChevronDown className="w-2.5 h-2.5 -rotate-90" />
+                </p>
               </Card>
 
               <Card className="rounded-[2.5rem] bg-blue-500/5 p-8 border border-blue-500/10 shadow-sm relative overflow-hidden group">
@@ -688,13 +715,22 @@ export default function AdminPage() {
 
         {activeTab === 'orders' && (
           <div className="space-y-6">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-lg font-black uppercase tracking-tight">Recent Orders</h2>
+              {stats.pendingOrders > 0 && (
+                <Badge className="bg-red-500 text-white animate-pulse uppercase text-[10px] font-black h-7 px-4">
+                  {stats.pendingOrders} New Orders Awaiting
+                </Badge>
+              )}
+            </div>
             {orders?.map(order => (
-              <Card key={order.id} className="rounded-[2rem] border-border overflow-hidden shadow-sm">
-                <div className="p-6 md:p-8 bg-muted/5 flex flex-col md:row justify-between items-center gap-6">
+              <Card key={order.id} className={cn("rounded-[2rem] border-border overflow-hidden shadow-sm transition-all", order.status === 'pending' && "border-red-500/30 bg-red-500/[0.02] shadow-red-500/5")}>
+                <div className="p-6 md:p-8 bg-muted/5 flex flex-col md:flex-row justify-between items-center gap-6">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <p className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Ref: #{order.id.slice(0,8).toUpperCase()}</p>
                       {order.userId && <Badge className="bg-primary/5 text-primary text-[7px] h-5 border-primary/10">Member Order</Badge>}
+                      {order.status === 'pending' && <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>}
                     </div>
                     <h4 className="text-lg font-black uppercase tracking-tight">{order.customerInfo?.name}</h4>
                     <p className="text-[9px] font-bold text-muted-foreground uppercase flex items-center gap-2 mt-1">
