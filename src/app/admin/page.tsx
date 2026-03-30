@@ -2,7 +2,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { 
   Package, 
   ShoppingBag, 
@@ -11,10 +10,14 @@ import {
   Settings as SettingsIcon, 
   Users,
   BarChart3,
-  Layout
+  Layout,
+  Shield,
+  Loader2,
+  AlertCircle,
+  KeyRound
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
@@ -24,8 +27,9 @@ import {
   useMemoFirebase
 } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { clearAdminSessionAction, getAdminSessionAction } from '@/app/actions/auth';
+import { clearAdminSessionAction, getAdminSessionAction, verifyPinAction } from '@/app/actions/auth';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import { useToast } from '@/hooks/use-toast';
 
 type UserRole = 'admin' | 'moderator';
 
@@ -49,29 +53,60 @@ export default function AdminPage() {
   const [loggedUser, setLoggedUser] = useState<LoggedUser | null>(null);
   const [activeTab, setActiveTab] = useState('analytics');
   
+  // Login State
+  const [pin, setPin] = useState('');
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const { toast } = useToast();
+  
   const db = useFirestore();
 
   useEffect(() => {
     const validateAccess = async () => {
       try {
-        // Give the cookie a small moment to be readable in high-latency environments
-        await new Promise(resolve => setTimeout(resolve, 800));
-        
         const session = await getAdminSessionAction();
         if (session) {
           setLoggedUser(session as LoggedUser);
-          setIsCheckingAuth(false);
-        } else {
-          // If no session found after wait, force return to login
-          window.location.replace('/login');
         }
       } catch (err) {
-        window.location.replace('/login');
+        console.error("Auth sync error:", err);
+      } finally {
+        setIsCheckingAuth(false);
       }
     };
 
     validateAccess();
   }, []);
+
+  // Handle PIN Login within Admin Page
+  const handlePinLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (pin.length < 4 || isVerifying) return;
+
+    setIsVerifying(true);
+    setLoginError(null);
+    try {
+      const result = await verifyPinAction(pin);
+      if (result.success) {
+        setLoggedUser(result as unknown as LoggedUser);
+        toast({ title: "Access Granted", description: `Welcome back, ${result.role}!` });
+      } else {
+        setLoginError(result.message || "Invalid Security PIN");
+        setPin('');
+      }
+    } catch (err) {
+      setLoginError("System error. Please try again.");
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  // Auto-submit PIN
+  useEffect(() => {
+    if (pin.length === 4 && !isVerifying && !loggedUser) {
+      handlePinLogin();
+    }
+  }, [pin]);
 
   // Firestore Queries
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
@@ -90,20 +125,81 @@ export default function AdminPage() {
 
   const handleLogout = async () => {
     await clearAdminSessionAction();
-    window.location.replace('/login');
+    setLoggedUser(null);
+    setPin('');
   };
 
-  if (isCheckingAuth || !loggedUser) {
+  if (isCheckingAuth) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
         <LoadingSpinner />
         <p className="mt-6 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground animate-pulse">
-          Syncing Security Session...
+          Establishing Secure Tunnel...
         </p>
       </div>
     );
   }
 
+  // LOGIN VIEW
+  if (!loggedUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 bg-background relative overflow-hidden">
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-[100px]"></div>
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-[100px]"></div>
+        </div>
+
+        <div className="w-full max-w-sm z-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <Card className="border border-border/50 shadow-2xl rounded-[2.5rem] overflow-hidden bg-card/80 backdrop-blur-xl">
+            <CardHeader className="text-center pt-12 pb-8">
+              <div className="mx-auto mb-6 bg-primary/10 w-20 h-20 rounded-3xl flex items-center justify-center text-primary shadow-inner">
+                {isVerifying ? <Loader2 className="w-10 h-10 animate-spin" /> : <Shield className="w-10 h-10" />}
+              </div>
+              <div className="space-y-2">
+                <CardTitle className="text-3xl font-black uppercase tracking-tighter">Admin Entry</CardTitle>
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Enter 4-Digit Security PIN</p>
+              </div>
+            </CardHeader>
+
+            <CardContent className="px-8 pb-12">
+              {loginError && (
+                <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex gap-3 items-start animate-in zoom-in-95">
+                  <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                  <p className="text-[10px] font-bold text-red-600 uppercase leading-relaxed">{loginError}</p>
+                </div>
+              )}
+
+              <form onSubmit={handlePinLogin} className="space-y-6">
+                <div className="flex justify-center">
+                  <input 
+                    type="password" 
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={4} 
+                    className="w-full text-center text-4xl font-black tracking-[1em] h-20 rounded-2xl bg-muted/50 border-none outline-none focus:ring-2 focus:ring-primary/20 transition-all" 
+                    value={pin} 
+                    onChange={(e) => setPin(e.target.value)} 
+                    disabled={isVerifying}
+                    autoFocus 
+                    placeholder="••••"
+                  />
+                </div>
+                <Button 
+                  disabled={isVerifying || pin.length < 4} 
+                  className="w-full h-16 bg-primary text-white font-black rounded-2xl uppercase tracking-widest text-xs shadow-lg transition-all hover:scale-[1.02]"
+                >
+                  {isVerifying ? <Loader2 className="animate-spin" /> : "Verify Access"}
+                </Button>
+                <p className="text-center text-[8px] font-black text-muted-foreground/40 uppercase tracking-[0.4em] mt-8">Restricted Operations Only</p>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  // DASHBOARD VIEW
   const allowedModules = ALL_MODULES.filter(mod => {
     if (loggedUser.role === 'admin') return true;
     return loggedUser.permissions.includes(mod.id);
