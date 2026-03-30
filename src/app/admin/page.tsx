@@ -13,6 +13,7 @@ import {
   Loader2,
   Save,
   MapPin,
+  Phone,
   Image as ImageIcon,
   PlusCircle,
   Upload,
