@@ -22,7 +22,12 @@ import {
   Tag,
   CreditCard,
   ChevronDown,
-  Settings2
+  Settings2,
+  Type,
+  Coins,
+  FileText,
+  Zap,
+  Truck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -148,7 +153,7 @@ export default function AdminPage() {
     setLoggedUser(null);
   };
 
-  // Image Upload & Compression Logic
+  // Image Upload Logic
   const [isUploading, setIsUploading] = useState<string | null>(null);
 
   const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
@@ -210,6 +215,69 @@ export default function AdminPage() {
     if (!designForm) return;
     setDocumentNonBlocking(doc(db, 'settings', 'general'), designForm, { merge: true });
     toast({ title: "Settings Updated", description: "Your changes are now live." });
+  };
+
+  // Inventory Form State
+  const [productForm, setProductForm] = useState({
+    name: '',
+    price: '',
+    originalPrice: '',
+    category: 'Vapes',
+    subCategory: '',
+    image: '',
+    description: '',
+    stockStatus: 'In Stock',
+    isFlashSale: false,
+    applyDeliveryCharge: true
+  });
+
+  const resetProductForm = () => {
+    setProductForm({
+      name: '',
+      price: '',
+      originalPrice: '',
+      category: 'Vapes',
+      subCategory: '',
+      image: '',
+      description: '',
+      stockStatus: 'In Stock',
+      isFlashSale: false,
+      applyDeliveryCharge: true
+    });
+  };
+
+  const publishProduct = () => {
+    if (!productForm.name || !productForm.price || !productForm.image) {
+      toast({ variant: "destructive", title: "Missing Data", description: "Please provide name, price, and image." });
+      return;
+    }
+    const pid = crypto.randomUUID();
+    const priceNum = parseInt(productForm.price);
+    const originalPriceNum = productForm.originalPrice ? parseInt(productForm.originalPrice) : 0;
+    
+    let discountPercentage = 0;
+    if (originalPriceNum > priceNum) {
+      discountPercentage = Math.round(((originalPriceNum - priceNum) / originalPriceNum) * 100);
+    }
+
+    setDocumentNonBlocking(doc(db, 'products', pid), { 
+      id: pid, 
+      name: productForm.name, 
+      price: priceNum, 
+      originalPrice: originalPriceNum,
+      discountPercentage,
+      imageUrls: [productForm.image], 
+      category: productForm.category, 
+      subCategory: productForm.subCategory,
+      stockStatus: productForm.stockStatus, 
+      description: productForm.description, 
+      isFlashSale: productForm.isFlashSale,
+      applyDeliveryCharge: productForm.applyDeliveryCharge,
+      createdAt: new Date().toISOString()
+    }, { merge: true });
+    
+    toast({ title: "Product Deployed" });
+    resetProductForm();
   };
 
   if (isSyncing) return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner /></div>;
@@ -317,18 +385,28 @@ export default function AdminPage() {
           <div className="space-y-8">
             <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden">
               <CardHeader className="p-8 bg-muted/10 border-b border-border">
-                <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><PlusCircle className="w-5 h-5 text-primary" /> New Product</CardTitle>
+                <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><PlusCircle className="w-5 h-5 text-primary" /> Create New Product</CardTitle>
               </CardHeader>
-              <CardContent className="p-8 space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className="space-y-2"><Label className="text-[10px] font-black">Product Name</Label><Input id="p-name" className="h-12 rounded-xl" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black">Price (BDT)</Label><Input id="p-price" type="number" className="h-12 rounded-xl" /></div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black">Category</Label>
-                    <Select onValueChange={(val) => {
-                      const input = document.getElementById('p-cat-hidden') as HTMLInputElement;
-                      if (input) input.value = val;
-                    }}>
+              <CardContent className="p-8 space-y-10">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2"><Type className="w-3 h-3" /> Product Name</Label>
+                    <Input value={productForm.name} onChange={(e) => setProductForm({...productForm, name: e.target.value})} className="h-12 rounded-xl" placeholder="e.g. Caliburn GK3" />
+                  </div>
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2"><Coins className="w-3 h-3" /> Current Price (BDT)</Label>
+                    <Input type="number" value={productForm.price} onChange={(e) => setProductForm({...productForm, price: e.target.value})} className="h-12 rounded-xl" placeholder="Sale Price" />
+                  </div>
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2 opacity-60">Original Price (Old Price)</Label>
+                    <Input type="number" value={productForm.originalPrice} onChange={(e) => setProductForm({...productForm, originalPrice: e.target.value})} className="h-12 rounded-xl border-dashed" placeholder="Price before discount" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-widest">Main Category</Label>
+                    <Select value={productForm.category} onValueChange={(val) => setProductForm({...productForm, category: val})}>
                       <SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Vapes">Vapes</SelectItem>
@@ -337,65 +415,84 @@ export default function AdminPage() {
                         <SelectItem value="Gadgets">Gadgets</SelectItem>
                       </SelectContent>
                     </Select>
-                    <input type="hidden" id="p-cat-hidden" />
+                  </div>
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-widest">Sub-category (Optional)</Label>
+                    <Input value={productForm.subCategory} onChange={(e) => setProductForm({...productForm, subCategory: e.target.value})} className="h-12 rounded-xl" placeholder="e.g. Pod Systems" />
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black">Image</Label>
+
+                <div className="space-y-3">
+                  <Label className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2"><FileText className="w-3 h-3" /> Product Details (Description)</Label>
+                  <Textarea value={productForm.description} onChange={(e) => setProductForm({...productForm, description: e.target.value})} className="min-h-[120px] rounded-2xl" placeholder="Describe your product performance, battery, etc." />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-center">
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-widest">Stock Status</Label>
+                    <Select value={productForm.stockStatus} onValueChange={(val) => setProductForm({...productForm, stockStatus: val})}>
+                      <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="In Stock">In Stock</SelectItem>
+                        <SelectItem value="Out of Stock">Out of Stock</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex items-center justify-between p-4 bg-amber-500/5 border border-amber-500/10 rounded-2xl">
+                    <div className="flex flex-col">
+                      <Label className="text-[9px] font-black uppercase flex items-center gap-2"><Zap className="w-3 h-3 text-amber-500" /> Flash Sale</Label>
+                      <span className="text-[8px] font-bold text-muted-foreground uppercase">Show Offer Badge</span>
+                    </div>
+                    <Switch checked={productForm.isFlashSale} onCheckedChange={(val) => setProductForm({...productForm, isFlashSale: val})} />
+                  </div>
+                  <div className="flex items-center justify-between p-4 bg-primary/5 border border-primary/10 rounded-2xl">
+                    <div className="flex flex-col">
+                      <Label className="text-[9px] font-black uppercase flex items-center gap-2"><Truck className="w-3 h-3 text-primary" /> Delivery Charge</Label>
+                      <span className="text-[8px] font-bold text-muted-foreground uppercase">Standard Charge Apply</span>
+                    </div>
+                    <Switch checked={productForm.applyDeliveryCharge} onCheckedChange={(val) => setProductForm({...productForm, applyDeliveryCharge: val})} />
+                  </div>
+                </div>
+
+                <div className="pt-6 border-t border-border flex flex-col md:flex-row items-end gap-8">
+                  <div className="flex-1 space-y-3 w-full">
+                    <Label className="text-[10px] font-black uppercase tracking-widest">Product Primary Image</Label>
                     <div className="flex gap-2">
-                      <Input id="p-img" className="h-12 rounded-xl" placeholder="URL or Upload" />
+                      <Input value={productForm.image} onChange={(e) => setProductForm({...productForm, image: e.target.value})} className="h-12 rounded-xl" placeholder="URL or Upload" />
                       <label className="shrink-0 cursor-pointer">
                         <input type="file" className="hidden" accept="image/*" onChange={(e) => {
-                          if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'p-add', (url) => {
-                            const input = document.getElementById('p-img') as HTMLInputElement;
-                            if (input) input.value = url;
-                          });
+                          if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'p-add', (url) => setProductForm({...productForm, image: url}));
                         }} />
-                        <div className="h-12 w-12 bg-muted rounded-xl flex items-center justify-center text-muted-foreground hover:bg-primary/5 hover:text-primary transition-all">
+                        <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all">
                           {isUploading === 'p-add' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
                         </div>
                       </label>
                     </div>
                   </div>
-                  <div className="flex items-end">
-                    <Button onClick={() => {
-                      const name = (document.getElementById('p-name') as HTMLInputElement).value;
-                      const price = parseInt((document.getElementById('p-price') as HTMLInputElement).value);
-                      const img = (document.getElementById('p-img') as HTMLInputElement).value;
-                      const cat = (document.getElementById('p-cat-hidden') as HTMLInputElement).value || 'Vapes';
-                      if (!name || !price || !img) {
-                        toast({ variant: "destructive", title: "Missing Data" });
-                        return;
-                      }
-                      const pid = crypto.randomUUID();
-                      setDocumentNonBlocking(doc(db, 'products', pid), { 
-                        id: pid, name, price, imageUrls: [img], category: cat, stockStatus: 'In Stock', description: '', createdAt: new Date().toISOString()
-                      }, { merge: true });
-                      toast({ title: "Product Deployed" });
-                      (document.getElementById('p-name') as HTMLInputElement).value = '';
-                      (document.getElementById('p-price') as HTMLInputElement).value = '';
-                      (document.getElementById('p-img') as HTMLInputElement).value = '';
-                    }} className="w-full h-12 bg-primary font-black uppercase text-[10px] rounded-xl">Publish to Store</Button>
-                  </div>
+                  <Button onClick={publishProduct} className="w-full md:w-auto px-12 h-14 bg-primary font-black uppercase text-xs rounded-2xl shadow-xl hover:scale-[1.02] transition-all">Deploy to Live Inventory</Button>
                 </div>
               </CardContent>
             </Card>
 
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
               {products?.map(p => (
-                <Card key={p.id} className="rounded-2xl overflow-hidden group border-border relative">
+                <Card key={p.id} className="rounded-2xl overflow-hidden group border-border relative bg-card shadow-sm hover:shadow-md transition-all">
                   <div className="aspect-square relative bg-muted/20">
                     <img src={p.imageUrls?.[0]} className="w-full h-full object-cover" />
                     <Button variant="destructive" size="icon" onClick={() => {
-                      if (confirm("Delete this product?")) deleteDocumentNonBlocking(doc(db, 'products', p.id));
+                      if (confirm("Permanently delete this product?")) deleteDocumentNonBlocking(doc(db, 'products', p.id));
                     }} className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg h-8 w-8">
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
+                    {p.isFlashSale && <Badge className="absolute top-2 left-2 bg-amber-500 text-white border-none font-black text-[7px] uppercase h-5">Offer</Badge>}
                   </div>
                   <div className="p-4">
                     <h5 className="font-black text-[10px] uppercase line-clamp-1">{p.name}</h5>
-                    <p className="text-primary font-black text-xs mt-1">৳ {p.price}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <p className="text-primary font-black text-xs">৳ {p.price}</p>
+                      {p.originalPrice > p.price && <p className="text-[9px] text-muted-foreground line-through font-bold">৳ {p.originalPrice}</p>}
+                    </div>
+                    <Badge variant="outline" className={`mt-2 text-[7px] h-5 font-black uppercase ${p.stockStatus === 'In Stock' ? 'border-emerald-200 text-emerald-600 bg-emerald-50' : 'border-red-200 text-red-600 bg-red-50'}`}>{p.stockStatus}</Badge>
                   </div>
                 </Card>
               ))}
@@ -407,23 +504,29 @@ export default function AdminPage() {
           <div className="space-y-6">
             {orders?.map(order => (
               <Card key={order.id} className="rounded-[2rem] border-border overflow-hidden shadow-sm">
-                <div className="p-6 md:p-8 bg-muted/5 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div className="p-6 md:p-8 bg-muted/5 flex flex-col md:row justify-between items-center gap-6">
                   <div className="flex-1">
-                    <p className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Ref: #{order.id.slice(0,8).toUpperCase()}</p>
-                    <h4 className="text-lg font-black uppercase tracking-tight mt-1">{order.customerInfo?.name}</h4>
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase">{new Date(order.createdAt).toLocaleString()} | {order.customerInfo?.phone}</p>
+                    <div className="flex items-center gap-3 mb-2">
+                      <p className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Ref: #{order.id.slice(0,8).toUpperCase()}</p>
+                      {order.userId && <Badge className="bg-primary/5 text-primary text-[7px] h-5 border-primary/10">Member Order</Badge>}
+                    </div>
+                    <h4 className="text-lg font-black uppercase tracking-tight">{order.customerInfo?.name}</h4>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase flex items-center gap-2 mt-1">
+                      <MapPin className="w-3 h-3" /> {order.customerInfo?.address}, {order.customerInfo?.district} | {order.customerInfo?.phone}
+                    </p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {order.cartItems?.map((item: any, i: number) => (
-                        <Badge key={i} variant="secondary" className="text-[8px] font-bold">{item.name} x{item.quantity}</Badge>
+                        <Badge key={i} variant="secondary" className="text-[8px] font-bold h-6 rounded-lg">{item.name} x{item.quantity}</Badge>
                       ))}
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <Badge className={`h-10 px-6 rounded-xl font-black uppercase text-[9px] ${order.status === 'delivered' ? 'bg-emerald-500/10 text-emerald-600' : order.status === 'cancelled' ? 'bg-red-500/10 text-red-600' : 'bg-amber-500/10 text-amber-600'}`}>
-                      {order.status}
-                    </Badge>
+                    <div className="text-right mr-4">
+                      <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Total Bill</p>
+                      <p className="text-lg font-black text-primary">৳ {order.total?.toLocaleString()}</p>
+                    </div>
                     <Select value={order.status} onValueChange={(val) => updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: val })}>
-                      <SelectTrigger className="w-32 h-10 rounded-xl text-[9px] font-black uppercase"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="w-36 h-12 rounded-xl text-[9px] font-black uppercase bg-white shadow-sm"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="pending">Pending</SelectItem>
                         <SelectItem value="processing">Processing</SelectItem>
@@ -446,10 +549,10 @@ export default function AdminPage() {
                 <CardHeader className="p-8 bg-muted/10 border-b border-border">
                   <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><ImageIcon className="w-5 h-5 text-primary" /> Visual Identity</CardTitle>
                 </CardHeader>
-                <CardContent className="p-8 space-y-8">
+                <CardContent className="p-8 space-y-10">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3">
-                      <Label className="text-[10px] font-black uppercase tracking-widest">Logo URL</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest">Store Logo URL</Label>
                       <div className="flex gap-2">
                         <Input value={designForm.logoUrl || ''} onChange={(e) => setDesignForm({...designForm, logoUrl: e.target.value})} className="h-12 rounded-xl" />
                         <label className="shrink-0 cursor-pointer">
@@ -463,8 +566,35 @@ export default function AdminPage() {
                       </div>
                     </div>
                     <div className="space-y-3">
-                      <Label className="text-[10px] font-black uppercase tracking-widest">Primary Color (HEX)</Label>
-                      <Input value={designForm.primaryColor || '#2563eb'} onChange={(e) => setDesignForm({...designForm, primaryColor: e.target.value})} className="h-12 rounded-xl" />
+                      <Label className="text-[10px] font-black uppercase tracking-widest">Logo Display Width (px)</Label>
+                      <Input type="number" value={designForm.logoWidth || 180} onChange={(e) => setDesignForm({...designForm, logoWidth: parseInt(e.target.value)})} className="h-12 rounded-xl" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-3">
+                      <Label className="text-[10px] font-black uppercase tracking-widest">App Icon (Square)</Label>
+                      <div className="flex gap-2">
+                        <Input value={designForm.appIconUrl || ''} onChange={(e) => setDesignForm({...designForm, appIconUrl: e.target.value})} className="h-12 rounded-xl" />
+                        <label className="shrink-0 cursor-pointer">
+                          <input type="file" className="hidden" onChange={(e) => {
+                            if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'appicon', (url) => setDesignForm({...designForm, appIconUrl: url}));
+                          }} />
+                          <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                            {isUploading === 'appicon' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
+                          </div>
+                        </label>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <Label className="text-[10px] font-black uppercase tracking-widest">Site Favicon</Label>
+                      <Input value={designForm.faviconUrl || ''} onChange={(e) => setDesignForm({...designForm, faviconUrl: e.target.value})} className="h-12 rounded-xl" placeholder="32x32 Icon URL" />
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-widest">Primary Brand Color (HEX)</Label>
+                    <div className="flex gap-4 items-center">
+                      <div className="w-12 h-12 rounded-xl border border-border shadow-inner shrink-0" style={{ backgroundColor: designForm.primaryColor }}></div>
+                      <Input value={designForm.primaryColor || '#2563eb'} onChange={(e) => setDesignForm({...designForm, primaryColor: e.target.value})} className="h-12 rounded-xl font-mono uppercase" />
                     </div>
                   </div>
                 </CardContent>
@@ -477,11 +607,11 @@ export default function AdminPage() {
                 <CardContent className="p-8 space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3">
-                      <Label className="text-[10px] font-black uppercase tracking-widest">Store Name</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest">Legal Store Name</Label>
                       <Input value={designForm.storeName || ''} onChange={(e) => setDesignForm({...designForm, storeName: e.target.value})} className="h-12 rounded-xl" />
                     </div>
                     <div className="space-y-3">
-                      <Label className="text-[10px] font-black uppercase tracking-widest">Public Phone</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest">Support Phone</Label>
                       <Input value={designForm.phone || ''} onChange={(e) => setDesignForm({...designForm, phone: e.target.value})} className="h-12 rounded-xl" />
                     </div>
                     <div className="space-y-3">
@@ -489,8 +619,8 @@ export default function AdminPage() {
                       <Input value={designForm.email || ''} onChange={(e) => setDesignForm({...designForm, email: e.target.value})} className="h-12 rounded-xl" />
                     </div>
                     <div className="space-y-3">
-                      <Label className="text-[10px] font-black uppercase tracking-widest">Facebook URL</Label>
-                      <Input value={designForm.facebookUrl || ''} onChange={(e) => setDesignForm({...designForm, facebookUrl: e.target.value})} className="h-12 rounded-xl" />
+                      <Label className="text-[10px] font-black uppercase tracking-widest">Default Delivery Charge</Label>
+                      <Input type="number" value={designForm.deliveryCharge || 0} onChange={(e) => setDesignForm({...designForm, deliveryCharge: parseInt(e.target.value)})} className="h-12 rounded-xl" />
                     </div>
                   </div>
                   <div className="space-y-3">
@@ -498,18 +628,21 @@ export default function AdminPage() {
                     <Input value={designForm.address || ''} onChange={(e) => setDesignForm({...designForm, address: e.target.value})} className="h-12 rounded-xl" />
                   </div>
                   <div className="space-y-3">
-                    <Label className="text-[10px] font-black uppercase tracking-widest">Footer Description</Label>
-                    <Textarea value={designForm.footerDescription || ''} onChange={(e) => setDesignForm({...designForm, footerDescription: e.target.value})} className="rounded-2xl" />
+                    <Label className="text-[10px] font-black uppercase tracking-widest">Footer Description (SEO)</Label>
+                    <Textarea value={designForm.footerDescription || ''} onChange={(e) => setDesignForm({...designForm, footerDescription: e.target.value})} className="rounded-2xl min-h-[100px]" />
                   </div>
                 </CardContent>
               </Card>
             </div>
             <div className="lg:col-span-4">
-              <Card className="rounded-[2.5rem] border-border shadow-sm sticky top-24">
+              <Card className="rounded-[2.5rem] border-border shadow-sm sticky top-24 overflow-hidden">
                 <div className="p-8 space-y-6">
-                  <h3 className="font-black text-sm uppercase tracking-widest border-b border-border pb-4 text-center">Cloud Sync</h3>
-                  <Button onClick={saveSettings} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl hover:scale-[1.02] transition-all">
-                    <Save className="w-4 h-4 mr-2" /> Publish Changes
+                  <div className="text-center">
+                    <h3 className="font-black text-sm uppercase tracking-widest text-primary mb-2">Cloud Sync</h3>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">Publishing will update your storefront globally.</p>
+                  </div>
+                  <Button onClick={saveSettings} className="w-full h-16 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all">
+                    <Save className="w-4 h-4 mr-2" /> Sync Changes
                   </Button>
                 </div>
               </Card>
@@ -521,12 +654,12 @@ export default function AdminPage() {
           <div className="space-y-8">
             <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden">
               <CardHeader className="p-8 bg-muted/10 border-b border-border">
-                <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><Layout className="w-5 h-5 text-primary" /> Create Hero Banner</CardTitle>
+                <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><Layout className="w-5 h-5 text-primary" /> New Hero Banner</CardTitle>
               </CardHeader>
               <CardContent className="p-8 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2"><Label className="text-[10px] font-black">Banner Headline</Label><Input id="b-title" className="h-12 rounded-xl" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black">Banner Image</Label>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase">Headline</Label><Input id="b-title" className="h-12 rounded-xl" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase">Image</Label>
                     <div className="flex gap-2">
                       <Input id="b-img" className="h-12 rounded-xl" />
                       <label className="shrink-0 cursor-pointer">
@@ -536,7 +669,7 @@ export default function AdminPage() {
                             if (input) input.value = url;
                           });
                         }} />
-                        <div className="h-12 w-12 bg-muted rounded-xl flex items-center justify-center text-muted-foreground hover:bg-primary/5 transition-all">
+                        <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                           {isUploading === 'b-add' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
                         </div>
                       </label>
@@ -558,7 +691,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {banners?.map(b => (
-                <Card key={b.id} className="rounded-2xl overflow-hidden border-border group relative">
+                <Card key={b.id} className="rounded-2xl overflow-hidden border-border group relative bg-card">
                   <img src={b.imageUrl} className="w-full h-40 object-cover" />
                   <div className="p-4 flex justify-between items-center">
                     <h5 className="font-black text-[10px] uppercase truncate flex-1 mr-4">{b.title}</h5>
@@ -574,7 +707,7 @@ export default function AdminPage() {
 
         {activeTab === 'popup' && popupConfig && (
           <div className="max-w-2xl mx-auto">
-            <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden">
+            <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden bg-card">
               <CardHeader className="p-8 bg-muted/10 border-b border-border">
                 <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><Megaphone className="w-5 h-5 text-primary" /> Entry Popup Ad</CardTitle>
               </CardHeader>
@@ -612,7 +745,7 @@ export default function AdminPage() {
 
         {activeTab === 'landing' && (
           <div className="space-y-8">
-            <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden">
+            <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden bg-card">
               <CardHeader className="p-8 bg-muted/10 border-b border-border">
                 <CardTitle className="text-xl font-black uppercase">Campaign Landing Page</CardTitle>
               </CardHeader>
@@ -638,7 +771,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {landingPages?.map(lp => (
-                <Card key={lp.id} className="p-6 flex items-center justify-between border-border rounded-2xl">
+                <Card key={lp.id} className="p-6 flex items-center justify-between border-border rounded-2xl bg-card">
                   <div>
                     <h5 className="font-black text-sm uppercase">{lp.title}</h5>
                     <p className="text-[10px] text-muted-foreground font-bold">URL: /p/{lp.slug}</p>
@@ -652,14 +785,14 @@ export default function AdminPage() {
 
         {activeTab === 'brands' && (
           <div className="space-y-8">
-            <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden">
+            <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden bg-card">
               <CardHeader className="p-8 bg-muted/10 border-b border-border">
                 <CardTitle className="text-xl font-black uppercase">Add Brand Logo</CardTitle>
               </CardHeader>
               <CardContent className="p-8 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2"><Label className="text-[10px] font-black">Brand Name</Label><Input id="brand-name" className="h-12 rounded-xl" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black">Logo URL</Label>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase">Brand Name</Label><Input id="brand-name" className="h-12 rounded-xl" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase">Logo URL</Label>
                     <div className="flex gap-2">
                       <Input id="brand-img" className="h-12 rounded-xl" />
                       <label className="shrink-0 cursor-pointer">
@@ -669,7 +802,7 @@ export default function AdminPage() {
                             if (input) input.value = url;
                           });
                         }} />
-                        <div className="h-12 w-12 bg-muted rounded-xl flex items-center justify-center text-muted-foreground hover:bg-primary/5 transition-all">
+                        <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                           {isUploading === 'br-add' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
                         </div>
                       </label>
@@ -702,14 +835,14 @@ export default function AdminPage() {
 
         {activeTab === 'payments' && (
           <div className="space-y-8">
-            <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden">
+            <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden bg-card">
               <CardHeader className="p-8 bg-muted/10 border-b border-border">
                 <CardTitle className="text-xl font-black uppercase">Payment Icon</CardTitle>
               </CardHeader>
               <CardContent className="p-8 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2"><Label className="text-[10px] font-black">Method Name</Label><Input id="pay-name" className="h-12 rounded-xl" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black">Logo URL</Label>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase">Method Name</Label><Input id="pay-name" className="h-12 rounded-xl" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase">Logo URL</Label>
                     <div className="flex gap-2">
                       <Input id="pay-img" className="h-12 rounded-xl" />
                       <label className="shrink-0 cursor-pointer">
@@ -719,7 +852,7 @@ export default function AdminPage() {
                             if (input) input.value = url;
                           });
                         }} />
-                        <div className="h-12 w-12 bg-muted rounded-xl flex items-center justify-center text-muted-foreground hover:bg-primary/5 transition-all">
+                        <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                           {isUploading === 'pay-add' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
                         </div>
                       </label>
@@ -741,7 +874,7 @@ export default function AdminPage() {
 
             <div className="flex flex-wrap gap-4">
               {paymentMethods?.map(pm => (
-                <Card key={pm.id} className="p-4 border-border rounded-xl flex items-center gap-4">
+                <Card key={pm.id} className="p-4 border-border rounded-xl flex items-center gap-4 bg-card">
                   <img src={pm.logoUrl} className="h-6 w-auto" />
                   <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'payment-methods', pm.id))} className="h-6 w-6"><Trash2 className="w-3 h-3" /></Button>
                 </Card>
