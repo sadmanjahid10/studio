@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -27,7 +26,10 @@ import {
   Coins,
   FileText,
   Zap,
-  Truck
+  Truck,
+  LayoutGrid,
+  Pencil,
+  XCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,11 +55,12 @@ import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction }
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
 
-type ModuleId = 'analytics' | 'inventory' | 'orders' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments';
+type ModuleId = 'analytics' | 'inventory' | 'categories' | 'orders' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments';
 
 const ALL_MODULES = [
   { id: 'analytics', name: 'Stats & Traffic', icon: <BarChart3 className="w-4 h-4" /> },
   { id: 'inventory', name: 'Product Inventory', icon: <Package className="w-4 h-4" /> },
+  { id: 'categories', name: 'Manage Categories', icon: <LayoutGrid className="w-4 h-4" /> },
   { id: 'orders', name: 'Customer Orders', icon: <ShoppingBag className="w-4 h-4" /> },
   { id: 'design', name: 'Store Identity', icon: <Settings2 className="w-4 h-4" /> },
   { id: 'banners', name: 'Hero Banners', icon: <Layout className="w-4 h-4" /> },
@@ -91,6 +94,9 @@ export default function AdminPage() {
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products } = useCollection(productsRef);
+
+  const catsRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
+  const { data: categories } = useCollection(catsRef);
 
   const bannersRef = useMemoFirebase(() => collection(db, 'banners'), [db]);
   const { data: banners } = useCollection(bannersRef);
@@ -219,10 +225,11 @@ export default function AdminPage() {
 
   // Inventory Form State
   const [productForm, setProductForm] = useState({
+    id: '',
     name: '',
     price: '',
     originalPrice: '',
-    category: 'Vapes',
+    category: '',
     subCategory: '',
     image: '',
     description: '',
@@ -231,12 +238,15 @@ export default function AdminPage() {
     applyDeliveryCharge: true
   });
 
+  const [isEditing, setIsEditing] = useState(false);
+
   const resetProductForm = () => {
     setProductForm({
+      id: '',
       name: '',
       price: '',
       originalPrice: '',
-      category: 'Vapes',
+      category: categories?.[0]?.name || 'Vapes',
       subCategory: '',
       image: '',
       description: '',
@@ -244,6 +254,25 @@ export default function AdminPage() {
       isFlashSale: false,
       applyDeliveryCharge: true
     });
+    setIsEditing(false);
+  };
+
+  const startEditProduct = (p: any) => {
+    setProductForm({
+      id: p.id,
+      name: p.name,
+      price: p.price.toString(),
+      originalPrice: (p.originalPrice || 0).toString(),
+      category: p.category,
+      subCategory: p.subCategory || '',
+      image: p.imageUrls?.[0] || '',
+      description: p.description || '',
+      stockStatus: p.stockStatus || 'In Stock',
+      isFlashSale: !!p.isFlashSale,
+      applyDeliveryCharge: p.applyDeliveryCharge !== false
+    });
+    setIsEditing(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const publishProduct = () => {
@@ -251,7 +280,7 @@ export default function AdminPage() {
       toast({ variant: "destructive", title: "Missing Data", description: "Please provide name, price, and image." });
       return;
     }
-    const pid = crypto.randomUUID();
+    const pid = isEditing ? productForm.id : crypto.randomUUID();
     const priceNum = parseInt(productForm.price);
     const originalPriceNum = productForm.originalPrice ? parseInt(productForm.originalPrice) : 0;
     
@@ -260,23 +289,30 @@ export default function AdminPage() {
       discountPercentage = Math.round(((originalPriceNum - priceNum) / originalPriceNum) * 100);
     }
 
-    setDocumentNonBlocking(doc(db, 'products', pid), { 
+    const payload = { 
       id: pid, 
       name: productForm.name, 
       price: priceNum, 
       originalPrice: originalPriceNum,
       discountPercentage,
       imageUrls: [productForm.image], 
-      category: productForm.category, 
+      category: productForm.category || (categories?.[0]?.name || 'Vapes'), 
       subCategory: productForm.subCategory,
       stockStatus: productForm.stockStatus, 
       description: productForm.description, 
       isFlashSale: productForm.isFlashSale,
       applyDeliveryCharge: productForm.applyDeliveryCharge,
-      createdAt: new Date().toISOString()
-    }, { merge: true });
+      updatedAt: new Date().toISOString()
+    };
+
+    if (!isEditing) {
+      // @ts-ignore
+      payload.createdAt = new Date().toISOString();
+    }
+
+    setDocumentNonBlocking(doc(db, 'products', pid), payload, { merge: true });
     
-    toast({ title: "Product Deployed" });
+    toast({ title: isEditing ? "Product Updated" : "Product Deployed" });
     resetProductForm();
   };
 
@@ -381,11 +417,58 @@ export default function AdminPage() {
           </div>
         )}
 
-        {activeTab === 'inventory' && (
+        {activeTab === 'categories' && (
           <div className="space-y-8">
             <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden">
               <CardHeader className="p-8 bg-muted/10 border-b border-border">
-                <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><PlusCircle className="w-5 h-5 text-primary" /> Create New Product</CardTitle>
+                <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><PlusCircle className="w-5 h-5 text-primary" /> Create New Category</CardTitle>
+              </CardHeader>
+              <CardContent className="p-8">
+                <div className="flex flex-col md:flex-row gap-4 items-end">
+                  <div className="flex-1 space-y-2 w-full">
+                    <Label className="text-[10px] font-black uppercase">Category Name</Label>
+                    <Input id="new-cat-name" className="h-12 rounded-xl" placeholder="e.g. Premium Mods" />
+                  </div>
+                  <Button onClick={() => {
+                    const input = document.getElementById('new-cat-name') as HTMLInputElement;
+                    if (!input.value) return;
+                    const cid = crypto.randomUUID();
+                    setDocumentNonBlocking(doc(db, 'categories', cid), { id: cid, name: input.value, order: (categories?.length || 0) + 1 }, { merge: true });
+                    input.value = '';
+                    toast({ title: "Category Created" });
+                  }} className="bg-primary h-12 px-8 rounded-xl font-black uppercase text-[10px]">Create</Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {categories?.map(cat => (
+                <Card key={cat.id} className="p-6 border-border rounded-2xl flex items-center justify-between bg-card hover:border-primary/20 transition-all">
+                  <h5 className="font-black text-xs uppercase">{cat.name}</h5>
+                  <Button variant="ghost" size="icon" onClick={() => {
+                    if (confirm("Delete this category? This might affect existing products.")) deleteDocumentNonBlocking(doc(db, 'categories', cat.id));
+                  }} className="h-8 w-8 text-red-500 hover:bg-red-50 rounded-lg">
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'inventory' && (
+          <div className="space-y-8">
+            <Card className={`rounded-[2.5rem] border-border shadow-sm overflow-hidden transition-all ${isEditing ? 'ring-4 ring-primary/20 bg-primary/[0.02]' : ''}`}>
+              <CardHeader className="p-8 bg-muted/10 border-b border-border flex flex-row items-center justify-between">
+                <CardTitle className="text-xl font-black uppercase flex items-center gap-3">
+                  {isEditing ? <Pencil className="w-5 h-5 text-primary" /> : <PlusCircle className="w-5 h-5 text-primary" />}
+                  {isEditing ? 'Update Product' : 'Create New Product'}
+                </CardTitle>
+                {isEditing && (
+                  <Button variant="ghost" onClick={resetProductForm} className="text-[10px] font-black uppercase text-red-500 hover:bg-red-50 rounded-xl">
+                    <XCircle className="w-4 h-4 mr-2" /> Cancel Edit
+                  </Button>
+                )}
               </CardHeader>
               <CardContent className="p-8 space-y-10">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -407,12 +490,14 @@ export default function AdminPage() {
                   <div className="space-y-3">
                     <Label className="text-[10px] font-black uppercase tracking-widest">Main Category</Label>
                     <Select value={productForm.category} onValueChange={(val) => setProductForm({...productForm, category: val})}>
-                      <SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Select Category" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Vapes">Vapes</SelectItem>
-                        <SelectItem value="Mods">Mods</SelectItem>
-                        <SelectItem value="E-Juice">E-Juice</SelectItem>
-                        <SelectItem value="Gadgets">Gadgets</SelectItem>
+                        {categories?.map(cat => (
+                          <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
+                        ))}
+                        {(!categories || categories.length === 0) && (
+                          <SelectItem value="Vapes">Vapes</SelectItem>
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
@@ -469,7 +554,9 @@ export default function AdminPage() {
                       </label>
                     </div>
                   </div>
-                  <Button onClick={publishProduct} className="w-full md:w-auto px-12 h-14 bg-primary font-black uppercase text-xs rounded-2xl shadow-xl hover:scale-[1.02] transition-all">Deploy to Live Inventory</Button>
+                  <Button onClick={publishProduct} className={`w-full md:w-auto px-12 h-14 font-black uppercase text-xs rounded-2xl shadow-xl hover:scale-[1.02] transition-all ${isEditing ? 'bg-emerald-600' : 'bg-primary'}`}>
+                    {isEditing ? 'Sync Product Updates' : 'Deploy to Live Inventory'}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -479,11 +566,16 @@ export default function AdminPage() {
                 <Card key={p.id} className="rounded-2xl overflow-hidden group border-border relative bg-card shadow-sm hover:shadow-md transition-all">
                   <div className="aspect-square relative bg-muted/20">
                     <img src={p.imageUrls?.[0]} className="w-full h-full object-cover" />
-                    <Button variant="destructive" size="icon" onClick={() => {
-                      if (confirm("Permanently delete this product?")) deleteDocumentNonBlocking(doc(db, 'products', p.id));
-                    }} className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg h-8 w-8">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
+                    <div className="absolute top-2 right-2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button variant="secondary" size="icon" onClick={() => startEditProduct(p)} className="rounded-lg h-8 w-8 bg-white/90 backdrop-blur-sm shadow-lg text-primary hover:bg-primary hover:text-white">
+                        <Pencil className="w-3.5 h-3.5" />
+                      </Button>
+                      <Button variant="destructive" size="icon" onClick={() => {
+                        if (confirm("Permanently delete this product?")) deleteDocumentNonBlocking(doc(db, 'products', p.id));
+                      }} className="rounded-lg h-8 w-8 shadow-lg">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
                     {p.isFlashSale && <Badge className="absolute top-2 left-2 bg-amber-500 text-white border-none font-black text-[7px] uppercase h-5">Offer</Badge>}
                   </div>
                   <div className="p-4">
