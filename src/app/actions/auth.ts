@@ -94,6 +94,53 @@ export async function verifyPinAction(pin: string) {
 }
 
 /**
+ * Verifies admin login using Email and Password stored in Firestore settings.
+ */
+export async function verifyAdminEmailAction(email: string, pass: string) {
+  try {
+    const cookieStore = await cookies();
+    const cookieOptions = { 
+      httpOnly: true, 
+      secure: true, 
+      sameSite: 'lax' as const, 
+      maxAge: 60 * 60 * 24 * 7, 
+      path: '/' 
+    };
+
+    // Fetch from Firestore
+    const response = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/settings/general`,
+      { cache: 'no-store' }
+    );
+
+    if (response.ok) {
+      const settingsData = await response.json();
+      const dbEmail = settingsData?.fields?.ownerEmail?.stringValue;
+      const dbPass = settingsData?.fields?.adminPassword?.stringValue;
+
+      if (email === dbEmail && pass === dbPass) {
+        cookieStore.set('dw-admin-session', 'admin', cookieOptions);
+        return { 
+          success: true, 
+          role: 'admin', 
+          permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners'] 
+        };
+      }
+    }
+
+    // Default Fallback
+    if (email === "dhakawindows@gmail.com" && pass === "admin1234") {
+      cookieStore.set('dw-admin-session', 'admin', cookieOptions);
+      return { success: true, role: 'admin', permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners'] };
+    }
+
+    return { success: false, message: 'Invalid Email or Password.' };
+  } catch (error) {
+    return { success: false, message: 'Auth System Error.' };
+  }
+}
+
+/**
  * Gets the current admin session from the cookie.
  */
 export async function getAdminSessionAction() {

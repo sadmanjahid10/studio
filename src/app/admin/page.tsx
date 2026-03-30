@@ -23,7 +23,7 @@ import {
   Upload,
   Trash2,
   Lock,
-  UserPlus
+  UserCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -40,12 +40,9 @@ import {
   setDocumentNonBlocking,
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking,
-  useUser,
-  useAuth
 } from '@/firebase';
 import { collection, doc, query, orderBy } from 'firebase/firestore';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
-import { clearAdminSessionAction, verifyPinAction, getAdminSessionAction } from '@/app/actions/auth';
+import { clearAdminSessionAction, verifyPinAction, getAdminSessionAction, verifyAdminEmailAction } from '@/app/actions/auth';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
@@ -69,14 +66,12 @@ const ALL_MODULES = [
 ];
 
 export default function AdminPage() {
-  const { user: fbUser, isUserLoading } = useUser();
-  const auth = useAuth();
   const db = useFirestore();
   const { toast } = useToast();
 
   const [loggedUser, setLoggedUser] = useState<LoggedUser | null>(null);
   const [activeTab, setActiveTab] = useState('analytics');
-  const [authMode, setAuthView] = useState<'login' | 'signup' | 'pin'>('login');
+  const [authMode, setAuthView] = useState<'login' | 'pin'>('login');
   
   // Forms State
   const [email, setEmail] = useState('');
@@ -84,6 +79,7 @@ export default function AdminPage() {
   const [pin, setPin] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isSyncing, setIsSyncing] = useState(true);
 
   // Global Data
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
@@ -104,25 +100,14 @@ export default function AdminPage() {
   // Sync Auth State
   useEffect(() => {
     const syncAuth = async () => {
-      // 1. Check if FB User is logged in and matches ownerEmail
-      if (fbUser && settings?.ownerEmail === fbUser.email) {
-        setLoggedUser({
-          role: 'admin',
-          permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners']
-        });
-        return;
-      }
-
-      // 2. Check for Session Cookie (Moderators)
       const session = await getAdminSessionAction();
       if (session) {
         setLoggedUser(session as LoggedUser);
-      } else if (!isUserLoading) {
-        setLoggedUser(null);
       }
+      setIsSyncing(false);
     };
     syncAuth();
-  }, [fbUser, settings, isUserLoading]);
+  }, []);
 
   // Handle Email Login
   const handleEmailAuth = async (e: React.FormEvent) => {
@@ -130,15 +115,15 @@ export default function AdminPage() {
     setIsProcessing(true);
     setAuthError(null);
     try {
-      if (authMode === 'signup') {
-        await createUserWithEmailAndPassword(auth, email, password);
-        toast({ title: "Account Created", description: "Verifying authorization..." });
+      const result = await verifyAdminEmailAction(email, password);
+      if (result.success) {
+        setLoggedUser(result as unknown as LoggedUser);
+        toast({ title: "Admin Authenticated", description: "Welcome back." });
       } else {
-        await signInWithEmailAndPassword(auth, email, password);
-        toast({ title: "Identity Verified", description: "Accessing dashboard..." });
+        setAuthError(result.message);
       }
-    } catch (err: any) {
-      setAuthError(err.message || "Authentication failed.");
+    } catch (err) {
+      setAuthError("Auth processing error.");
     } finally {
       setIsProcessing(false);
     }
@@ -167,7 +152,6 @@ export default function AdminPage() {
   };
 
   const handleLogout = async () => {
-    await signOut(auth);
     await clearAdminSessionAction();
     setLoggedUser(null);
     setAuthView('login');
@@ -232,10 +216,10 @@ export default function AdminPage() {
   const saveSettings = () => {
     if (!designForm) return;
     setDocumentNonBlocking(doc(db, 'settings', 'general'), designForm, { merge: true });
-    toast({ title: "Database Updated", description: "Security and store settings saved." });
+    toast({ title: "Database Updated", description: "Visual and security settings synced." });
   };
 
-  if (isUserLoading) return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner /></div>;
+  if (isSyncing) return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner /></div>;
 
   if (!loggedUser) {
     return (
@@ -252,7 +236,7 @@ export default function AdminPage() {
                 {isProcessing ? <Loader2 className="w-10 h-10 animate-spin" /> : <Shield className="w-10 h-10" />}
               </div>
               <CardTitle className="text-3xl font-black uppercase tracking-tighter">
-                {authMode === 'pin' ? 'PIN Unlock' : authMode === 'signup' ? 'Admin Setup' : 'Authorized Entry'}
+                {authMode === 'pin' ? 'PIN Unlock' : 'Authorized Entry'}
               </CardTitle>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mt-2">
                 {authMode === 'pin' ? 'Moderator Terminal' : 'Admin Credentials Required'}
@@ -313,13 +297,10 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <Button className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-xs shadow-lg mt-4">
-                    {authMode === 'signup' ? 'Create Admin Identity' : 'Establish Session'}
+                    Enter Dashboard
                   </Button>
                   
                   <div className="flex flex-col gap-2 pt-4">
-                    <Button variant="link" onClick={() => setAuthView(authMode === 'login' ? 'signup' : 'login')} className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
-                      {authMode === 'login' ? 'Need to Setup Admin Account?' : 'Already have account? Login'}
-                    </Button>
                     <Button variant="link" onClick={() => setAuthView('pin')} className="text-[9px] font-black uppercase tracking-widest text-primary">
                       Moderator? Enter with PIN
                     </Button>
@@ -349,7 +330,7 @@ export default function AdminPage() {
               <Badge variant="outline" className="text-[8px] font-black uppercase border-primary/20 text-primary bg-primary/5">
                 {loggedUser.role === 'admin' ? 'Master Admin' : `Mod: ${loggedUser.name}`}
               </Badge>
-              <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">{fbUser?.email || 'Authenticated Session'}</span>
+              <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Authenticated Session</span>
             </div>
           </div>
         </div>
@@ -493,9 +474,6 @@ export default function AdminPage() {
                   <Button onClick={saveSettings} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20">
                     <Save className="w-4 h-4 mr-2" /> Sync Database
                   </Button>
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed text-center italic">
-                    All visual changes will propagate to user terminals instantly.
-                  </p>
                 </div>
               </Card>
             </div>
@@ -508,16 +486,24 @@ export default function AdminPage() {
               <Card className="rounded-[2.5rem] border-border shadow-sm border-primary/20 bg-primary/5">
                 <CardHeader className="p-8 border-b border-primary/10">
                   <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><Lock className="w-5 h-5 text-primary" /> Master Credentials</CardTitle>
-                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Authorized admin accounts and master PIN</CardDescription>
+                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Authorized admin email, password and master PIN</CardDescription>
                 </CardHeader>
                 <CardContent className="p-8 space-y-8">
-                  <div className="space-y-3">
-                    <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Authorized Owner Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
-                      <Input value={designForm.ownerEmail || ''} onChange={(e) => setDesignForm({...designForm, ownerEmail: e.target.value})} className="h-14 pl-12 rounded-xl bg-white border-primary/20" placeholder="Master admin email" />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-3">
+                      <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Admin Login Email</Label>
+                      <div className="relative">
+                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
+                        <Input value={designForm.ownerEmail || ''} onChange={(e) => setDesignForm({...designForm, ownerEmail: e.target.value})} className="h-14 pl-12 rounded-xl bg-white border-primary/20" placeholder="Master admin email" />
+                      </div>
                     </div>
-                    <p className="text-[8px] font-black text-primary uppercase tracking-widest ml-1">This email can login via password to access full dashboard.</p>
+                    <div className="space-y-3">
+                      <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Admin Login Password</Label>
+                      <div className="relative">
+                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
+                        <Input type="password" value={designForm.adminPassword || ''} onChange={(e) => setDesignForm({...designForm, adminPassword: e.target.value})} className="h-14 pl-12 rounded-xl bg-white border-primary/20" placeholder="Set new password" />
+                      </div>
+                    </div>
                   </div>
 
                   <div className="space-y-3 max-w-xs">
@@ -535,7 +521,7 @@ export default function AdminPage() {
                 <div className="p-8">
                   <h3 className="font-black text-sm uppercase tracking-widest mb-6">Operations</h3>
                   <Button onClick={saveSettings} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20">
-                    <Save className="w-4 h-4 mr-2" /> Save Credentials
+                    <Save className="w-4 h-4 mr-2" /> Update Credentials
                   </Button>
                 </div>
               </Card>
@@ -620,7 +606,6 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Other modules (Orders, Banners, Moderators) would be here, logic preserved from previous versions */}
         {activeTab === 'orders' && (
           <div className="space-y-6">
             {orders?.map(order => (
