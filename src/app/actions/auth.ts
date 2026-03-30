@@ -16,7 +16,7 @@ export async function verifyPinAction(pin: string) {
       httpOnly: true, 
       secure: true, 
       sameSite: 'lax' as const, 
-      maxAge: 60 * 60 * 24, // 24 hours
+      maxAge: 60 * 60 * 24 * 7, // 7 days
       path: '/' 
     };
 
@@ -88,7 +88,7 @@ export async function verifyPinAction(pin: string) {
     return { success: false, message: 'Invalid Security PIN.' };
   } catch (error) {
     console.error('Auth System Error:', error);
-    return { success: false, message: 'System Error. Try Emergency PIN 1234.' };
+    return { success: false, message: 'System Error. Try PIN 1234.' };
   }
 }
 

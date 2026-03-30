@@ -17,7 +17,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
 import { 
   useFirestore, 
   useCollection, 
@@ -50,25 +49,23 @@ export default function AdminPage() {
   const [loggedUser, setLoggedUser] = useState<LoggedUser | null>(null);
   const [activeTab, setActiveTab] = useState('analytics');
   
-  const router = useRouter();
   const db = useFirestore();
 
   useEffect(() => {
     const validateAccess = async () => {
       try {
-        // Wait a small moment for browser cookies to settle after navigation
-        await new Promise(resolve => setTimeout(resolve, 500));
+        // Give the cookie a small moment to be readable in high-latency environments
+        await new Promise(resolve => setTimeout(resolve, 800));
         
         const session = await getAdminSessionAction();
         if (session) {
           setLoggedUser(session as LoggedUser);
           setIsCheckingAuth(false);
         } else {
-          // If no server session, force to login
+          // If no session found after wait, force return to login
           window.location.replace('/login');
         }
       } catch (err) {
-        console.error("Auth validation failed:", err);
         window.location.replace('/login');
       }
     };
@@ -101,7 +98,7 @@ export default function AdminPage() {
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
         <LoadingSpinner />
         <p className="mt-6 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground animate-pulse">
-          Validating Security Session...
+          Syncing Security Session...
         </p>
       </div>
     );
@@ -128,7 +125,7 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
-        <Button variant="ghost" onClick={handleLogout} className="hover:text-red-50 font-bold uppercase text-[10px] tracking-widest rounded-xl h-12">
+        <Button variant="ghost" onClick={handleLogout} className="hover:text-red-500 font-bold uppercase text-[10px] tracking-widest rounded-xl h-12">
           <LogOut className="mr-2 w-4 h-4" /> Sign Out
         </Button>
       </div>
@@ -174,7 +171,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Placeholders for other modules */}
+      {/* Module Content */}
       {activeTab !== 'analytics' && (
         <div className="py-24 text-center bg-muted/5 rounded-[3rem] border border-dashed border-border">
           <div className="w-20 h-20 bg-muted/20 rounded-full flex items-center justify-center mx-auto mb-6">

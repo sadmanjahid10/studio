@@ -15,12 +15,11 @@ export default function LoginPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
-  const router = useRouter();
   const { toast } = useToast();
 
-  const handlePinLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pin.length < 4) return;
+  const handlePinLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (pin.length < 4 || isVerifying || isSuccess) return;
 
     setIsVerifying(true);
     setError(null);
@@ -28,9 +27,9 @@ export default function LoginPage() {
       const result = await verifyPinAction(pin);
       if (result.success) {
         setIsSuccess(true);
-        toast({ title: "Access Granted", description: "Loading your dashboard..." });
+        toast({ title: "Access Granted", description: "Establishing secure session..." });
         
-        // Forced full page reload is more reliable for session sync
+        // Use window.location.replace for a hard redirect to ensure cookies are sent
         setTimeout(() => {
           window.location.replace('/admin');
         }, 1200);
@@ -40,7 +39,7 @@ export default function LoginPage() {
         setPin('');
       }
     } catch (err) {
-      setError("Network error. Please check your connection.");
+      setError("Connection error. Please try again.");
     } finally {
       setIsVerifying(false);
     }
@@ -49,8 +48,7 @@ export default function LoginPage() {
   // Auto-submit when 4 digits are entered
   useEffect(() => {
     if (pin.length === 4 && !isVerifying && !isSuccess) {
-      const syntheticEvent = { preventDefault: () => {} } as React.FormEvent;
-      handlePinLogin(syntheticEvent);
+      handlePinLogin();
     }
   }, [pin]);
 
@@ -70,10 +68,10 @@ export default function LoginPage() {
             </div>
             <div className="space-y-2">
               <CardTitle className="text-3xl font-black uppercase tracking-tighter">
-                {isSuccess ? 'Authorizing...' : 'Security Portal'}
+                {isSuccess ? 'Authorizing...' : 'Security PIN'}
               </CardTitle>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground px-4">
-                {isSuccess ? 'Syncing encrypted session' : 'Enter security PIN to continue'}
+                {isSuccess ? 'Syncing encrypted session' : 'Enter 4-digit code to enter'}
               </p>
             </div>
           </CardHeader>
@@ -90,13 +88,13 @@ export default function LoginPage() {
               <div className="text-center space-y-6">
                 <div className="flex flex-col items-center gap-4 py-8">
                   <RefreshCw className="w-12 h-12 text-primary animate-spin" />
-                  <p className="text-xs font-black uppercase tracking-widest text-muted-foreground animate-pulse">Establishing Connection...</p>
+                  <p className="text-xs font-black uppercase tracking-widest text-muted-foreground animate-pulse">Entering Dashboard...</p>
                 </div>
                 <Button 
                   onClick={() => window.location.replace('/admin')}
                   className="w-full h-14 bg-primary text-white font-black rounded-xl uppercase tracking-widest text-xs flex items-center justify-center gap-2 shadow-xl"
                 >
-                  <ExternalLink className="w-4 h-4" /> Go to Dashboard
+                  <ExternalLink className="w-4 h-4" /> Click if not redirected
                 </Button>
               </div>
             ) : (
@@ -116,9 +114,6 @@ export default function LoginPage() {
                       placeholder="••••"
                     />
                   </div>
-                  <p className="text-[9px] font-black uppercase text-muted-foreground tracking-[0.2em] text-center">
-                    4-Digit Security Code
-                  </p>
                 </div>
                 <Button 
                   disabled={isVerifying || pin.length < 4} 
