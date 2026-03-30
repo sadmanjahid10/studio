@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Package, 
   ShoppingBag, 
@@ -28,7 +28,9 @@ import {
   ExternalLink,
   ChevronRight,
   PlusCircle,
-  Edit2
+  Edit2,
+  Upload,
+  Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -152,6 +154,76 @@ export default function AdminPage() {
     setPin('');
   };
 
+  // --- Image Upload & Compression Logic ---
+  const [isUploading, setIsUploading] = useState<string | null>(null); // current field being uploaded
+
+  const compressAndUpload = async (file: File, fieldName: string, callback: (url: string) => void) => {
+    setIsUploading(fieldName);
+    try {
+      // 1. Client-side compression using Canvas
+      const optimizedFile = await compressImage(file);
+      
+      // 2. Upload to ImgBB
+      const formData = new FormData();
+      formData.append('image', optimizedFile);
+      
+      const response = await fetch('https://api.imgbb.com/1/upload?key=6df8066be009faee0ef6906bf0600006', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      const result = await response.json();
+      if (result.success) {
+        callback(result.data.url);
+        toast({ title: "Upload Success", description: "Image optimized and hosted." });
+      } else {
+        throw new Error("Upload failed");
+      }
+    } catch (error) {
+      toast({ variant: "destructive", title: "Upload Error", description: "Could not process image." });
+    } finally {
+      setIsUploading(null);
+    }
+  };
+
+  const compressImage = (file: File): Promise<Blob> => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target?.result as string;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 1200;
+          const MAX_HEIGHT = 1200;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > MAX_WIDTH) {
+              height *= MAX_WIDTH / width;
+              width = MAX_WIDTH;
+            }
+          } else {
+            if (height > MAX_HEIGHT) {
+              width *= MAX_HEIGHT / height;
+              height = MAX_HEIGHT;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => {
+            resolve(blob as Blob);
+          }, 'image/jpeg', 0.8);
+        };
+      };
+    });
+  };
+
   // --- Design Form Logic ---
   const [designForm, setDesignForm] = useState<any>(null);
   useEffect(() => { if (settings) setDesignForm(settings); }, [settings]);
@@ -171,13 +243,14 @@ export default function AdminPage() {
     toast({ title: "Banner Added", description: "Homepage visual updated." });
   };
 
-  // --- Product Logic (Simplified) ---
+  // --- Product Logic ---
   const [pForm, setPForm] = useState({ name: '', price: 0, category: 'Vapes', stockStatus: 'In Stock', imageUrls: [''], description: '' });
   const addProduct = () => {
     if (!pForm.name || !pForm.price) return;
     const pid = crypto.randomUUID();
     setDocumentNonBlocking(doc(db, 'products', pid), { ...pForm, id: pid }, { merge: true });
     toast({ title: "Product Listed", description: `${pForm.name} is now available.` });
+    setPForm({ name: '', price: 0, category: 'Vapes', stockStatus: 'In Stock', imageUrls: [''], description: '' });
   };
 
   if (isCheckingAuth) return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner /></div>;
@@ -200,6 +273,7 @@ export default function AdminPage() {
                 <input 
                   type="password" 
                   maxLength={4} 
+                  inputMode="numeric"
                   className="w-full text-center text-4xl font-black tracking-[1em] h-20 rounded-2xl bg-muted/50 border-none outline-none focus:ring-2 focus:ring-primary/20 transition-all" 
                   value={pin} 
                   onChange={(e) => setPin(e.target.value)} 
@@ -291,17 +365,50 @@ export default function AdminPage() {
                 </CardHeader>
                 <CardContent className="px-8 pb-8 space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Logo Upload */}
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest">Main Logo URL</Label>
-                      <Input value={designForm.logoUrl || ''} onChange={(e) => setDesignForm({...designForm, logoUrl: e.target.value})} placeholder="https://..." />
+                      <div className="flex gap-2">
+                        <Input value={designForm.logoUrl || ''} onChange={(e) => setDesignForm({...designForm, logoUrl: e.target.value})} placeholder="https://..." />
+                        <label className="shrink-0 cursor-pointer">
+                          <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                            if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'logo', (url) => setDesignForm({...designForm, logoUrl: url}));
+                          }} />
+                          <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary hover:bg-primary/20 transition-all">
+                            {isUploading === 'logo' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                          </div>
+                        </label>
+                      </div>
                     </div>
+                    {/* App Icon Upload */}
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest">App Icon URL (PWA)</Label>
-                      <Input value={designForm.appIconUrl || ''} onChange={(e) => setDesignForm({...designForm, appIconUrl: e.target.value})} placeholder="Square 512x512 image" />
+                      <div className="flex gap-2">
+                        <Input value={designForm.appIconUrl || ''} onChange={(e) => setDesignForm({...designForm, appIconUrl: e.target.value})} placeholder="Square 512x512 image" />
+                        <label className="shrink-0 cursor-pointer">
+                          <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                            if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'appIcon', (url) => setDesignForm({...designForm, appIconUrl: url}));
+                          }} />
+                          <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary hover:bg-primary/20 transition-all">
+                            {isUploading === 'appIcon' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                          </div>
+                        </label>
+                      </div>
                     </div>
+                    {/* Favicon Upload */}
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest">Favicon URL</Label>
-                      <Input value={designForm.faviconUrl || ''} onChange={(e) => setDesignForm({...designForm, faviconUrl: e.target.value})} placeholder=".ico or small png" />
+                      <div className="flex gap-2">
+                        <Input value={designForm.faviconUrl || ''} onChange={(e) => setDesignForm({...designForm, faviconUrl: e.target.value})} placeholder=".ico or small png" />
+                        <label className="shrink-0 cursor-pointer">
+                          <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                            if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'favicon', (url) => setDesignForm({...designForm, faviconUrl: url}));
+                          }} />
+                          <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary hover:bg-primary/20 transition-all">
+                            {isUploading === 'favicon' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                          </div>
+                        </label>
+                      </div>
                     </div>
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest">Logo Display Width (px)</Label>
@@ -372,7 +479,17 @@ export default function AdminPage() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest">Image URL</Label>
-                    <Input value={newBanner.imageUrl} onChange={(e) => setNewBanner({...newBanner, imageUrl: e.target.value})} placeholder="https://..." />
+                    <div className="flex gap-2">
+                      <Input value={newBanner.imageUrl} onChange={(e) => setNewBanner({...newBanner, imageUrl: e.target.value})} placeholder="https://..." />
+                      <label className="shrink-0 cursor-pointer">
+                        <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                          if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'newBanner', (url) => setNewBanner({...newBanner, imageUrl: url}));
+                        }} />
+                        <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary hover:bg-primary/20 transition-all">
+                          {isUploading === 'newBanner' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                        </div>
+                      </label>
+                    </div>
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -440,7 +557,17 @@ export default function AdminPage() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest">Main Image URL</Label>
-                  <Input value={pForm.imageUrls[0]} onChange={(e) => setPForm({...pForm, imageUrls: [e.target.value]})} />
+                  <div className="flex gap-2">
+                    <Input value={pForm.imageUrls[0]} onChange={(e) => setPForm({...pForm, imageUrls: [e.target.value]})} />
+                    <label className="shrink-0 cursor-pointer">
+                      <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                        if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'p-image', (url) => setPForm({...pForm, imageUrls: [url]}));
+                      }} />
+                      <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary hover:bg-primary/20 transition-all">
+                        {isUploading === 'p-image' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                      </div>
+                    </label>
+                  </div>
                 </div>
                 <Button onClick={addProduct} className="bg-primary text-white font-black h-12 px-8 rounded-xl uppercase text-[10px]">Publish SKU</Button>
               </CardContent>
@@ -600,12 +727,16 @@ export default function AdminPage() {
                   </div>
                   <div className="flex items-end">
                     <Button onClick={() => {
-                      const name = (document.getElementById('mod-name') as HTMLInputElement).value;
-                      const pin = (document.getElementById('mod-pin') as HTMLInputElement).value;
-                      if (!name || pin.length !== 4) return;
+                      const nameInput = document.getElementById('mod-name') as HTMLInputElement;
+                      const pinInput = document.getElementById('mod-pin') as HTMLInputElement;
+                      const name = nameInput.value;
+                      const pinVal = pinInput.value;
+                      if (!name || pinVal.length !== 4) return;
                       const mid = crypto.randomUUID();
-                      setDocumentNonBlocking(doc(db, 'moderators', mid), { id: mid, name, pin, permissions: ['orders'], createdAt: new Date().toISOString() }, { merge: true });
+                      setDocumentNonBlocking(doc(db, 'moderators', mid), { id: mid, name, pin: pinVal, permissions: ['orders'], createdAt: new Date().toISOString() }, { merge: true });
                       toast({ title: "Moderator Added" });
+                      nameInput.value = '';
+                      pinInput.value = '';
                     }} className="w-full h-12 bg-primary text-white font-black uppercase tracking-widest rounded-xl">Add Team Member</Button>
                   </div>
                 </div>
