@@ -30,7 +30,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="admin-pwa-wrapper">
+    <div className="admin-pwa-wrapper overflow-x-hidden">
       <AdminPwaManager />
       {children}
     </div>

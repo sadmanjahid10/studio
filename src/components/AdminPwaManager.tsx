@@ -6,8 +6,8 @@ import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 /**
- * Dynamically generates and injects a PWA manifest URL into the head.
- * This allows the Admin App Icon and Name to be controlled from Firestore.
+ * Dynamically generates and injects a PWA manifest URL into the head for the Admin Panel.
+ * This makes the admin dashboard installable as a standalone app with its own icon.
  */
 export default function AdminPwaManager() {
   const db = useFirestore();
@@ -15,7 +15,6 @@ export default function AdminPwaManager() {
   const { data: settings } = useDoc(settingsRef);
 
   useEffect(() => {
-    // We want a square icon for PWA. Use appIconUrl if available, otherwise fallback to logoUrl.
     const iconUrl = settings?.appIconUrl || settings?.logoUrl;
     if (!iconUrl) return;
 
@@ -23,13 +22,13 @@ export default function AdminPwaManager() {
 
     const manifest = {
       name: `${storeName} Admin`,
-      short_name: "DW Admin",
-      description: `Management Dashboard for ${storeName}`,
+      short_name: "DW Terminal",
+      description: `Administrative Terminal for ${storeName}`,
       start_url: "/admin",
       display: "standalone",
       orientation: "portrait",
       background_color: "#ffffff",
-      theme_color: "#2563eb",
+      theme_color: settings?.primaryColor || "#2563eb",
       icons: [
         {
           src: iconUrl,
@@ -60,7 +59,15 @@ export default function AdminPwaManager() {
     const oldHref = link.href;
     link.href = manifestURL;
 
-    // Cleanup: revoke URL and restore old href if component unmounts (rare for layout)
+    // Set Theme Color dynamically
+    let themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement;
+    if (!themeMeta) {
+      themeMeta = document.createElement('meta');
+      themeMeta.name = "theme-color";
+      document.head.appendChild(themeMeta);
+    }
+    themeMeta.content = settings?.primaryColor || "#2563eb";
+
     return () => {
       URL.revokeObjectURL(manifestURL);
       if (oldHref && link) link.href = oldHref;
