@@ -7,7 +7,6 @@ import {
   ShoppingBag, 
   LogOut, 
   LayoutDashboard, 
-  Users,
   BarChart3,
   Layout,
   Shield,
@@ -105,7 +104,7 @@ export default function AdminPage() {
       const result = await verifyAdminEmailAction(email, password);
       if (result.success) {
         setLoggedUser(result as unknown as LoggedUser);
-        toast({ title: "Admin Authenticated", description: "Welcome back." });
+        toast({ title: "Authenticated", description: "Terminal access granted." });
       } else {
         setAuthError(result.message);
       }
@@ -203,7 +202,7 @@ export default function AdminPage() {
                 Admin Entry
               </CardTitle>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mt-2">
-                Restricted Terminal Access
+                Database Credentials Required
               </p>
             </CardHeader>
 
@@ -217,13 +216,13 @@ export default function AdminPage() {
 
               <form onSubmit={handleEmailAuth} className="space-y-5">
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Admin Email</Label>
+                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Master Email</Label>
                   <div className="relative">
                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
                       type="email" 
                       className="h-12 pl-12 rounded-xl bg-muted/30" 
-                      placeholder="admin@dhakawindows.com"
+                      placeholder="Enter Admin Email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -231,7 +230,7 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Security Password</Label>
+                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Master Password</Label>
                   <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
@@ -245,7 +244,7 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <Button className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-xs shadow-lg mt-4" disabled={isProcessing}>
-                  {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "Authenticate & Enter"}
+                  {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "Verify & Login"}
                 </Button>
               </form>
             </CardContent>
@@ -269,9 +268,9 @@ export default function AdminPage() {
             <h1 className="text-2xl font-black uppercase tracking-tighter">Terminal Dashboard</h1>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline" className="text-[8px] font-black uppercase border-primary/20 text-primary bg-primary/5">
-                Master Admin
+                Database Verified
               </Badge>
-              <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Authorized Session</span>
+              <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Master Session</span>
             </div>
           </div>
         </div>
@@ -362,29 +361,6 @@ export default function AdminPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                      <Label className="text-[10px] font-black uppercase tracking-widest ml-1 text-muted-foreground">Favicon URL</Label>
-                      <div className="flex gap-2">
-                        <Input value={designForm.faviconUrl || ''} onChange={(e) => setDesignForm({...designForm, faviconUrl: e.target.value})} className="h-12 rounded-xl" />
-                        <label className="shrink-0 cursor-pointer">
-                          <input type="file" className="hidden" accept="image/*" onChange={(e) => {
-                            if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'favicon', (url) => setDesignForm({...designForm, faviconUrl: url}));
-                          }} />
-                          <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary hover:bg-primary/20 transition-all border border-primary/5">
-                            {isUploading === 'favicon' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
-                          </div>
-                        </label>
-                      </div>
-                    </div>
-                    <div className="space-y-3">
-                      <Label className="text-[10px] font-black uppercase tracking-widest ml-1 text-muted-foreground">Store Primary Color (HEX)</Label>
-                      <div className="flex gap-4">
-                        <Input className="h-12 rounded-xl" value={designForm.primaryColor || '#2563eb'} onChange={(e) => setDesignForm({...designForm, primaryColor: e.target.value})} />
-                        <div className="w-12 h-12 rounded-xl border-4 border-white shadow-lg" style={{ backgroundColor: designForm.primaryColor }}></div>
-                      </div>
-                    </div>
-                  </div>
                 </CardContent>
               </Card>
 
@@ -427,7 +403,7 @@ export default function AdminPage() {
               <Card className="rounded-[2.5rem] border-border shadow-sm border-primary/20 bg-primary/5">
                 <CardHeader className="p-8 border-b border-primary/10">
                   <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><Lock className="w-5 h-5 text-primary" /> Master Credentials</CardTitle>
-                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Authorized admin email and security password</CardDescription>
+                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Manage email and password stored in database</CardDescription>
                 </CardHeader>
                 <CardContent className="p-8 space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

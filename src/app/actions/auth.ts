@@ -6,8 +6,8 @@ import { cookies } from 'next/headers';
 const PROJECT_ID = "studio-2032972937-67d30";
 
 /**
- * Verifies admin login using Email and Password stored in Firestore settings.
- * This is now the ONLY way to access the admin dashboard.
+ * Verifies admin login using Email and Password stored EXCLUSIVELY in Firestore settings.
+ * This is now the ONLY way to access the admin dashboard. No fallbacks allowed.
  */
 export async function verifyAdminEmailAction(email: string, pass: string) {
   try {
@@ -20,7 +20,7 @@ export async function verifyAdminEmailAction(email: string, pass: string) {
       path: '/' 
     };
 
-    // Fetch from Firestore
+    // Fetch from Firestore REST API to verify against database values
     const response = await fetch(
       `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/settings/general`,
       { cache: 'no-store' }
@@ -31,7 +31,8 @@ export async function verifyAdminEmailAction(email: string, pass: string) {
       const dbEmail = settingsData?.fields?.ownerEmail?.stringValue;
       const dbPass = settingsData?.fields?.adminPassword?.stringValue;
 
-      if (email === dbEmail && pass === dbPass) {
+      // Strict check against database values only
+      if (email && pass && email === dbEmail && pass === dbPass) {
         cookieStore.set('dw-admin-session', 'admin', cookieOptions);
         return { 
           success: true, 
@@ -41,25 +42,14 @@ export async function verifyAdminEmailAction(email: string, pass: string) {
       }
     }
 
-    // Default Fallback (Only if database fields are missing)
-    if (email === "dhakawindows@gmail.com" && pass === "admin1234") {
-      cookieStore.set('dw-admin-session', 'admin', cookieOptions);
-      return { 
-        success: true, 
-        role: 'admin', 
-        permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners'] 
-      };
-    }
-
-    return { success: false, message: 'Invalid Admin Credentials.' };
+    return { success: false, message: 'Invalid Admin Credentials. Please check database settings.' };
   } catch (error) {
     return { success: false, message: 'Auth System Error. Check database connection.' };
   }
 }
 
 /**
- * PIN verification has been removed as per user request.
- * Redirects or returns error if called.
+ * PIN verification has been permanently disabled.
  */
 export async function verifyPinAction(pin: string) {
   return { success: false, message: 'PIN Login is disabled. Use Email/Password.' };
