@@ -48,10 +48,6 @@ service cloud.firestore {
       allow read: if true;
       allow write: if true;
     }
-    match /moderators/{moderatorId} {
-      allow read: if true;
-      allow write: if true;
-    }
     
     // Stats rules - Recursive match to ensure all sub-paths are covered
     match /stats/{allStats=**} {

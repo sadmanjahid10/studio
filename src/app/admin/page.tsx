@@ -12,7 +12,6 @@ import {
   Shield,
   Loader2,
   AlertCircle,
-  KeyRound,
   Save,
   Mail,
   MapPin,
@@ -58,7 +57,6 @@ const ALL_MODULES = [
   { id: 'orders', name: 'Orders', icon: <ShoppingBag className="w-4 h-4" /> },
   { id: 'design', name: 'Branding & Graphics', icon: <ImageIcon className="w-4 h-4" /> },
   { id: 'banners', name: 'Hero Banners', icon: <Layout className="w-4 h-4" /> },
-  { id: 'security', name: 'Store Security', icon: <KeyRound className="w-4 h-4" /> },
 ];
 
 export default function AdminPage() {
@@ -104,18 +102,15 @@ export default function AdminPage() {
     setIsProcessing(true);
     setAuthError(null);
     try {
-      // 1. Sign in with Firebase Auth (Industry Standard Security)
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // 2. Verify against ownerEmail in Firestore for authorization
       if (settings?.ownerEmail && user.email === settings.ownerEmail) {
-        // 3. Set secure server-side session cookie
         const result = await setAdminSessionAction(user.email);
         if (result.success) {
           setLoggedUser({
             role: 'admin',
-            permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'moderators', 'security', 'design', 'banners']
+            permissions: ['analytics', 'inventory', 'orders', 'landing', 'branding', 'design', 'banners']
           });
           toast({ title: "Secure Terminal Access", description: "Authenticated via Firebase." });
         } else {
@@ -128,7 +123,7 @@ export default function AdminPage() {
       }
     } catch (err: any) {
       console.error(err);
-      setAuthError(err.message || "Invalid credentials.");
+      setAuthError("Invalid credentials or account access restricted.");
     } finally {
       setIsProcessing(false);
     }
@@ -140,7 +135,7 @@ export default function AdminPage() {
     setLoggedUser(null);
   };
 
-  // --- Image Upload & Compression Logic ---
+  // Image Upload Logic
   const [isUploading, setIsUploading] = useState<string | null>(null);
 
   const compressAndUpload = async (file: File, fieldName: string, callback: (url: string) => void) => {
@@ -193,9 +188,9 @@ export default function AdminPage() {
     });
   };
 
-  // --- Design Form Logic ---
   const [designForm, setDesignForm] = useState<any>(null);
   useEffect(() => { if (settings) setDesignForm(settings); }, [settings]);
+  
   const saveSettings = () => {
     if (!designForm) return;
     setDocumentNonBlocking(doc(db, 'settings', 'general'), designForm, { merge: true });
@@ -222,7 +217,7 @@ export default function AdminPage() {
                 Admin Entry
               </CardTitle>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mt-2">
-                Secure Firebase Authentication
+                Secure Store Management
               </p>
             </CardHeader>
 
@@ -242,7 +237,7 @@ export default function AdminPage() {
                     <Input 
                       type="email" 
                       className="h-12 pl-12 rounded-xl bg-muted/30" 
-                      placeholder="Enter Admin Email"
+                      placeholder="Admin Email Address"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -250,7 +245,7 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Password</Label>
+                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Secure Password</Label>
                   <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
@@ -264,7 +259,7 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <Button className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-xs shadow-lg mt-4" disabled={isProcessing}>
-                  {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "Secure Login"}
+                  {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "Access Dashboard"}
                 </Button>
               </form>
             </CardContent>
@@ -415,39 +410,6 @@ export default function AdminPage() {
           </div>
         )}
 
-        {activeTab === 'security' && designForm && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-8 space-y-8">
-              <Card className="rounded-[2.5rem] border-border shadow-sm border-primary/20 bg-primary/5">
-                <CardHeader className="p-8 border-b border-primary/10">
-                  <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><Lock className="w-5 h-5 text-primary" /> Master Credentials</CardTitle>
-                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Manage authorized admin email address</CardDescription>
-                </CardHeader>
-                <CardContent className="p-8 space-y-8">
-                  <div className="space-y-3">
-                    <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Owner Email (Authorized Access)</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
-                      <Input value={designForm.ownerEmail || ''} onChange={(e) => setDesignForm({...designForm, ownerEmail: e.target.value})} className="h-14 pl-12 rounded-xl bg-white border-primary/20" placeholder="Master admin email" />
-                    </div>
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase mt-2">Note: To change password, use Firebase Console or reset via email.</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-            <div className="lg:col-span-4">
-              <Card className="rounded-[2.5rem] border-border shadow-sm sticky top-24">
-                <div className="p-8">
-                  <h3 className="font-black text-sm uppercase tracking-widest mb-6">Operations</h3>
-                  <Button onClick={saveSettings} className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20">
-                    <Save className="w-4 h-4 mr-2" /> Update Authorization
-                  </Button>
-                </div>
-              </Card>
-            </div>
-          </div>
-        )}
-
         {activeTab === 'inventory' && (
           <div className="space-y-8">
             <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden">
@@ -553,6 +515,45 @@ export default function AdminPage() {
                 </div>
               </Card>
             ))}
+          </div>
+        )}
+
+        {activeTab === 'banners' && (
+          <div className="space-y-8">
+            <Card className="rounded-[2.5rem] border-border shadow-sm overflow-hidden">
+              <CardHeader className="p-8 bg-muted/10 border-b border-border">
+                <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><Layout className="w-5 h-5 text-primary" /> Create Hero Banner</CardTitle>
+              </CardHeader>
+              <CardContent className="p-8 space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2"><Label className="text-[10px] font-black">Headline</Label><Input id="b-title" className="h-12 rounded-xl" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black">Image</Label>
+                    <div className="flex gap-2">
+                      <Input id="b-img" className="h-12 rounded-xl" />
+                      <label className="shrink-0 cursor-pointer">
+                        <input type="file" className="hidden" onChange={(e) => {
+                          if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'b-add', (url) => {
+                            const input = document.getElementById('b-img') as HTMLInputElement;
+                            if (input) input.value = url;
+                          });
+                        }} />
+                        <div className="h-12 w-12 bg-muted rounded-xl flex items-center justify-center text-muted-foreground">
+                          {isUploading === 'b-add' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <Button onClick={() => {
+                  const title = (document.getElementById('b-title') as HTMLInputElement).value;
+                  const img = (document.getElementById('b-img') as HTMLInputElement).value;
+                  if (!title || !img) return;
+                  const bid = crypto.randomUUID();
+                  setDocumentNonBlocking(doc(db, 'banners', bid), { id: bid, title, imageUrl: img, subtitle: '' }, { merge: true });
+                  toast({ title: "Banner Created" });
+                }} className="bg-primary font-black uppercase text-[10px] rounded-xl px-10 h-12">Publish Banner</Button>
+              </CardContent>
+            </Card>
           </div>
         )}
       </div>

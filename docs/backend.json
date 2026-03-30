@@ -160,9 +160,7 @@
         "phone": { "type": "string" },
         "email": { "type": "string", "description": "Public contact email displayed in footer." },
         "ownerEmail": { "type": "string", "description": "Internal owner email for system recognition." },
-        "adminPassword": { "type": "string", "description": "Admin login password stored in database." },
-        "deliveryCharge": { "type": "number", "description": "Delivery charge amount. Set to 0 for free delivery." },
-        "adminPin": { "type": "string" }
+        "deliveryCharge": { "type": "number", "description": "Delivery charge amount. Set to 0 for free delivery." }
       }
     },
     "PopupAd": {
@@ -226,22 +224,6 @@
       },
       "required": ["id", "customerInfo", "cartItems", "total", "status", "createdAt"]
     },
-    "Moderator": {
-      "title": "Moderator",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "pin": { "type": "string" },
-        "permissions": {
-          "type": "array",
-          "items": { "type": "string" },
-          "description": "List of modules the moderator can access: analytics, inventory, orders, landing."
-        },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["id", "name", "pin", "createdAt"]
-    },
     "VisitorStats": {
       "title": "VisitorStats",
       "type": "object",
@@ -297,10 +279,6 @@
     "/orders/{orderId}": {
       "schema": { "$ref": "#/backend/entities/Order" },
       "description": "Stores order information."
-    },
-    "/moderators/{moderatorId}": {
-      "schema": { "$ref": "#/backend/entities/Moderator" },
-      "description": "Stores moderator PINs and names."
     },
     "/stats/visitors/daily/{date}": {
       "schema": { "$ref": "#/backend/entities/VisitorStats" },
