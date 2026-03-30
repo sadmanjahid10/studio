@@ -16,14 +16,12 @@ import {
   KeyRound,
   Save,
   Mail,
-  Smartphone,
   MapPin,
   Image as ImageIcon,
   PlusCircle,
   Upload,
   Trash2,
-  Lock,
-  UserCheck
+  Lock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -42,16 +40,14 @@ import {
   deleteDocumentNonBlocking,
 } from '@/firebase';
 import { collection, doc, query, orderBy } from 'firebase/firestore';
-import { clearAdminSessionAction, verifyPinAction, getAdminSessionAction, verifyAdminEmailAction } from '@/app/actions/auth';
+import { clearAdminSessionAction, getAdminSessionAction, verifyAdminEmailAction } from '@/app/actions/auth';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
-import { Separator } from '@/components/ui/separator';
 
-type UserRole = 'admin' | 'moderator';
+type UserRole = 'admin';
 
 interface LoggedUser {
   role: UserRole;
-  name?: string;
   permissions: string[];
 }
 
@@ -61,8 +57,7 @@ const ALL_MODULES = [
   { id: 'orders', name: 'Orders', icon: <ShoppingBag className="w-4 h-4" /> },
   { id: 'design', name: 'Branding & Graphics', icon: <ImageIcon className="w-4 h-4" /> },
   { id: 'banners', name: 'Hero Banners', icon: <Layout className="w-4 h-4" /> },
-  { id: 'security', name: 'Store Security', icon: <KeyRound className="w-4 h-4" />, adminOnly: true },
-  { id: 'moderators', name: 'Team Access', icon: <Users className="w-4 h-4" />, adminOnly: true },
+  { id: 'security', name: 'Store Security', icon: <KeyRound className="w-4 h-4" /> },
 ];
 
 export default function AdminPage() {
@@ -71,12 +66,10 @@ export default function AdminPage() {
 
   const [loggedUser, setLoggedUser] = useState<LoggedUser | null>(null);
   const [activeTab, setActiveTab] = useState('analytics');
-  const [authMode, setAuthView] = useState<'login' | 'pin'>('login');
   
   // Forms State
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [pin, setPin] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(true);
@@ -90,12 +83,6 @@ export default function AdminPage() {
 
   const productsRef = useMemoFirebase(() => collection(db, 'products'), [db]);
   const { data: products } = useCollection(productsRef);
-
-  const bannersRef = useMemoFirebase(() => collection(db, 'banners'), [db]);
-  const { data: banners } = useCollection(bannersRef);
-
-  const moderatorsRef = useMemoFirebase(() => collection(db, 'moderators'), [db]);
-  const { data: moderators } = useCollection(moderatorsRef);
 
   // Sync Auth State
   useEffect(() => {
@@ -129,32 +116,9 @@ export default function AdminPage() {
     }
   };
 
-  // Handle PIN Login
-  const handlePinAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pin.length < 4) return;
-    setIsProcessing(true);
-    setAuthError(null);
-    try {
-      const result = await verifyPinAction(pin);
-      if (result.success) {
-        setLoggedUser(result as unknown as LoggedUser);
-        toast({ title: "PIN Verified", description: "Session established." });
-      } else {
-        setAuthError(result.message);
-        setPin('');
-      }
-    } catch (err) {
-      setAuthError("PIN verification error.");
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
   const handleLogout = async () => {
     await clearAdminSessionAction();
     setLoggedUser(null);
-    setAuthView('login');
   };
 
   // --- Image Upload & Compression Logic ---
@@ -216,7 +180,7 @@ export default function AdminPage() {
   const saveSettings = () => {
     if (!designForm) return;
     setDocumentNonBlocking(doc(db, 'settings', 'general'), designForm, { merge: true });
-    toast({ title: "Database Updated", description: "Visual and security settings synced." });
+    toast({ title: "Database Updated", description: "All settings synced." });
   };
 
   if (isSyncing) return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner /></div>;
@@ -236,10 +200,10 @@ export default function AdminPage() {
                 {isProcessing ? <Loader2 className="w-10 h-10 animate-spin" /> : <Shield className="w-10 h-10" />}
               </div>
               <CardTitle className="text-3xl font-black uppercase tracking-tighter">
-                {authMode === 'pin' ? 'PIN Unlock' : 'Authorized Entry'}
+                Admin Entry
               </CardTitle>
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground mt-2">
-                {authMode === 'pin' ? 'Moderator Terminal' : 'Admin Credentials Required'}
+                Restricted Terminal Access
               </p>
             </CardHeader>
 
@@ -251,62 +215,39 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {authMode === 'pin' ? (
-                <form onSubmit={handlePinAuth} className="space-y-6">
-                  <input 
-                    type="password" 
-                    maxLength={4} 
-                    inputMode="numeric"
-                    className="w-full text-center text-4xl font-black tracking-[1em] h-20 rounded-2xl bg-muted/50 border-none outline-none focus:ring-2 focus:ring-primary/20 transition-all" 
-                    value={pin} 
-                    onChange={(e) => setPin(e.target.value)} 
-                    autoFocus 
-                    placeholder="••••"
-                  />
-                  <Button className="w-full h-16 bg-primary font-black rounded-2xl uppercase text-xs shadow-lg">Verify & Enter</Button>
-                  <Button variant="link" onClick={() => setAuthView('login')} className="w-full text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary">Switch to Email Login</Button>
-                </form>
-              ) : (
-                <form onSubmit={handleEmailAuth} className="space-y-5">
-                  <div className="space-y-2">
-                    <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Admin Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input 
-                        type="email" 
-                        className="h-12 pl-12 rounded-xl bg-muted/30" 
-                        placeholder="admin@dhakawindows.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                      />
-                    </div>
+              <form onSubmit={handleEmailAuth} className="space-y-5">
+                <div className="space-y-2">
+                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Admin Email</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input 
+                      type="email" 
+                      className="h-12 pl-12 rounded-xl bg-muted/30" 
+                      placeholder="admin@dhakawindows.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Security Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input 
-                        type="password" 
-                        className="h-12 pl-12 rounded-xl bg-muted/30" 
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                      />
-                    </div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Security Password</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input 
+                      type="password" 
+                      className="h-12 pl-12 rounded-xl bg-muted/30" 
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
                   </div>
-                  <Button className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-xs shadow-lg mt-4">
-                    Enter Dashboard
-                  </Button>
-                  
-                  <div className="flex flex-col gap-2 pt-4">
-                    <Button variant="link" onClick={() => setAuthView('pin')} className="text-[9px] font-black uppercase tracking-widest text-primary">
-                      Moderator? Enter with PIN
-                    </Button>
-                  </div>
-                </form>
-              )}
+                </div>
+                <Button className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-xs shadow-lg mt-4" disabled={isProcessing}>
+                  {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "Authenticate & Enter"}
+                </Button>
+              </form>
             </CardContent>
           </Card>
         </div>
@@ -314,7 +255,7 @@ export default function AdminPage() {
     );
   }
 
-  const allowedModules = ALL_MODULES.filter(mod => loggedUser.role === 'admin' || loggedUser.permissions.includes(mod.id));
+  const allowedModules = ALL_MODULES;
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl animate-in fade-in duration-700">
@@ -328,9 +269,9 @@ export default function AdminPage() {
             <h1 className="text-2xl font-black uppercase tracking-tighter">Terminal Dashboard</h1>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline" className="text-[8px] font-black uppercase border-primary/20 text-primary bg-primary/5">
-                {loggedUser.role === 'admin' ? 'Master Admin' : `Mod: ${loggedUser.name}`}
+                Master Admin
               </Badge>
-              <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Authenticated Session</span>
+              <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Authorized Session</span>
             </div>
           </div>
         </div>
@@ -486,7 +427,7 @@ export default function AdminPage() {
               <Card className="rounded-[2.5rem] border-border shadow-sm border-primary/20 bg-primary/5">
                 <CardHeader className="p-8 border-b border-primary/10">
                   <CardTitle className="text-xl font-black uppercase flex items-center gap-3"><Lock className="w-5 h-5 text-primary" /> Master Credentials</CardTitle>
-                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Authorized admin email, password and master PIN</CardDescription>
+                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Authorized admin email and security password</CardDescription>
                 </CardHeader>
                 <CardContent className="p-8 space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -503,14 +444,6 @@ export default function AdminPage() {
                         <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                         <Input type="password" value={designForm.adminPassword || ''} onChange={(e) => setDesignForm({...designForm, adminPassword: e.target.value})} className="h-14 pl-12 rounded-xl bg-white border-primary/20" placeholder="Set new password" />
                       </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 max-w-xs">
-                    <Label className="text-[10px] font-black uppercase tracking-widest ml-1">Master Terminal PIN</Label>
-                    <div className="relative">
-                      <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
-                      <Input type="password" maxLength={4} value={designForm.adminPin || ''} onChange={(e) => setDesignForm({...designForm, adminPin: e.target.value})} className="h-14 pl-12 text-2xl font-black tracking-[0.5em] text-center bg-white border-primary/20" />
                     </div>
                   </div>
                 </CardContent>
