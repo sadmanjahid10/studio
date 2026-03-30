@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Package, 
   ShoppingBag, 
@@ -29,7 +30,11 @@ import {
   Truck,
   LayoutGrid,
   Pencil,
-  XCircle
+  XCircle,
+  TrendingUp,
+  Users,
+  Clock,
+  CalendarDays
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -112,6 +117,47 @@ export default function AdminPage() {
 
   const popupRef = useMemoFirebase(() => doc(db, 'settings', 'popup'), [db]);
   const { data: popupConfig } = useDoc(popupRef);
+
+  // Visitor Stats
+  const todayStr = new Date().toISOString().split('T')[0];
+  const monthStr = todayStr.substring(0, 7);
+  const dailyStatsRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'daily', todayStr), [db, todayStr]);
+  const { data: dailyVisitors } = useDoc(dailyStatsRef);
+
+  // Computed Stats
+  const stats = useMemo(() => {
+    if (!orders) return { todayRevenue: 0, todayOrders: 0, pendingOrders: 0, monthlyRevenue: 0, totalRevenue: 0 };
+    
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+    return orders.reduce((acc, order) => {
+      const orderTime = new Date(order.createdAt).getTime();
+      const orderTotal = order.total || 0;
+
+      // Total
+      acc.totalRevenue += orderTotal;
+
+      // Today
+      if (orderTime >= startOfToday) {
+        acc.todayRevenue += orderTotal;
+        acc.todayOrders += 1;
+      }
+
+      // This Month
+      if (orderTime >= startOfMonth) {
+        acc.monthlyRevenue += orderTotal;
+      }
+
+      // Pending
+      if (order.status === 'pending') {
+        acc.pendingOrders += 1;
+      }
+
+      return acc;
+    }, { todayRevenue: 0, todayOrders: 0, pendingOrders: 0, monthlyRevenue: 0, totalRevenue: 0 });
+  }, [orders]);
 
   // Sync Auth State
   useEffect(() => {
@@ -401,19 +447,67 @@ export default function AdminPage() {
       {/* Module Content */}
       <div className="min-h-[60vh] animate-in fade-in slide-in-from-bottom-2 duration-500">
         {activeTab === 'analytics' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="rounded-[2.5rem] bg-blue-500/5 p-8 border border-blue-500/10 shadow-sm">
-              <h3 className="text-[10px] font-black uppercase text-blue-600 mb-2 tracking-widest">Total Revenue</h3>
-              <p className="text-4xl font-black text-blue-900 tracking-tighter">৳ {orders?.reduce((a,b) => a + (b.total || 0), 0).toLocaleString()}</p>
-            </Card>
-            <Card className="rounded-[2.5rem] bg-purple-500/5 p-8 border border-purple-500/10 shadow-sm">
-              <h3 className="text-[10px] font-black uppercase text-purple-600 mb-2 tracking-widest">Total Orders</h3>
-              <p className="text-4xl font-black text-purple-900 tracking-tighter">{orders?.length || 0}</p>
-            </Card>
-            <Card className="rounded-[2.5rem] bg-amber-500/5 p-8 border border-amber-500/10 shadow-sm">
-              <h3 className="text-[10px] font-black uppercase text-amber-600 mb-2 tracking-widest">Total Products</h3>
-              <p className="text-4xl font-black text-amber-900 tracking-tighter">{products?.length || 0}</p>
-            </Card>
+          <div className="space-y-10">
+            {/* Primary Metrics */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Card className="rounded-[2.5rem] bg-emerald-500/5 p-8 border border-emerald-500/10 shadow-sm relative overflow-hidden group">
+                <div className="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
+                <h3 className="text-[10px] font-black uppercase text-emerald-600 mb-2 tracking-widest flex items-center gap-2">
+                  <TrendingUp className="w-3 h-3" /> Today's Sales
+                </h3>
+                <p className="text-3xl font-black text-emerald-900 tracking-tighter">৳ {stats.todayRevenue.toLocaleString()}</p>
+                <p className="text-[9px] font-bold text-emerald-600/60 uppercase mt-2">{stats.todayOrders} Orders Total</p>
+              </Card>
+
+              <Card className="rounded-[2.5rem] bg-red-500/5 p-8 border border-red-500/10 shadow-sm relative overflow-hidden group">
+                <div className="absolute -right-4 -top-4 w-24 h-24 bg-red-500/10 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
+                <h3 className="text-[10px] font-black uppercase text-red-600 mb-2 tracking-widest flex items-center gap-2">
+                  <Clock className="w-3 h-3" /> New Orders
+                </h3>
+                <p className="text-3xl font-black text-red-900 tracking-tighter">{stats.pendingOrders}</p>
+                <p className="text-[9px] font-bold text-red-600/60 uppercase mt-2">Awaiting Processing</p>
+              </Card>
+
+              <Card className="rounded-[2.5rem] bg-blue-500/5 p-8 border border-blue-500/10 shadow-sm relative overflow-hidden group">
+                <div className="absolute -right-4 -top-4 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
+                <h3 className="text-[10px] font-black uppercase text-blue-600 mb-2 tracking-widest flex items-center gap-2">
+                  <Users className="w-3 h-3" /> Live Visitors
+                </h3>
+                <p className="text-3xl font-black text-blue-900 tracking-tighter">{dailyVisitors?.count || 0}</p>
+                <p className="text-[9px] font-bold text-blue-600/60 uppercase mt-2">Active Sessions Today</p>
+              </Card>
+
+              <Card className="rounded-[2.5rem] bg-purple-500/5 p-8 border border-purple-500/10 shadow-sm relative overflow-hidden group">
+                <div className="absolute -right-4 -top-4 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl group-hover:scale-150 transition-transform"></div>
+                <h3 className="text-[10px] font-black uppercase text-purple-600 mb-2 tracking-widest flex items-center gap-2">
+                  <CalendarDays className="w-3 h-3" /> Monthly Target
+                </h3>
+                <p className="text-3xl font-black text-purple-900 tracking-tighter">৳ {stats.monthlyRevenue.toLocaleString()}</p>
+                <p className="text-[9px] font-bold text-purple-600/60 uppercase mt-2">Revenue this Month</p>
+              </Card>
+            </div>
+
+            {/* Lifetime Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="rounded-[2.5rem] border-border p-8 bg-muted/10 flex items-center justify-between">
+                <div>
+                  <h3 className="text-[10px] font-black uppercase text-muted-foreground mb-1 tracking-widest">Lifetime Revenue</h3>
+                  <p className="text-2xl font-black tracking-tighter">৳ {stats.totalRevenue.toLocaleString()}</p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-white dark:bg-card border border-border flex items-center justify-center text-primary shadow-sm">
+                  <Coins className="w-6 h-6" />
+                </div>
+              </Card>
+              <Card className="rounded-[2.5rem] border-border p-8 bg-muted/10 flex items-center justify-between">
+                <div>
+                  <h3 className="text-[10px] font-black uppercase text-muted-foreground mb-1 tracking-widest">Global Inventory</h3>
+                  <p className="text-2xl font-black tracking-tighter">{products?.length || 0} SKU's</p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-white dark:bg-card border border-border flex items-center justify-center text-primary shadow-sm">
+                  <Package className="w-6 h-6" />
+                </div>
+              </Card>
+            </div>
           </div>
         )}
 
