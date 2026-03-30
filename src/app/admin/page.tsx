@@ -11,25 +11,21 @@ import {
   Layout,
   Shield,
   Loader2,
-  AlertCircle,
   Save,
-  Mail,
   MapPin,
   Image as ImageIcon,
   PlusCircle,
   Upload,
   Trash2,
-  Lock,
   Megaphone,
   MousePointer2,
   Tag,
   CreditCard,
-  Facebook,
-  Instagram,
-  Phone
+  ChevronDown,
+  Settings2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -56,11 +52,11 @@ type ModuleId = 'analytics' | 'inventory' | 'orders' | 'design' | 'banners' | 'p
 
 const ALL_MODULES = [
   { id: 'analytics', name: 'Stats & Traffic', icon: <BarChart3 className="w-4 h-4" /> },
-  { id: 'inventory', name: 'Products', icon: <Package className="w-4 h-4" /> },
-  { id: 'orders', name: 'Orders', icon: <ShoppingBag className="w-4 h-4" /> },
-  { id: 'design', name: 'Branding & Graphics', icon: <ImageIcon className="w-4 h-4" /> },
+  { id: 'inventory', name: 'Product Inventory', icon: <Package className="w-4 h-4" /> },
+  { id: 'orders', name: 'Customer Orders', icon: <ShoppingBag className="w-4 h-4" /> },
+  { id: 'design', name: 'Store Identity', icon: <Settings2 className="w-4 h-4" /> },
   { id: 'banners', name: 'Hero Banners', icon: <Layout className="w-4 h-4" /> },
-  { id: 'popup', name: 'Entry Popup', icon: <Megaphone className="w-4 h-4" /> },
+  { id: 'popup', name: 'Entry Popup Ad', icon: <Megaphone className="w-4 h-4" /> },
   { id: 'landing', name: 'Campaign Pages', icon: <MousePointer2 className="w-4 h-4" /> },
   { id: 'brands', name: 'Partner Brands', icon: <Tag className="w-4 h-4" /> },
   { id: 'payments', name: 'Payment Icons', icon: <CreditCard className="w-4 h-4" /> },
@@ -162,7 +158,6 @@ export default function AdminPage() {
       const formData = new FormData();
       formData.append('image', optimizedFile);
       
-      // Using ImgBB for hosting (using the provided key)
       const response = await fetch('https://api.imgbb.com/1/upload?key=6df8066be009faee0ef6906bf0600006', {
         method: 'POST',
         body: formData,
@@ -253,10 +248,12 @@ export default function AdminPage() {
     );
   }
 
+  const activeModule = ALL_MODULES.find(m => m.id === activeTab);
+
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="container mx-auto px-4 py-8 max-w-7xl pb-32 md:pb-12">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-center mb-10 bg-card p-6 md:p-8 rounded-[2.5rem] border border-border shadow-sm gap-6">
+      <div className="flex flex-col md:flex-row justify-between items-center mb-8 bg-card p-6 md:p-8 rounded-[2.5rem] border border-border shadow-sm gap-6">
         <div className="flex items-center gap-6">
           <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center text-white shadow-lg">
             <LayoutDashboard className="w-6 h-6" />
@@ -271,25 +268,34 @@ export default function AdminPage() {
         </Button>
       </div>
 
-      {/* Tabs */}
-      <div className="flex justify-center mb-10 overflow-x-auto no-scrollbar pb-2">
-        <div className="flex gap-2 p-1 bg-muted/30 rounded-2xl border border-border">
-          {ALL_MODULES.map(mod => (
-            <button
-              key={mod.id}
-              onClick={() => setActiveTab(mod.id as ModuleId)}
-              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest transition-all whitespace-nowrap
-                ${activeTab === mod.id ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-muted-foreground hover:bg-muted'}
-              `}
-            >
-              {mod.icon} {mod.name}
-            </button>
-          ))}
+      {/* Module Selector - DROP-UP SYSTEM */}
+      <div className="sticky top-24 z-30 mb-8 max-w-sm mx-auto md:mx-0">
+        <div className="p-1 bg-white/80 dark:bg-card/80 backdrop-blur-xl border border-primary/20 rounded-2xl shadow-2xl">
+          <Label className="text-[8px] font-black uppercase tracking-[0.3em] text-primary px-4 py-2 block">Control Module</Label>
+          <Select value={activeTab} onValueChange={(val) => setActiveTab(val as ModuleId)}>
+            <SelectTrigger className="h-14 border-none bg-transparent shadow-none font-black uppercase text-xs tracking-widest focus:ring-0">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                  {activeModule?.icon}
+                </div>
+                <SelectValue />
+              </div>
+            </SelectTrigger>
+            <SelectContent className="rounded-2xl border-primary/10 p-2 max-h-[60vh]">
+              {ALL_MODULES.map(mod => (
+                <SelectItem key={mod.id} value={mod.id} className="rounded-xl py-3 cursor-pointer font-black uppercase text-[10px] tracking-widest my-1 focus:bg-primary/5 focus:text-primary">
+                  <div className="flex items-center gap-3">
+                    {mod.icon} {mod.name}
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
       {/* Module Content */}
-      <div className="min-h-[60vh]">
+      <div className="min-h-[60vh] animate-in fade-in slide-in-from-bottom-2 duration-500">
         {activeTab === 'analytics' && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card className="rounded-[2.5rem] bg-blue-500/5 p-8 border border-blue-500/10 shadow-sm">
@@ -367,7 +373,6 @@ export default function AdminPage() {
                         id: pid, name, price, imageUrls: [img], category: cat, stockStatus: 'In Stock', description: '', createdAt: new Date().toISOString()
                       }, { merge: true });
                       toast({ title: "Product Deployed" });
-                      // Reset fields
                       (document.getElementById('p-name') as HTMLInputElement).value = '';
                       (document.getElementById('p-price') as HTMLInputElement).value = '';
                       (document.getElementById('p-img') as HTMLInputElement).value = '';
@@ -597,7 +602,7 @@ export default function AdminPage() {
                   <Input value={popupConfig.link || ''} onChange={(e) => updateDocumentNonBlocking(doc(db, 'settings', 'popup'), { link: e.target.value })} className="h-12 rounded-xl" placeholder="/products/..." />
                 </div>
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black uppercase tracking-widest">Auto-Close Delay (Seconds, 0 for manual)</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest">Auto-Close Delay (Seconds)</Label>
                   <Input type="number" value={popupConfig.displayTime || 0} onChange={(e) => updateDocumentNonBlocking(doc(db, 'settings', 'popup'), { displayTime: parseInt(e.target.value) })} className="h-12 rounded-xl" />
                 </div>
               </CardContent>
