@@ -224,12 +224,16 @@ Total: ৳ ${order.total?.toLocaleString()}
   const bookCourierOrder = async (order: any) => {
     setCourierLoading(order.id);
     try {
+      // Sanitize phone number (remove non-digits) and ensure amount is integer
+      const cleanPhone = order.customerInfo.phone.replace(/\D/g, '');
+      const cleanAmount = Math.round(order.total);
+
       const courierData = {
         invoice: order.id.slice(0, 8).toUpperCase(),
         recipient_name: order.customerInfo.name,
-        recipient_phone: order.customerInfo.phone,
+        recipient_phone: cleanPhone,
         recipient_address: order.customerInfo.fullAddress || order.customerInfo.address,
-        cod_amount: order.total,
+        cod_amount: cleanAmount,
         note: order.customerInfo.note || "Dhaka Windows Hardware"
       };
 
@@ -237,7 +241,6 @@ Total: ৳ ${order.total?.toLocaleString()}
       
       if (result.success) {
         toast({ title: "Courier Booked", description: "Order sent to Steadfast successfully." });
-        // Update order status locally to show it's booked
         updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: 'processing', courierStatus: 'booked' });
       } else {
         toast({ variant: "destructive", title: "Courier Error", description: result.message });

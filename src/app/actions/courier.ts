@@ -17,19 +17,30 @@ export async function createSteadfastOrder(orderData: any) {
       body: JSON.stringify(orderData)
     });
 
+    const status = response.status;
     const text = await response.text();
+    
     let result;
     try {
       result = JSON.parse(text);
     } catch (e) {
-      console.error("Steadfast API returned non-JSON response:", text);
-      return { success: false, message: "Invalid response from Steadfast API." };
+      // If parsing fails, the response might be an HTML error page (like 403 or 500)
+      console.error(`Steadfast API non-JSON response (Status: ${status}):`, text);
+      return { 
+        success: false, 
+        message: `Courier Server Error (Status: ${status}). Server returned non-JSON response. Please check API keys.` 
+      };
     }
 
-    if (response.ok && result.status === 200) {
+    if (response.ok && (result.status === 200 || result.status === 'success')) {
       return { success: true, data: result };
     } else {
-      return { success: false, message: result.errors || result.message || "Courier booking failed." };
+      // Return specific error from Steadfast if available
+      const errorMsg = result.errors || result.message || result.error || "Courier booking failed.";
+      return { 
+        success: false, 
+        message: typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : errorMsg 
+      };
     }
   } catch (error: any) {
     console.error("Courier Action Error:", error);
