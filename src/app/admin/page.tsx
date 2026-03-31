@@ -37,7 +37,9 @@ import {
   Clock,
   CalendarDays,
   Bell,
-  Monitor
+  Monitor,
+  CheckCircle2,
+  ExternalLink
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -60,6 +62,7 @@ import {
 import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 import { collection, doc, query, orderBy } from 'firebase/firestore';
 import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction } from '@/app/actions/auth';
+import { createSteadfastOrder } from '@/app/actions/courier';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -93,6 +96,7 @@ export default function AdminPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(true);
+  const [courierLoading, setCourierLoading] = useState<string | null>(null);
 
   // Global Data
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
@@ -198,6 +202,34 @@ export default function AdminPage() {
     await firebaseSignOut(auth);
     await clearAdminSessionAction();
     setLoggedUser(null);
+  };
+
+  const bookCourierOrder = async (order: any) => {
+    setCourierLoading(order.id);
+    try {
+      const courierData = {
+        invoice: order.id.slice(0, 8).toUpperCase(),
+        recipient_name: order.customerInfo.name,
+        recipient_phone: order.customerInfo.phone,
+        recipient_address: order.customerInfo.fullAddress || order.customerInfo.address,
+        cod_amount: order.total,
+        note: order.customerInfo.note || "Dhaka Windows Hardware"
+      };
+
+      const result = await createSteadfastOrder(courierData);
+      
+      if (result.success) {
+        toast({ title: "Courier Booked", description: "Order sent to Steadfast successfully." });
+        // Update order status locally to show it's booked
+        updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: 'processing', courierStatus: 'booked' });
+      } else {
+        toast({ variant: "destructive", title: "Courier Error", description: result.message });
+      }
+    } catch (error) {
+      toast({ variant: "destructive", title: "System Error", description: "Failed to connect to courier." });
+    } finally {
+      setCourierLoading(null);
+    }
   };
 
   // Image Upload Logic
@@ -693,19 +725,38 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    <div className="flex gap-3">
-                      <Select value={order.status} onValueChange={(val) => updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: val })}>
-                        <SelectTrigger className="flex-1 h-14 rounded-2xl border-none bg-slate-100 dark:bg-slate-800 font-black uppercase text-[10px] tracking-widest px-6"><SelectValue /></SelectTrigger>
-                        <SelectContent className="rounded-2xl border-none shadow-2xl">
-                          <SelectItem value="pending" className="py-3 rounded-xl font-black uppercase text-[10px] text-amber-600">Pending</SelectItem>
-                          <SelectItem value="processing" className="py-3 rounded-xl font-black uppercase text-[10px] text-blue-600">Processing</SelectItem>
-                          <SelectItem value="shipped" className="py-3 rounded-xl font-black uppercase text-[10px] text-purple-600">Shipped</SelectItem>
-                          <SelectItem value="delivered" className="py-3 rounded-xl font-black uppercase text-[10px] text-emerald-600">Delivered</SelectItem>
-                          <SelectItem value="cancelled" className="py-3 rounded-xl font-black uppercase text-[10px] text-slate-400">Cancelled</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Button variant="outline" className="h-14 w-14 rounded-2xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500">
-                        <Trash2 className="w-5 h-5" />
+                    <div className="flex flex-col gap-3">
+                      <div className="flex gap-3">
+                        <Select value={order.status} onValueChange={(val) => updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: val })}>
+                          <SelectTrigger className="flex-1 h-14 rounded-2xl border-none bg-slate-100 dark:bg-slate-800 font-black uppercase text-[10px] tracking-widest px-6"><SelectValue /></SelectTrigger>
+                          <SelectContent className="rounded-2xl border-none shadow-2xl">
+                            <SelectItem value="pending" className="py-3 rounded-xl font-black uppercase text-[10px] text-amber-600">Pending</SelectItem>
+                            <SelectItem value="processing" className="py-3 rounded-xl font-black uppercase text-[10px] text-blue-600">Processing</SelectItem>
+                            <SelectItem value="shipped" className="py-3 rounded-xl font-black uppercase text-[10px] text-purple-600">Shipped</SelectItem>
+                            <SelectItem value="delivered" className="py-3 rounded-xl font-black uppercase text-[10px] text-emerald-600">Delivered</SelectItem>
+                            <SelectItem value="cancelled" className="py-3 rounded-xl font-black uppercase text-[10px] text-slate-400">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button variant="outline" className="h-14 w-14 rounded-2xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500" onClick={() => confirm("Delete order record?") && deleteDocumentNonBlocking(doc(db, 'orders', order.id))}>
+                          <Trash2 className="w-5 h-5" />
+                        </Button>
+                      </div>
+
+                      <Button 
+                        disabled={courierLoading === order.id || order.courierStatus === 'booked'}
+                        onClick={() => bookCourierOrder(order)}
+                        className={cn(
+                          "w-full h-14 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] transition-all shadow-lg",
+                          order.courierStatus === 'booked' ? "bg-emerald-500 hover:bg-emerald-600" : "bg-blue-600 hover:bg-blue-700"
+                        )}
+                      >
+                        {courierLoading === order.id ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : order.courierStatus === 'booked' ? (
+                          <><CheckCircle2 className="w-4 h-4 mr-2" /> Booked on Steadfast</>
+                        ) : (
+                          <><Truck className="w-4 h-4 mr-2" /> Send to Steadfast Courier</>
+                        )}
                       </Button>
                     </div>
                   </div>
