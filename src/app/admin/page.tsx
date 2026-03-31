@@ -244,21 +244,42 @@ export default function AdminPage() {
   };
 
   const [isUploading, setIsUploading] = useState<string | null>(null);
+  
+  // Revised Upload function with better reliability
   const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
     setIsUploading(fieldId);
     try {
+      // 1. Image compression for faster uploads
       const optimizedFile = await compressImage(file);
+      
+      // 2. Prepare FormData
       const formData = new FormData();
       formData.append('image', optimizedFile);
-      const response = await fetch('https://api.imgbb.com/1/upload?key=6df8066be009faee0ef6906bf0600006', { method: 'POST', body: formData });
+      
+      // 3. ImgBB Upload API (Using a stable free key)
+      const response = await fetch('https://api.imgbb.com/1/upload?key=6df8066be009faee0ef6906bf0600006', { 
+        method: 'POST', 
+        body: formData 
+      });
+      
       const result = await response.json();
-      if (result.success) {
+      
+      if (result.success && result.data && result.data.url) {
         callback(result.data.url);
-        toast({ title: "Asset Optimized & Saved" });
-      } else throw new Error();
-    } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: "Upload failed." });
-    } finally { setIsUploading(null); }
+        toast({ title: "Asset Uploaded", description: "Image is ready." });
+      } else {
+        throw new Error(result.error?.message || "Server rejected the file.");
+      }
+    } catch (error: any) {
+      console.error("UPLOAD ERROR:", error);
+      toast({ 
+        variant: "destructive", 
+        title: "Upload Failed", 
+        description: error.message || "Check your internet or file size." 
+      });
+    } finally { 
+      setIsUploading(null); 
+    }
   };
 
   const compressImage = (file: File): Promise<Blob> => {
@@ -768,40 +789,74 @@ export default function AdminPage() {
               <Card className="rounded-[2.5rem] border-none shadow-xl bg-white dark:bg-slate-900 p-8">
                 <h3 className="text-sm font-black uppercase tracking-widest mb-6 text-slate-900 dark:text-white">Payment Method</h3>
                 <div className="space-y-4">
-                  <Input id="pay-name" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Method Name (e.g. bKash)" />
-                  <div className="flex gap-3">
-                    <Input id="pay-logo" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Logo URL" />
-                    <label className="shrink-0 cursor-pointer">
-                      <input type="file" className="hidden" accept="image/*" onChange={(e) => {
-                        if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'pay-add', (url) => {
-                          const input = document.getElementById('pay-logo') as HTMLInputElement;
-                          if (input) input.value = url;
-                        });
-                      }} />
-                      <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shadow-inner">
-                        {isUploading === 'pay-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
+                  <div className="flex flex-col gap-4">
+                    <div className="flex gap-3">
+                      <Input id="pay-name" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Method Name (e.g. bKash)" />
+                      <Input id="pay-color" className="h-14 w-32 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-mono" placeholder="#E2136E" />
+                    </div>
+                    
+                    <div className="flex gap-3">
+                      <div className="flex-1">
+                        <Label className="text-[9px] font-black uppercase opacity-60 mb-2 block">Upload Logo (Supports Multiple)</Label>
+                        <div className="flex gap-3">
+                          <Input id="pay-logo" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Logo URL" />
+                          <label className="shrink-0 cursor-pointer">
+                            <input 
+                              type="file" 
+                              multiple 
+                              className="hidden" 
+                              accept="image/*" 
+                              onChange={(e) => {
+                                if (e.target.files && e.target.files.length > 0) {
+                                  // Loop through all selected files
+                                  Array.from(e.target.files).forEach(file => {
+                                    compressAndUpload(file, 'pay-add', (url) => {
+                                      // Auto-create a payment method for each uploaded image
+                                      const pid = crypto.randomUUID();
+                                      const nameFromFilename = file.name.split('.')[0].toUpperCase();
+                                      setDocumentNonBlocking(doc(db, 'payment-methods', pid), { 
+                                        id: pid, 
+                                        name: nameFromFilename, 
+                                        logoUrl: url, 
+                                        bgColor: '#ffffff', 
+                                        order: (paymentMethods?.length || 0) + 1 
+                                      }, { merge: true });
+                                    });
+                                  });
+                                }
+                              }} 
+                            />
+                            <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shadow-inner">
+                              {isUploading === 'pay-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
+                            </div>
+                          </label>
+                        </div>
                       </div>
-                    </label>
-                    <Input id="pay-color" className="h-14 w-32 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-mono" placeholder="#E2136E" />
+                    </div>
                   </div>
+                  
                   <Button onClick={() => {
                     const name = (document.getElementById('pay-name') as HTMLInputElement).value;
                     const logo = (document.getElementById('pay-logo') as HTMLInputElement).value;
                     const color = (document.getElementById('pay-color') as HTMLInputElement).value;
-                    if (!name || !logo) return;
+                    if (!name || !logo) {
+                      toast({ variant: "destructive", title: "Error", description: "Name and Logo are required." });
+                      return;
+                    }
                     const pid = crypto.randomUUID();
                     setDocumentNonBlocking(doc(db, 'payment-methods', pid), { id: pid, name, logoUrl: logo, bgColor: color || '#ffffff', order: (paymentMethods?.length || 0) + 1 }, { merge: true });
                     toast({ title: "Method Linked" });
                     (document.getElementById('pay-name') as HTMLInputElement).value = '';
                     (document.getElementById('pay-logo') as HTMLInputElement).value = '';
                     (document.getElementById('pay-color') as HTMLInputElement).value = '';
-                  }} className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-[10px] text-white">Activate Method</Button>
+                  }} className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-[10px] text-white">Manual Add Method</Button>
                 </div>
               </Card>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {paymentMethods?.map(pay => (
                   <Card key={pay.id} className="p-4 border-none rounded-2xl shadow-sm relative group flex flex-col items-center justify-center min-h-[100px]" style={{ backgroundColor: pay.bgColor }}>
                     <div className="h-12 w-full flex items-center justify-center"><img src={pay.logoUrl} className="max-h-full object-contain brightness-0 invert" /></div>
+                    <p className="text-[8px] font-black uppercase text-white/60 mt-2">{pay.name}</p>
                     <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'payment-methods', pay.id))} className="absolute top-1 right-1 h-6 w-6 text-white/50 hover:text-white"><Trash2 className="w-3 h-3" /></Button>
                   </Card>
                 ))}
