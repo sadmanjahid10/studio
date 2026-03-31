@@ -224,29 +224,54 @@ Total: ৳ ${order.total?.toLocaleString()}
   const bookCourierOrder = async (order: any) => {
     setCourierLoading(order.id);
     try {
-      // Sanitize phone number (remove non-digits) and ensure amount is integer
-      const cleanPhone = order.customerInfo.phone.replace(/\D/g, '');
+      // 1. SANITIZE PHONE: Remove all non-digits and take only last 11 digits
+      // Bangladeshi numbers must be 11 digits (e.g. 017xxxxxxxx)
+      let cleanPhone = order.customerInfo.phone.replace(/\D/g, '');
+      if (cleanPhone.length > 11) {
+        cleanPhone = cleanPhone.slice(-11);
+      }
+
+      if (cleanPhone.length !== 11) {
+        toast({ variant: "destructive", title: "Phone Error", description: "Phone number must be 11 digits for Steadfast." });
+        setCourierLoading(null);
+        return;
+      }
+
+      // 2. SANITIZE ADDRESS: Must be at least 10 chars
+      const rawAddress = order.customerInfo.fullAddress || order.customerInfo.address;
+      if (rawAddress.length < 10) {
+        toast({ variant: "destructive", title: "Address Error", description: "Address is too short for courier (min 10 chars)." });
+        setCourierLoading(null);
+        return;
+      }
+
+      // 3. SANITIZE AMOUNT
       const cleanAmount = Math.round(order.total);
 
       const courierData = {
-        invoice: order.id.slice(0, 8).toUpperCase(),
+        // Use order ID plus a short hash to avoid "Duplicate Invoice" error if retrying
+        invoice: `${order.id.slice(0, 6).toUpperCase()}-${Date.now().toString().slice(-4)}`,
         recipient_name: order.customerInfo.name,
         recipient_phone: cleanPhone,
-        recipient_address: order.customerInfo.fullAddress || order.customerInfo.address,
+        recipient_address: rawAddress,
         cod_amount: cleanAmount,
-        note: order.customerInfo.note || "Dhaka Windows Hardware"
+        note: order.customerInfo.note || "Dhaka Windows Premium Hardware"
       };
 
       const result = await createSteadfastOrder(courierData);
       
       if (result.success) {
         toast({ title: "Courier Booked", description: "Order sent to Steadfast successfully." });
-        updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: 'processing', courierStatus: 'booked' });
+        updateDocumentNonBlocking(doc(db, 'orders', order.id), { 
+          status: 'processing', 
+          courierStatus: 'booked',
+          bookedAt: new Date().toISOString()
+        });
       } else {
         toast({ variant: "destructive", title: "Courier Error", description: result.message });
       }
     } catch (error) {
-      toast({ variant: "destructive", title: "System Error", description: "Failed to connect to courier." });
+      toast({ variant: "destructive", title: "System Error", description: "Failed to connect to courier logic." });
     } finally {
       setCourierLoading(null);
     }
