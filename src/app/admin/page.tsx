@@ -575,7 +575,7 @@ export default function AdminPage() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Sub-Tag</Label>
+                        <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Sub-Tag (Optional)</Label>
                         <Input value={productForm.subCategory} onChange={(e) => setProductForm({...productForm, subCategory: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="e.g. Wireless" />
                       </div>
                     </div>
