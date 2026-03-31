@@ -205,35 +205,40 @@ export default function AdminPage() {
   const bookCourierOrder = async (order: any) => {
     setCourierLoading(order.id);
     try {
-      // 1. PHONE SANITIZATION: Must be exactly 11 digits starting with 0
+      // 1. PHONE SANITIZATION: Must be exactly 11 digits
       let cleanPhone = order.customerInfo.phone.replace(/\D/g, '');
+      
+      // If starts with 880, remove 88
       if (cleanPhone.startsWith('880')) {
-        cleanPhone = cleanPhone.substring(3);
-      } else if (cleanPhone.startsWith('00880')) {
-        cleanPhone = cleanPhone.substring(5);
+        cleanPhone = cleanPhone.substring(2);
       }
       
-      // Force leading zero and ensure length is 11
-      if (!cleanPhone.startsWith('0')) cleanPhone = '0' + cleanPhone;
-      cleanPhone = cleanPhone.substring(0, 11);
+      // If still longer than 11 and starts with 0, it has extra digits
+      if (cleanPhone.length > 11 && cleanPhone.startsWith('0')) {
+        cleanPhone = cleanPhone.substring(0, 11);
+      }
 
       if (cleanPhone.length !== 11) {
-        toast({ variant: "destructive", title: "Phone Error", description: "Phone must be 11 digits starting with 0." });
+        toast({ variant: "destructive", title: "Invalid Phone", description: `Phone is ${cleanPhone.length} digits. Must be 11.` });
         setCourierLoading(null);
         return;
       }
 
-      // 2. INVOICE: Alphanumeric only
-      const safeInvoice = order.id.replace(/-/g, '').substring(0, 10).toUpperCase();
+      // 2. INVOICE: Unique alphanumeric ID
+      const safeInvoice = order.id.replace(/-/g, '').substring(0, 8).toUpperCase() + Math.floor(1000 + Math.random() * 9000);
 
-      // 3. PREPARE PAYLOAD
+      // 3. ADDRESS: Clean potential problematic characters
+      const cleanAddress = (order.customerInfo.fullAddress || order.customerInfo.address)
+        .replace(/[^\w\s,.-]/gi, '') // Keep only letters, numbers, spaces and basic punctuation
+        .substring(0, 200);
+
       const courierData = {
         invoice: safeInvoice,
-        recipient_name: order.customerInfo.name,
+        recipient_name: order.customerInfo.name.substring(0, 50),
         recipient_phone: cleanPhone,
-        recipient_address: order.customerInfo.fullAddress || order.customerInfo.address,
+        recipient_address: cleanAddress,
         cod_amount: Math.round(order.total),
-        note: order.customerInfo.note || "Dhaka Windows Hardware"
+        note: (order.customerInfo.note || "Order from Dhaka Windows").substring(0, 100)
       };
 
       const result = await createSteadfastOrder(courierData);
