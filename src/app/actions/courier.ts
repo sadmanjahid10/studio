@@ -2,19 +2,32 @@
 'use server';
 
 /**
- * Server Action to handle Steadfast Courier order creation.
- * Follows strict rules for endpoint, headers, and payload structure.
+ * Server Action to handle Steadfast Courier order creation with strict data rules.
+ * This function handles the communication with Steadfast API and ensures
+ * data types are correct to prevent 500 errors.
  */
 export async function createSteadfastOrder(orderData: any) {
   try {
     // Exact Endpoint URL provided by Steadfast
     const ENDPOINT = 'https://portal.steadfast.com.bd/api/v1/create_order';
     
-    // API Credentials provided by the user
-    const API_KEY = 'gkwmlyxl4gjdskpxduomjuvtptxvtx2a';
-    const SECRET_KEY = 'y7nhsxtnotvykowpdk5i13r2';
+    // API Credentials
+    // Note: In production, these should ideally be in process.env
+    const API_KEY = process.env.STEADFAST_API_KEY || 'gkwmlyxl4gjdskpxduomjuvtptxvtx2a';
+    const SECRET_KEY = process.env.STEADFAST_SECRET_KEY || 'y7nhsxtnotvykowpdk5i13r2';
 
-    console.log("Initiating Steadfast API Call with payload:", JSON.stringify(orderData));
+    // 1. DATA TYPE CASTING: Ensure strict types for Steadfast API
+    const payload = {
+      invoice: String(orderData.invoice || ""),
+      recipient_name: String(orderData.recipient_name || ""),
+      recipient_phone: String(orderData.recipient_phone || ""),
+      recipient_address: String(orderData.recipient_address || ""),
+      cod_amount: Number(orderData.cod_amount || 0), // Strictly convert to Number
+      note: String(orderData.note || "Dhaka Windows Hardware")
+    };
+
+    // 2. LOGGING: Print the exact payload being sent to the terminal
+    console.log("PAYLOAD TO STEADFAST:", JSON.stringify(payload, null, 2));
 
     const response = await fetch(ENDPOINT, {
       method: 'POST',
@@ -23,39 +36,51 @@ export async function createSteadfastOrder(orderData: any) {
         'Api-Key': API_KEY,
         'Secret-Key': SECRET_KEY
       },
-      body: JSON.stringify(orderData)
+      body: JSON.stringify(payload)
     });
 
     const status = response.status;
-    const text = await response.text();
+    const responseText = await response.text();
     
     console.log(`Steadfast API Response Status: ${status}`);
 
-    let result;
-    try {
-      result = JSON.parse(text);
-    } catch (e) {
-      // Extract snippet of HTML error if JSON parsing fails
-      const errorSnippet = text.length > 200 ? text.substring(0, 200) + "..." : text;
-      return { 
-        success: false, 
-        message: `Status: ${status}. Server returned non-JSON response. This usually happens if the payload format is wrong or keys are invalid. Raw: ${errorSnippet}` 
-      };
-    }
-
-    // Steadfast returns 200 for success
-    if (response.ok && (result.status === 200 || result.status === 'success')) {
-      return { success: true, data: result };
+    // 3. PROPER JSON RETURN: Handle the response safely
+    if (status === 200 || status === 201) {
+      try {
+        const result = JSON.parse(responseText);
+        if (result.status === 200 || result.status === 'success') {
+          return { success: true, data: result };
+        } else {
+          return { 
+            success: false, 
+            message: result.errors || result.message || "Courier rejected the booking request." 
+          };
+        }
+      } catch (e) {
+        return { 
+          success: false, 
+          message: `Success status ${status} but response was not valid JSON. snippet: ${responseText.substring(0, 100)}` 
+        };
+      }
     } else {
-      // Handle structured error responses
-      const errorMsg = result.errors || result.message || "Courier rejected the booking request.";
-      return { 
-        success: false, 
-        message: typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : errorMsg 
-      };
+      // Handle 500, 403, 401 errors from Steadfast
+      let displayMessage = `Courier Error ${status}.`;
+      try {
+        const errJson = JSON.parse(responseText);
+        displayMessage = errJson.message || errJson.errors || displayMessage;
+      } catch (e) {
+        // If it's an HTML error page, extract a clean snippet
+        const cleanSnippet = responseText.replace(/<[^>]*>?/gm, '').substring(0, 150).trim();
+        displayMessage += ` Details: ${cleanSnippet}...`;
+      }
+      return { success: false, message: displayMessage };
     }
   } catch (error: any) {
-    console.error("Steadfast Fetch Fatal Error:", error);
-    return { success: false, message: error.message || "Failed to reach courier server." };
+    // 4. PREVENT INTERNAL CRASHES: Catch any fatal logic errors
+    console.error("STEADFAST SERVER ACTION CRITICAL ERROR:", error);
+    return { 
+      success: false, 
+      message: `System Error: ${error.message || "Failed to execute courier action."}` 
+    };
   }
 }
