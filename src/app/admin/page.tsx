@@ -224,15 +224,36 @@ Total: ৳ ${order.total?.toLocaleString()}
   const bookCourierOrder = async (order: any) => {
     setCourierLoading(order.id);
     try {
-      // 1. SANITIZE PHONE: Remove all non-digits and take only last 11 digits
-      // Bangladeshi numbers must be 11 digits (e.g. 017xxxxxxxx)
+      // 1. SMART PHONE SANITIZATION:
+      // Strip everything except numbers
       let cleanPhone = order.customerInfo.phone.replace(/\D/g, '');
-      if (cleanPhone.length > 11) {
-        cleanPhone = cleanPhone.slice(-11);
+      
+      // Remove country code if present (880 or 00880)
+      if (cleanPhone.startsWith('880')) {
+        cleanPhone = cleanPhone.substring(3);
+      } else if (cleanPhone.startsWith('00880')) {
+        cleanPhone = cleanPhone.substring(5);
       }
 
-      if (cleanPhone.length !== 11) {
-        toast({ variant: "destructive", title: "Phone Error", description: "Phone number must be 11 digits for Steadfast." });
+      // If it starts with 0 and is longer than 11, take first 11 (user typo)
+      if (cleanPhone.startsWith('0') && cleanPhone.length > 11) {
+        cleanPhone = cleanPhone.substring(0, 11);
+      } 
+      // If it doesn't start with 0 but is 10 digits (e.g. 17...), add 0
+      else if (!cleanPhone.startsWith('0') && cleanPhone.length === 10) {
+        cleanPhone = '0' + cleanPhone;
+      }
+      // If it's more than 11 and doesn't start with 0, it's really messy, take last 11 and force 0
+      else if (cleanPhone.length > 11) {
+        cleanPhone = '0' + cleanPhone.slice(-10);
+      }
+
+      if (cleanPhone.length !== 11 || !cleanPhone.startsWith('0')) {
+        toast({ 
+          variant: "destructive", 
+          title: "Invalid Phone", 
+          description: `Cleaned phone "${cleanPhone}" is invalid. Steadfast needs exactly 11 digits starting with 0.` 
+        });
         setCourierLoading(null);
         return;
       }
@@ -249,7 +270,7 @@ Total: ৳ ${order.total?.toLocaleString()}
       const cleanAmount = Math.round(order.total);
 
       const courierData = {
-        // Use order ID plus a short hash to avoid "Duplicate Invoice" error if retrying
+        // Use a unique invoice ID per attempt to avoid "Duplicate" errors on retries
         invoice: `${order.id.slice(0, 6).toUpperCase()}-${Date.now().toString().slice(-4)}`,
         recipient_name: order.customerInfo.name,
         recipient_phone: cleanPhone,
