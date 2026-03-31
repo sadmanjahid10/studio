@@ -205,7 +205,7 @@ export default function AdminPage() {
   const bookCourierOrder = async (order: any) => {
     setCourierLoading(order.id);
     try {
-      // 1. STRICT PHONE SANITIZATION: Must be exactly 11 digits starting with 0
+      // 1. PHONE SANITIZATION: Must be exactly 11 digits starting with 0
       let cleanPhone = order.customerInfo.phone.replace(/\D/g, '');
       if (cleanPhone.startsWith('880')) {
         cleanPhone = cleanPhone.substring(3);
@@ -218,37 +218,28 @@ export default function AdminPage() {
       cleanPhone = cleanPhone.substring(0, 11);
 
       if (cleanPhone.length !== 11) {
-        toast({ variant: "destructive", title: "Phone Error", description: `Cleaned phone "${cleanPhone}" is invalid for Steadfast (11 digits needed).` });
+        toast({ variant: "destructive", title: "Phone Error", description: "Phone must be 11 digits starting with 0." });
         setCourierLoading(null);
         return;
       }
 
-      // 2. ADDRESS SANITIZATION: Min 10 chars
-      const rawAddress = order.customerInfo.fullAddress || order.customerInfo.address;
-      if (rawAddress.length < 10) {
-        toast({ variant: "destructive", title: "Address Error", description: "Address too short (min 10 chars)." });
-        setCourierLoading(null);
-        return;
-      }
+      // 2. INVOICE: Alphanumeric only
+      const safeInvoice = order.id.replace(/-/g, '').substring(0, 10).toUpperCase();
 
-      // 3. INVOICE SANITIZATION: Alphanumeric only, unique per attempt
-      const safeInvoice = order.id.replace(/-/g, '').substring(0, 10).toUpperCase() + '-' + Date.now().toString().slice(-4);
-
-      // 4. PREPARE STRICT PAYLOAD (Data types are handled in the server action too)
+      // 3. PREPARE PAYLOAD
       const courierData = {
         invoice: safeInvoice,
         recipient_name: order.customerInfo.name,
         recipient_phone: cleanPhone,
-        recipient_address: rawAddress,
+        recipient_address: order.customerInfo.fullAddress || order.customerInfo.address,
         cod_amount: Math.round(order.total),
         note: order.customerInfo.note || "Dhaka Windows Hardware"
       };
 
-      // CALL SERVER ACTION DIRECTLY (Strict Rule)
       const result = await createSteadfastOrder(courierData);
       
       if (result.success) {
-        toast({ title: "Courier Booked", description: "Order sent to Steadfast successfully." });
+        toast({ title: "Courier Booked", description: "Sent to Steadfast successfully." });
         updateDocumentNonBlocking(doc(db, 'orders', order.id), { 
           status: 'processing', 
           courierStatus: 'booked',
@@ -258,7 +249,7 @@ export default function AdminPage() {
         toast({ variant: "destructive", title: "Courier Error", description: result.message });
       }
     } catch (error: any) {
-      toast({ variant: "destructive", title: "System Error", description: error.message || "Courier connection failed." });
+      toast({ variant: "destructive", title: "System Error", description: error.message || "Failed to connect." });
     } finally {
       setCourierLoading(null);
     }
