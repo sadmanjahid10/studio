@@ -302,8 +302,8 @@ export default function AdminPage() {
   const [designForm, setDesignForm] = useState<any>(null);
   useEffect(() => { if (settings) setDesignForm(settings); }, [settings]);
   const saveSettings = () => {
-    if (!designForm) return;
-    setDocumentNonBlocking(doc(db, 'settings', 'general'), designForm, { merge: true });
+    const payload = designForm || {};
+    setDocumentNonBlocking(doc(db, 'settings', 'general'), payload, { merge: true });
     toast({ title: "System Synced" });
   };
 
@@ -612,7 +612,7 @@ export default function AdminPage() {
             </div>
           )}
 
-          {activeTab === 'design' && designForm && (
+          {activeTab === 'design' && (
             <div className="space-y-8">
               <Card className="rounded-[2.5rem] border-none shadow-xl bg-white dark:bg-slate-900 p-8">
                 <h3 className="text-sm font-black uppercase tracking-widest mb-8 flex items-center gap-3 text-slate-900 dark:text-white"><ImageIcon className="w-5 h-5 text-primary" /> Visual Core</h3>
@@ -620,7 +620,7 @@ export default function AdminPage() {
                   <div className="space-y-2">
                     <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">System Logo</Label>
                     <div className="flex gap-3">
-                      <Input value={designForm.logoUrl || ''} onChange={(e) => setDesignForm({...designForm, logoUrl: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none text-[10px]" />
+                      <Input value={designForm?.logoUrl || ''} onChange={(e) => setDesignForm({...designForm, logoUrl: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none text-[10px]" />
                       <label className="shrink-0 cursor-pointer">
                         <input type="file" className="hidden" accept="image/*" onChange={(e) => {
                           if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'logo', (url) => setDesignForm({...designForm, logoUrl: url}));
@@ -634,8 +634,8 @@ export default function AdminPage() {
                   <div className="space-y-2">
                     <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Accent HEX</Label>
                     <div className="flex gap-4 items-center">
-                      <div className="w-14 h-14 rounded-2xl shadow-inner shrink-0 border-4 border-white dark:border-slate-800" style={{ backgroundColor: designForm.primaryColor }}></div>
-                      <Input value={designForm.primaryColor || '#2563eb'} onChange={(e) => setDesignForm({...designForm, primaryColor: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-mono uppercase font-black" />
+                      <div className="w-14 h-14 rounded-2xl shadow-inner shrink-0 border-4 border-white dark:border-slate-800" style={{ backgroundColor: designForm?.primaryColor || '#2563eb' }}></div>
+                      <Input value={designForm?.primaryColor || '#2563eb'} onChange={(e) => setDesignForm({...designForm, primaryColor: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-mono uppercase font-black" />
                     </div>
                   </div>
                 </div>
@@ -646,15 +646,15 @@ export default function AdminPage() {
                 <div className="space-y-6">
                   <div className="space-y-2">
                     <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Legal Name</Label>
-                    <Input value={designForm.storeName || ''} onChange={(e) => setDesignForm({...designForm, storeName: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold" />
+                    <Input value={designForm?.storeName || ''} onChange={(e) => setDesignForm({...designForm, storeName: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold" />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Support Phone</Label>
-                    <Input value={designForm.phone || ''} onChange={(e) => setDesignForm({...designForm, phone: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold" />
+                    <Input value={designForm?.phone || ''} onChange={(e) => setDesignForm({...designForm, phone: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold" />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">HQ Address</Label>
-                    <Input value={designForm.address || ''} onChange={(e) => setDesignForm({...designForm, address: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold" />
+                    <Input value={designForm?.address || ''} onChange={(e) => setDesignForm({...designForm, address: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold" />
                   </div>
                   <Button onClick={saveSettings} className="w-full h-16 bg-primary text-white font-black uppercase text-sm rounded-[1.5rem] shadow-2xl shadow-primary/30 mt-4">
                     <Save className="w-5 h-5 mr-2" /> Sync Terminal
@@ -715,20 +715,20 @@ export default function AdminPage() {
             </div>
           )}
 
-          {activeTab === 'popup' && popupConfig && (
+          {activeTab === 'popup' && (
             <div className="max-w-md mx-auto">
               <Card className="rounded-[3rem] border-none shadow-2xl bg-white dark:bg-slate-900 p-8 space-y-8">
                 <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl">
                   <Label className="font-black text-[10px] uppercase tracking-widest">Ad Module Status</Label>
-                  <Switch checked={popupConfig.isActive} onCheckedChange={(val) => updateDocumentNonBlocking(doc(db, 'settings', 'popup'), { isActive: val })} />
+                  <Switch checked={popupConfig?.isActive || false} onCheckedChange={(val) => setDocumentNonBlocking(doc(db, 'settings', 'popup'), { isActive: val }, { merge: true })} />
                 </div>
                 <div className="space-y-4">
                   <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Visual Content</Label>
                   <div className="flex gap-3">
-                    <Input value={popupConfig.imageUrl || ''} onChange={(e) => updateDocumentNonBlocking(doc(db, 'settings', 'popup'), { imageUrl: e.target.value })} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" />
+                    <Input value={popupConfig?.imageUrl || ''} onChange={(e) => setDocumentNonBlocking(doc(db, 'settings', 'popup'), { imageUrl: e.target.value }, { merge: true })} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" />
                     <label className="shrink-0 cursor-pointer">
                       <input type="file" className="hidden" onChange={(e) => {
-                        if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'popup-img', (url) => updateDocumentNonBlocking(doc(db, 'settings', 'popup'), { imageUrl: url }));
+                        if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'popup-img', (url) => setDocumentNonBlocking(doc(db, 'settings', 'popup'), { imageUrl: url }, { merge: true }));
                       }} />
                       <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
                         {isUploading === 'popup-img' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
@@ -738,7 +738,7 @@ export default function AdminPage() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Campaign Link</Label>
-                  <Input value={popupConfig.link || ''} onChange={(e) => updateDocumentNonBlocking(doc(db, 'settings', 'popup'), { link: e.target.value })} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="/p/megasale" />
+                  <Input value={popupConfig?.link || ''} onChange={(e) => setDocumentNonBlocking(doc(db, 'settings', 'popup'), { link: e.target.value }, { merge: true })} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="/p/megasale" />
                 </div>
               </Card>
             </div>
