@@ -39,7 +39,8 @@ import {
   Bell,
   Monitor,
   CheckCircle2,
-  ExternalLink
+  ExternalLink,
+  Copy
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -202,6 +203,22 @@ export default function AdminPage() {
     await firebaseSignOut(auth);
     await clearAdminSessionAction();
     setLoggedUser(null);
+  };
+
+  const copyOrderToClipboard = (order: any) => {
+    const itemsText = order.cartItems?.map((item: any) => `${item.name} x${item.quantity}`).join(', ');
+    const text = `
+Order ID: #${order.id.slice(0,8).toUpperCase()}
+Customer: ${order.customerInfo?.name}
+Phone: ${order.customerInfo?.phone}
+Address: ${order.customerInfo?.fullAddress || order.customerInfo?.address}
+Items: ${itemsText}
+Total: ৳ ${order.total?.toLocaleString()}
+    `.trim();
+
+    navigator.clipboard.writeText(text).then(() => {
+      toast({ title: "Details Copied", description: "Order info saved to clipboard." });
+    });
   };
 
   const bookCourierOrder = async (order: any) => {
@@ -696,6 +713,14 @@ export default function AdminPage() {
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <p className="text-[10px] font-black uppercase tracking-tighter text-slate-400">#{order.id.slice(0,8).toUpperCase()}</p>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-6 w-6 rounded-md hover:bg-primary/10 hover:text-primary transition-all"
+                            onClick={() => copyOrderToClipboard(order)}
+                          >
+                            <Copy className="w-3 h-3" />
+                          </Button>
                           {order.status === 'pending' && <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>}
                         </div>
                         <h4 className="text-lg font-black uppercase tracking-tight leading-none">{order.customerInfo?.name}</h4>
