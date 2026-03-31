@@ -11,7 +11,7 @@ export async function createSteadfastOrder(orderData: any) {
       method: 'POST',
       headers: {
         'Api-Key': 'gkwmlyxl4gjdskpxduomjuvtptxvtx2a',
-        'Secret-Key': 'gkwmlyxl4gjdskpxduomjuvtptxvtx2a',
+        'Secret-Key': 'y7nhsxtnotvykowpdk5i13r2',
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(orderData)
