@@ -10,8 +10,8 @@ export async function createSteadfastOrder(orderData: any) {
     const response = await fetch('https://portal.steadfast.com.bd/api/v1/create_order', {
       method: 'POST',
       headers: {
-        'Api-Key': 'yg2y1odtkjtoxgplvub0dwnpdbsmprvv',
-        'Secret-Key': 'yg2y1odtkjtoxgplvub0dwnpdbsmprvv',
+        'Api-Key': 'gkwmlyxl4gjdskpxduomjuvtptxvtx2a',
+        'Secret-Key': 'gkwmlyxl4gjdskpxduomjuvtptxvtx2a',
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(orderData)
