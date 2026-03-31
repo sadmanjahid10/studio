@@ -771,6 +771,17 @@ export default function AdminPage() {
                   <Input id="pay-name" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Method Name (e.g. bKash)" />
                   <div className="flex gap-3">
                     <Input id="pay-logo" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Logo URL" />
+                    <label className="shrink-0 cursor-pointer">
+                      <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                        if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'pay-add', (url) => {
+                          const input = document.getElementById('pay-logo') as HTMLInputElement;
+                          if (input) input.value = url;
+                        });
+                      }} />
+                      <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shadow-inner">
+                        {isUploading === 'pay-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
+                      </div>
+                    </label>
                     <Input id="pay-color" className="h-14 w-32 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-mono" placeholder="#E2136E" />
                   </div>
                   <Button onClick={() => {
@@ -783,13 +794,14 @@ export default function AdminPage() {
                     toast({ title: "Method Linked" });
                     (document.getElementById('pay-name') as HTMLInputElement).value = '';
                     (document.getElementById('pay-logo') as HTMLInputElement).value = '';
+                    (document.getElementById('pay-color') as HTMLInputElement).value = '';
                   }} className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-[10px] text-white">Activate Method</Button>
                 </div>
               </Card>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {paymentMethods?.map(pay => (
-                  <Card key={pay.id} className="p-4 border-none rounded-2xl shadow-sm relative group flex flex-col items-center gap-2" style={{ backgroundColor: pay.bgColor }}>
-                    <div className="h-8 w-full flex items-center justify-center"><img src={pay.logoUrl} className="max-h-full object-contain brightness-0 invert" /></div>
+                  <Card key={pay.id} className="p-4 border-none rounded-2xl shadow-sm relative group flex flex-col items-center justify-center min-h-[100px]" style={{ backgroundColor: pay.bgColor }}>
+                    <div className="h-12 w-full flex items-center justify-center"><img src={pay.logoUrl} className="max-h-full object-contain brightness-0 invert" /></div>
                     <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'payment-methods', pay.id))} className="absolute top-1 right-1 h-6 w-6 text-white/50 hover:text-white"><Trash2 className="w-3 h-3" /></Button>
                   </Card>
                 ))}
