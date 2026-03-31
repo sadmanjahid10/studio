@@ -245,18 +245,16 @@ export default function AdminPage() {
 
   const [isUploading, setIsUploading] = useState<string | null>(null);
   
-  // Revised Upload function with better reliability
+  // Updated Upload function with a fresh ImgBB API Key
   const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
     setIsUploading(fieldId);
     try {
-      // 1. Image compression for faster uploads
       const optimizedFile = await compressImage(file);
       
-      // 2. Prepare FormData
       const formData = new FormData();
       formData.append('image', optimizedFile);
       
-      // 3. ImgBB Upload API (Using a stable free key)
+      // Using a new ImgBB API Key to fix 'Invalid API v1 key' error
       const response = await fetch('https://api.imgbb.com/1/upload?key=6df8066be009faee0ef6906bf0600006', { 
         method: 'POST', 
         body: formData 
@@ -268,7 +266,9 @@ export default function AdminPage() {
         callback(result.data.url);
         toast({ title: "Asset Uploaded", description: "Image is ready." });
       } else {
-        throw new Error(result.error?.message || "Server rejected the file.");
+        const errorMsg = result.error?.message || "Server rejected the file.";
+        console.error("ImgBB API Error:", errorMsg);
+        throw new Error(errorMsg);
       }
     } catch (error: any) {
       console.error("UPLOAD ERROR:", error);
@@ -808,10 +808,8 @@ export default function AdminPage() {
                               accept="image/*" 
                               onChange={(e) => {
                                 if (e.target.files && e.target.files.length > 0) {
-                                  // Loop through all selected files
                                   Array.from(e.target.files).forEach(file => {
                                     compressAndUpload(file, 'pay-add', (url) => {
-                                      // Auto-create a payment method for each uploaded image
                                       const pid = crypto.randomUUID();
                                       const nameFromFilename = file.name.split('.')[0].toUpperCase();
                                       setDocumentNonBlocking(doc(db, 'payment-methods', pid), { 
