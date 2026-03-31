@@ -244,6 +244,7 @@ export default function AdminPage() {
         note: order.customerInfo.note || "Dhaka Windows Hardware"
       };
 
+      // CALL SERVER ACTION DIRECTLY (Strict Rule)
       const result = await createSteadfastOrder(courierData);
       
       if (result.success) {
@@ -256,8 +257,8 @@ export default function AdminPage() {
       } else {
         toast({ variant: "destructive", title: "Courier Error", description: result.message });
       }
-    } catch (error) {
-      toast({ variant: "destructive", title: "System Error", description: "Courier connection failed." });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "System Error", description: error.message || "Courier connection failed." });
     } finally {
       setCourierLoading(null);
     }

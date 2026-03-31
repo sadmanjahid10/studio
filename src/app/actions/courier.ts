@@ -11,8 +11,7 @@ export async function createSteadfastOrder(orderData: any) {
     // Exact Endpoint URL provided by Steadfast
     const ENDPOINT = 'https://portal.steadfast.com.bd/api/v1/create_order';
     
-    // API Credentials
-    // Note: In production, these should ideally be in process.env
+    // API Credentials from environment variables with hardcoded fallbacks
     const API_KEY = process.env.STEADFAST_API_KEY || 'gkwmlyxl4gjdskpxduomjuvtptxvtx2a';
     const SECRET_KEY = process.env.STEADFAST_SECRET_KEY || 'y7nhsxtnotvykowpdk5i13r2';
 
@@ -69,7 +68,7 @@ export async function createSteadfastOrder(orderData: any) {
         const errJson = JSON.parse(responseText);
         displayMessage = errJson.message || errJson.errors || displayMessage;
       } catch (e) {
-        // If it's an HTML error page, extract a clean snippet
+        // If it's an HTML error page, extract a clean snippet from the content
         const cleanSnippet = responseText.replace(/<[^>]*>?/gm, '').substring(0, 150).trim();
         displayMessage += ` Details: ${cleanSnippet}...`;
       }
