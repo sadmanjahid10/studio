@@ -40,7 +40,9 @@ import {
   Monitor,
   CheckCircle2,
   ExternalLink,
-  Copy
+  Copy,
+  Link as LinkIcon,
+  Globe
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -205,18 +207,9 @@ export default function AdminPage() {
   const bookCourierOrder = async (order: any) => {
     setCourierLoading(order.id);
     try {
-      // 1. PHONE SANITIZATION: Must be exactly 11 digits
       let cleanPhone = order.customerInfo.phone.replace(/\D/g, '');
-      
-      // If starts with 880, remove 88
-      if (cleanPhone.startsWith('880')) {
-        cleanPhone = cleanPhone.substring(2);
-      }
-      
-      // If still longer than 11 and starts with 0, it has extra digits
-      if (cleanPhone.length > 11 && cleanPhone.startsWith('0')) {
-        cleanPhone = cleanPhone.substring(0, 11);
-      }
+      if (cleanPhone.startsWith('880')) cleanPhone = cleanPhone.substring(2);
+      if (cleanPhone.length > 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.substring(0, 11);
 
       if (cleanPhone.length !== 11) {
         toast({ variant: "destructive", title: "Invalid Phone", description: `Phone is ${cleanPhone.length} digits. Must be 11.` });
@@ -224,13 +217,8 @@ export default function AdminPage() {
         return;
       }
 
-      // 2. INVOICE: Unique alphanumeric ID
       const safeInvoice = order.id.replace(/-/g, '').substring(0, 8).toUpperCase() + Math.floor(1000 + Math.random() * 9000);
-
-      // 3. ADDRESS: Clean potential problematic characters
-      const cleanAddress = (order.customerInfo.fullAddress || order.customerInfo.address)
-        .replace(/[^\w\s,.-]/gi, '') // Keep only letters, numbers, spaces and basic punctuation
-        .substring(0, 200);
+      const cleanAddress = (order.customerInfo.fullAddress || order.customerInfo.address).replace(/[^\w\s,.-]/gi, '').substring(0, 200);
 
       const courierData = {
         invoice: safeInvoice,
@@ -242,14 +230,9 @@ export default function AdminPage() {
       };
 
       const result = await createSteadfastOrder(courierData);
-      
       if (result.success) {
         toast({ title: "Courier Booked", description: "Sent to Steadfast successfully." });
-        updateDocumentNonBlocking(doc(db, 'orders', order.id), { 
-          status: 'processing', 
-          courierStatus: 'booked',
-          bookedAt: new Date().toISOString()
-        });
+        updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: 'processing', courierStatus: 'booked', bookedAt: new Date().toISOString() });
       } else {
         toast({ variant: "destructive", title: "Courier Error", description: result.message });
       }
@@ -302,8 +285,7 @@ export default function AdminPage() {
   const [designForm, setDesignForm] = useState<any>(null);
   useEffect(() => { if (settings) setDesignForm(settings); }, [settings]);
   const saveSettings = () => {
-    const payload = designForm || {};
-    setDocumentNonBlocking(doc(db, 'settings', 'general'), payload, { merge: true });
+    setDocumentNonBlocking(doc(db, 'settings', 'general'), designForm || {}, { merge: true });
     toast({ title: "System Synced" });
   };
 
@@ -325,10 +307,18 @@ export default function AdminPage() {
     let discountPercentage = 0;
     if (originalPriceNum > priceNum) discountPercentage = Math.round(((originalPriceNum - priceNum) / originalPriceNum) * 100);
     const payload = { id: pid, name: productForm.name, price: priceNum, originalPrice: originalPriceNum, discountPercentage, imageUrls: [productForm.image], category: productForm.category || (categories?.[0]?.name || 'Vapes'), subCategory: productForm.subCategory, stockStatus: productForm.stockStatus, description: productForm.description, isFlashSale: productForm.isFlashSale, applyDeliveryCharge: productForm.applyDeliveryCharge, updatedAt: new Date().toISOString() };
-    // @ts-ignore
-    if (!isEditing) payload.createdAt = new Date().toISOString();
+    if (!isEditing) (payload as any).createdAt = new Date().toISOString();
     setDocumentNonBlocking(doc(db, 'products', pid), payload, { merge: true });
     toast({ title: isEditing ? "Updated" : "Deployed" }); resetProductForm();
+  };
+
+  const [landingForm, setLandingForm] = useState({ id: '', title: '', slug: '', description: '', bannerUrl: '', category: 'All', isActive: true });
+  const publishLanding = () => {
+    if (!landingForm.title || !landingForm.slug) { toast({ variant: "destructive", title: "Error", description: "Missing Fields." }); return; }
+    const lid = landingForm.id || crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'landing-pages', lid), { ...landingForm, id: lid, createdAt: new Date().toISOString() }, { merge: true });
+    toast({ title: "Campaign Deployed" });
+    setLandingForm({ id: '', title: '', slug: '', description: '', bannerUrl: '', category: 'All', isActive: true });
   };
 
   if (isSyncing) return <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950"><LoadingSpinner /></div>;
@@ -498,7 +488,7 @@ export default function AdminPage() {
                         </label>
                       </div>
                     </div>
-                    <Button onClick={publishProduct} className="w-full h-16 font-black uppercase text-sm rounded-[1.5rem] shadow-2xl shadow-primary/30 mt-4 active:scale-95 transition-all text-white">
+                    <Button onClick={publishProduct} className="w-full h-16 bg-primary font-black uppercase text-sm rounded-[1.5rem] shadow-2xl shadow-primary/30 mt-4 active:scale-95 transition-all text-white">
                       {isEditing ? 'Sync Changes to Cloud' : 'Deploy to Inventory'}
                     </Button>
                   </div>
@@ -661,6 +651,149 @@ export default function AdminPage() {
                   </Button>
                 </div>
               </Card>
+            </div>
+          )}
+
+          {activeTab === 'landing' && (
+            <div className="space-y-8">
+              <Card className="rounded-[2.5rem] border-none shadow-xl bg-white dark:bg-slate-900 p-8">
+                <h3 className="text-sm font-black uppercase tracking-widest mb-8 flex items-center gap-3 text-slate-900 dark:text-white"><Globe className="w-5 h-5 text-primary" /> New Campaign</h3>
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Page Title</Label>
+                      <Input value={landingForm.title} onChange={(e) => setLandingForm({...landingForm, title: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Mega Sale 2024" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">URL Slug</Label>
+                      <Input value={landingForm.slug} onChange={(e) => setLandingForm({...landingForm, slug: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="mega-sale" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Campaign Banner</Label>
+                    <div className="flex gap-3">
+                      <Input value={landingForm.bannerUrl} onChange={(e) => setLandingForm({...landingForm, bannerUrl: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none text-[10px]" />
+                      <label className="shrink-0 cursor-pointer">
+                        <input type="file" className="hidden" onChange={(e) => {
+                          if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'l-add', (url) => setLandingForm({...landingForm, bannerUrl: url}));
+                        }} />
+                        <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+                          {isUploading === 'l-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Category Target</Label>
+                    <Select value={landingForm.category} onValueChange={(val) => setLandingForm({...landingForm, category: val})}>
+                      <SelectTrigger className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold">
+                        <SelectValue placeholder="All" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-2xl border-none shadow-2xl">
+                        <SelectItem value="All" className="py-3 rounded-xl font-bold uppercase text-[10px]">All Products</SelectItem>
+                        {categories?.map(cat => (
+                          <SelectItem key={cat.id} value={cat.name} className="py-3 rounded-xl font-bold uppercase text-[10px]">{cat.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button onClick={publishLanding} className="w-full h-16 bg-primary text-white font-black uppercase text-sm rounded-[1.5rem] shadow-2xl shadow-primary/30 mt-4">Deploy Campaign Page</Button>
+                </div>
+              </Card>
+
+              <div className="grid grid-cols-1 gap-4">
+                {landingPages?.map(page => (
+                  <Card key={page.id} className="p-6 border-none rounded-[2rem] bg-white dark:bg-slate-900 shadow-lg flex items-center justify-between group">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all"><Globe className="w-6 h-6" /></div>
+                      <div>
+                        <h5 className="font-black text-sm uppercase tracking-tight text-slate-900 dark:text-white">{page.title}</h5>
+                        <p className="text-[10px] font-bold text-primary tracking-widest uppercase">/p/{page.slug}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'landing-pages', page.id))} className="h-10 w-10 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl"><Trash2 className="w-4 h-4" /></Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'brands' && (
+            <div className="space-y-6">
+              <Card className="rounded-[2.5rem] border-none shadow-xl bg-white dark:bg-slate-900 p-8">
+                <h3 className="text-sm font-black uppercase tracking-widest mb-6 text-slate-900 dark:text-white">Partner Brand</h3>
+                <div className="space-y-4">
+                  <Input id="brand-name" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Brand Name" />
+                  <div className="flex gap-3">
+                    <Input id="brand-logo" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Logo URL" />
+                    <label className="shrink-0 cursor-pointer">
+                      <input type="file" className="hidden" onChange={(e) => {
+                        if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'brand-add', (url) => {
+                          const input = document.getElementById('brand-logo') as HTMLInputElement;
+                          if (input) input.value = url;
+                        });
+                      }} />
+                      <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+                        {isUploading === 'brand-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
+                      </div>
+                    </label>
+                  </div>
+                  <Button onClick={() => {
+                    const name = (document.getElementById('brand-name') as HTMLInputElement).value;
+                    const logo = (document.getElementById('brand-logo') as HTMLInputElement).value;
+                    if (!name || !logo) return;
+                    const bid = crypto.randomUUID();
+                    setDocumentNonBlocking(doc(db, 'brands', bid), { id: bid, name, logoUrl: logo, order: (brands?.length || 0) + 1 }, { merge: true });
+                    toast({ title: "Brand Added" });
+                    (document.getElementById('brand-name') as HTMLInputElement).value = '';
+                    (document.getElementById('brand-logo') as HTMLInputElement).value = '';
+                  }} className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-[10px] text-white">Save Brand</Button>
+                </div>
+              </Card>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {brands?.map(brand => (
+                  <Card key={brand.id} className="p-4 border-none rounded-2xl bg-white dark:bg-slate-900 shadow-sm relative group">
+                    <div className="h-12 w-full flex items-center justify-center mb-2"><img src={brand.logoUrl} className="max-h-full object-contain" /></div>
+                    <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', brand.id))} className="absolute top-1 right-1 h-6 w-6 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-3 h-3" /></Button>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'payments' && (
+            <div className="space-y-6">
+              <Card className="rounded-[2.5rem] border-none shadow-xl bg-white dark:bg-slate-900 p-8">
+                <h3 className="text-sm font-black uppercase tracking-widest mb-6 text-slate-900 dark:text-white">Payment Method</h3>
+                <div className="space-y-4">
+                  <Input id="pay-name" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Method Name (e.g. bKash)" />
+                  <div className="flex gap-3">
+                    <Input id="pay-logo" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Logo URL" />
+                    <Input id="pay-color" className="h-14 w-32 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-mono" placeholder="#E2136E" />
+                  </div>
+                  <Button onClick={() => {
+                    const name = (document.getElementById('pay-name') as HTMLInputElement).value;
+                    const logo = (document.getElementById('pay-logo') as HTMLInputElement).value;
+                    const color = (document.getElementById('pay-color') as HTMLInputElement).value;
+                    if (!name || !logo) return;
+                    const pid = crypto.randomUUID();
+                    setDocumentNonBlocking(doc(db, 'payment-methods', pid), { id: pid, name, logoUrl: logo, bgColor: color || '#ffffff', order: (paymentMethods?.length || 0) + 1 }, { merge: true });
+                    toast({ title: "Method Linked" });
+                    (document.getElementById('pay-name') as HTMLInputElement).value = '';
+                    (document.getElementById('pay-logo') as HTMLInputElement).value = '';
+                  }} className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-[10px] text-white">Activate Method</Button>
+                </div>
+              </Card>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {paymentMethods?.map(pay => (
+                  <Card key={pay.id} className="p-4 border-none rounded-2xl shadow-sm relative group flex flex-col items-center gap-2" style={{ backgroundColor: pay.bgColor }}>
+                    <div className="h-8 w-full flex items-center justify-center"><img src={pay.logoUrl} className="max-h-full object-contain brightness-0 invert" /></div>
+                    <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'payment-methods', pay.id))} className="absolute top-1 right-1 h-6 w-6 text-white/50 hover:text-white"><Trash2 className="w-3 h-3" /></Button>
+                  </Card>
+                ))}
+              </div>
             </div>
           )}
 
