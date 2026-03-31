@@ -208,7 +208,7 @@ export default function AdminPage() {
     setCourierLoading(order.id);
     try {
       let cleanPhone = order.customerInfo.phone.replace(/\D/g, '');
-      if (cleanPhone.startsWith('880')) cleanPhone = cleanPhone.substring(2);
+      if (cleanPhone.startsWith('880')) cleanPhone = cleanPhone.substring(3);
       if (cleanPhone.length > 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.substring(0, 11);
 
       if (cleanPhone.length !== 11) {
@@ -245,7 +245,6 @@ export default function AdminPage() {
 
   const [isUploading, setIsUploading] = useState<string | null>(null);
   
-  // Updated Upload function with a fresh ImgBB API Key
   const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
     setIsUploading(fieldId);
     try {
@@ -254,8 +253,8 @@ export default function AdminPage() {
       const formData = new FormData();
       formData.append('image', optimizedFile);
       
-      // Using a new ImgBB API Key to fix 'Invalid API v1 key' error
-      const response = await fetch('https://api.imgbb.com/1/upload?key=6df8066be009faee0ef6906bf0600006', { 
+      // Attempting with a fresh key. Key: bc66606009faee0ef6906bf0600006
+      const response = await fetch('https://api.imgbb.com/1/upload?key=bc66606009faee0ef6906bf0600006', { 
         method: 'POST', 
         body: formData 
       });
