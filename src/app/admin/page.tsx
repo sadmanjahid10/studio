@@ -43,7 +43,10 @@ import {
   Link as LinkIcon,
   Globe,
   ChevronUp,
-  User as UserIcon
+  User as UserIcon,
+  MoreVertical,
+  Menu as MenuIcon,
+  Grid
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,6 +56,14 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel
+} from '@/components/ui/dropdown-menu';
 import { 
   useFirestore, 
   useCollection, 
@@ -64,7 +75,7 @@ import {
   useAuth
 } from '@/firebase';
 import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
-import { collection, doc, query, orderBy } from 'firebase/firestore';
+import { collection, doc, query, orderBy, deleteDoc } from 'firebase/firestore';
 import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction } from '@/app/actions/auth';
 import { createSteadfastOrder } from '@/app/actions/courier';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -210,11 +221,17 @@ export default function AdminPage() {
     if (!orderId) return;
     
     if (window.confirm("আপনি কি নিশ্চিতভাবে এই অর্ডার রেকর্ডটি মুছে ফেলতে চান? এটি আর ফিরিয়ে আনা যাবে না।")) {
-      deleteDocumentNonBlocking(doc(db, 'orders', orderId));
-      toast({ 
-        title: "অর্ডার মুছে ফেলা হয়েছে", 
-        description: "অর্ডার রেকর্ডটি সফলভাবে ডাটাবেজ থেকে ডিলিট করা হয়েছে।" 
-      });
+      const orderDoc = doc(db, 'orders', orderId);
+      deleteDoc(orderDoc)
+        .then(() => {
+          toast({ 
+            title: "অর্ডার মুছে ফেলা হয়েছে", 
+            description: "অর্ডার রেকর্ডটি সফলভাবে ডাটাবেজ থেকে ডিলিট করা হয়েছে।" 
+          });
+        })
+        .catch((err) => {
+          toast({ variant: "destructive", title: "এরর", description: "ডিলিট করতে সমস্যা হয়েছে।" });
+        });
     }
   };
 
@@ -362,7 +379,7 @@ export default function AdminPage() {
   if (!loggedUser) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950">
-        <div className="w-full max-w-sm">
+        <div className="w-full max-sm:p-2 max-w-sm">
           <Card className="border-none shadow-[0_20px_50px_rgba(0,0,0,0.1)] rounded-[3rem] bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl">
             <CardHeader className="text-center pt-12 pb-8">
               <div className="mx-auto mb-6 bg-primary/10 w-24 h-24 rounded-[2rem] flex items-center justify-center text-primary shadow-inner">{isProcessing ? <Loader2 className="w-12 h-12 animate-spin" /> : <Monitor className="w-12 h-12" />}</div>
@@ -1082,43 +1099,57 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* App Tab Bar / Control Switcher */}
-      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm">
-        <div className="p-1.5 bg-slate-950/90 dark:bg-slate-900/95 backdrop-blur-2xl border border-white/10 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.3)]">
-          <Select value={activeTab} onValueChange={(val) => setActiveTab(val as ModuleId)}>
-            <SelectTrigger className="h-16 border-none bg-transparent shadow-none font-black uppercase text-xs tracking-widest focus:ring-0 text-white">
-              <div className="flex items-center gap-4 w-full px-2">
-                <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-white relative shadow-lg shadow-primary/20">
-                  {activeModule?.icon}
-                  {activeTab !== 'orders' && stats.pendingOrders > 0 && (
-                    <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-slate-950"></span>
+      {/* Floating Action Button (FAB) Menu Switcher - Corner Position */}
+      <div className="fixed bottom-10 left-8 z-50">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button className="w-16 h-16 rounded-full bg-slate-950 dark:bg-slate-900 border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)] hover:scale-110 active:scale-95 transition-all text-white p-0 relative">
+              <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
+                {activeModule?.icon || <Grid className="w-5 h-5" />}
+              </div>
+              {stats.pendingOrders > 0 && (
+                <span className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] font-black border-4 border-slate-950">
+                  {stats.pendingOrders}
+                </span>
+              )}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent 
+            align="start" 
+            side="top" 
+            className="w-64 rounded-[2rem] bg-slate-950/95 backdrop-blur-2xl border-white/10 p-3 shadow-2xl mb-4 animate-in slide-in-from-bottom-2"
+          >
+            <DropdownMenuLabel className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40 px-4 py-3">Terminal Modules</DropdownMenuLabel>
+            <DropdownMenuSeparator className="bg-white/5 mx-2" />
+            <div className="grid grid-cols-1 gap-1 mt-1 max-h-[60vh] overflow-y-auto no-scrollbar">
+              {ALL_MODULES.map(mod => (
+                <DropdownMenuItem 
+                  key={mod.id} 
+                  onClick={() => setActiveTab(mod.id as ModuleId)}
+                  className={cn(
+                    "rounded-2xl py-4 px-4 cursor-pointer font-black uppercase text-[10px] tracking-widest transition-all",
+                    activeTab === mod.id ? "bg-primary text-white" : "text-white/70 hover:bg-white/10 hover:text-white focus:bg-white/10"
                   )}
-                </div>
-                <span className="flex-1 text-left">{activeModule?.name}</span>
-                <ChevronDown className="w-4 h-4 opacity-40" />
-              </div>
-            </SelectTrigger>
-            <SelectContent className="rounded-[2rem] border-white/10 p-3 bg-slate-950 text-white max-h-[70vh] mb-4">
-              <div className="grid grid-cols-1 gap-1">
-                {ALL_MODULES.map(mod => (
-                  <SelectItem key={mod.id} value={mod.id} className="rounded-2xl py-4 cursor-pointer font-black uppercase text-[10px] tracking-widest my-0.5 focus:bg-primary focus:text-white transition-all">
-                    <div className="flex items-center justify-between w-full">
-                      <div className="flex items-center gap-4">
-                        <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center", activeTab === mod.id ? "bg-white text-primary" : "bg-white/10 text-white")}>
-                          {mod.icon}
-                        </div>
-                        {mod.name}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center gap-4">
+                      <div className={cn(
+                        "w-8 h-8 rounded-xl flex items-center justify-center shrink-0",
+                        activeTab === mod.id ? "bg-white text-primary" : "bg-white/10 text-white"
+                      )}>
+                        {mod.icon}
                       </div>
-                      {mod.id === 'orders' && stats.pendingOrders > 0 && (
-                        <Badge className="bg-red-500 text-white border-none text-[8px] px-2 h-5 flex items-center justify-center rounded-lg">{stats.pendingOrders}</Badge>
-                      )}
+                      <span>{mod.name}</span>
                     </div>
-                  </SelectItem>
-                ))}
-              </div>
-            </SelectContent>
-          </Select>
-        </div>
+                    {mod.id === 'orders' && stats.pendingOrders > 0 && (
+                      <Badge className="bg-red-500 text-white border-none text-[8px] px-2 h-5 flex items-center justify-center rounded-lg">{stats.pendingOrders}</Badge>
+                    )}
+                  </div>
+                </DropdownMenuItem>
+              ))}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
