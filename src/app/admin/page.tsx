@@ -41,7 +41,9 @@ import {
   ExternalLink,
   Copy,
   Link as LinkIcon,
-  Globe
+  Globe,
+  ChevronUp,
+  User as UserIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -91,6 +93,7 @@ export default function AdminPage() {
 
   const [loggedUser, setLoggedUser] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<ModuleId>('analytics');
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -192,7 +195,8 @@ export default function AdminPage() {
     setLoggedUser(null);
   };
 
-  const copyOrderToClipboard = (order: any) => {
+  const copyOrderToClipboard = (e: React.MouseEvent, order: any) => {
+    e.stopPropagation();
     const itemsText = order.cartItems?.map((item: any) => `${item.name} x${item.quantity}`).join(', ');
     const text = `Order ID: #${order.id.slice(0,8).toUpperCase()}\nCustomer: ${order.customerInfo?.name}\nPhone: ${order.customerInfo?.phone}\nAddress: ${order.customerInfo?.fullAddress || order.customerInfo?.address}\nItems: ${itemsText}\nTotal: ৳ ${order.total?.toLocaleString()}`.trim();
     navigator.clipboard.writeText(text).then(() => {
@@ -334,6 +338,10 @@ export default function AdminPage() {
     setDocumentNonBlocking(doc(db, 'landing-pages', lid), { ...landingForm, id: lid, createdAt: new Date().toISOString() }, { merge: true });
     toast({ title: "Campaign Deployed" });
     setLandingForm({ id: '', title: '', slug: '', description: '', bannerUrl: '', category: 'All', isActive: true });
+  };
+
+  const toggleOrder = (orderId: string) => {
+    setExpandedOrderId(expandedOrderId === orderId ? null : orderId);
   };
 
   if (isSyncing) return <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950"><LoadingSpinner /></div>;
@@ -543,85 +551,149 @@ export default function AdminPage() {
           )}
 
           {activeTab === 'orders' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-black uppercase tracking-widest text-muted-foreground">Order Queue</h2>
+            <div className="space-y-6">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-sm font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                  <ShoppingBag className="w-4 h-4 text-primary" /> Order Queue
+                </h2>
                 <Badge className="bg-slate-950 dark:bg-white dark:text-slate-950 text-white border-none font-black text-[8px] tracking-widest h-6 px-3">{orders?.length || 0} Total</Badge>
               </div>
-              {orders?.map(order => (
-                <Card key={order.id} className={cn("rounded-[2.5rem] border-none overflow-hidden shadow-xl bg-white dark:bg-slate-900 transition-all", order.status === 'pending' && "ring-2 ring-red-500/30")}>
-                  <div className="p-6 md:p-8 space-y-6">
-                    <div className="flex justify-between items-start">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <p className="text-[10px] font-black uppercase tracking-tighter text-slate-400">#{order.id.slice(0,8).toUpperCase()}</p>
-                          <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md hover:bg-primary/10 hover:text-primary transition-all" onClick={() => copyOrderToClipboard(order)}>
-                            <Copy className="w-3 h-3" />
-                          </Button>
-                          {order.status === 'pending' && <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>}
-                        </div>
-                        <h4 className="text-lg font-black uppercase tracking-tight leading-none text-slate-900 dark:text-white">{order.customerInfo?.name}</h4>
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-2"><Phone className="w-3 h-3 text-primary" /> {order.customerInfo?.phone}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[8px] font-black uppercase text-muted-foreground tracking-widest opacity-60">Revenue</p>
-                        <p className="text-lg font-black text-primary tracking-tighter">৳ {order.total?.toLocaleString()}</p>
-                      </div>
-                    </div>
-
-                    <div className="p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl space-y-3">
-                      <div className="flex items-start gap-3">
-                        <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                        <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase">{order.customerInfo?.fullAddress || order.customerInfo?.address}</p>
-                      </div>
-                      <div className="h-px w-full bg-slate-200 dark:bg-slate-700"></div>
-                      <div className="flex flex-wrap gap-2">
-                        {order.cartItems?.map((item: any, i: number) => (
-                          <div key={i} className="flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm">
-                            <span className="text-[10px] font-black uppercase text-slate-900 dark:text-white">{item.name}</span>
-                            <Badge variant="secondary" className="bg-primary/10 text-primary text-[8px] font-black h-4 px-1.5">x{item.quantity}</Badge>
+              
+              <div className="space-y-3">
+                {orders?.map(order => {
+                  const isExpanded = expandedOrderId === order.id;
+                  return (
+                    <Card 
+                      key={order.id} 
+                      className={cn(
+                        "rounded-[1.5rem] border-none overflow-hidden transition-all duration-300 bg-white dark:bg-slate-900",
+                        isExpanded ? "shadow-2xl ring-1 ring-primary/20 scale-[1.01]" : "shadow-sm hover:shadow-md cursor-pointer",
+                        order.status === 'pending' && !isExpanded && "border-l-4 border-l-red-500"
+                      )}
+                      onClick={() => !isExpanded && toggleOrder(order.id)}
+                    >
+                      {/* Order Summary Header (Always Visible) */}
+                      <div className="p-5 flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-4 flex-1 min-w-0">
+                          <div className={cn(
+                            "w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-colors",
+                            isExpanded ? "bg-primary text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-400"
+                          )}>
+                            <UserIcon className="w-5 h-5" />
                           </div>
-                        ))}
-                      </div>
-                    </div>
+                          <div className="truncate">
+                            <h4 className="font-black text-sm uppercase tracking-tight text-slate-900 dark:text-white truncate">
+                              {order.customerInfo?.name}
+                            </h4>
+                            <p className="text-[9px] font-bold text-muted-foreground uppercase flex items-center gap-1.5 mt-0.5">
+                              #{order.id.slice(0,8).toUpperCase()} • {new Date(order.createdAt).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
 
-                    <div className="flex flex-col gap-3">
-                      <div className="flex gap-3">
-                        <Select value={order.status} onValueChange={(val) => updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: val })}>
-                          <SelectTrigger className="flex-1 h-14 rounded-2xl border-none bg-slate-100 dark:bg-slate-800 font-black uppercase text-[10px] tracking-widest px-6"><SelectValue /></SelectTrigger>
-                          <SelectContent className="rounded-2xl border-none shadow-2xl">
-                            <SelectItem value="pending" className="py-3 rounded-xl font-black uppercase text-[10px] text-amber-600">Pending</SelectItem>
-                            <SelectItem value="processing" className="py-3 rounded-xl font-black uppercase text-[10px] text-blue-600">Processing</SelectItem>
-                            <SelectItem value="shipped" className="py-3 rounded-xl font-black uppercase text-[10px] text-purple-600">Shipped</SelectItem>
-                            <SelectItem value="delivered" className="py-3 rounded-xl font-black uppercase text-[10px] text-emerald-600">Delivered</SelectItem>
-                            <SelectItem value="cancelled" className="py-3 rounded-xl font-black uppercase text-[10px] text-slate-400">Cancelled</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Button variant="outline" className="h-14 w-14 rounded-2xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500" onClick={() => confirm("Delete order record?") && deleteDocumentNonBlocking(doc(db, 'orders', order.id))}>
-                          <Trash2 className="w-5 h-5" />
-                        </Button>
+                        <div className="flex items-center gap-3">
+                          <div className="text-right hidden sm:block">
+                            <p className="text-[10px] font-black text-primary tracking-tighter">৳ {order.total?.toLocaleString()}</p>
+                          </div>
+                          <Badge className={cn(
+                            "text-[7px] font-black uppercase h-5 px-2 border-none rounded-full",
+                            order.status === 'pending' ? "bg-red-500/10 text-red-600 animate-pulse" : 
+                            order.status === 'delivered' ? "bg-emerald-500/10 text-emerald-600" :
+                            "bg-blue-500/10 text-blue-600"
+                          )}>
+                            {order.status}
+                          </Badge>
+                          {isExpanded ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                        </div>
                       </div>
 
-                      <Button 
-                        disabled={courierLoading === order.id || order.courierStatus === 'booked'}
-                        onClick={() => bookCourierOrder(order)}
-                        className={cn(
-                          "w-full h-14 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] transition-all shadow-lg text-white",
-                          order.courierStatus === 'booked' ? "bg-emerald-500 hover:bg-emerald-600" : "bg-blue-600 hover:bg-blue-700"
-                        )}
-                      >
-                        {courierLoading === order.id ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : order.courierStatus === 'booked' ? (
-                          <><CheckCircle2 className="w-4 h-4 mr-2" /> Booked on Steadfast</>
-                        ) : (
-                          <><Truck className="w-4 h-4 mr-2" /> Send to Steadfast Courier</>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
+                      {/* Detailed Content (Visible when Expanded) */}
+                      {isExpanded && (
+                        <div className="px-5 pb-6 pt-2 space-y-6 animate-in slide-in-from-top-2 duration-300">
+                          <div className="h-px w-full bg-slate-100 dark:bg-slate-800"></div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-4">
+                              <div className="flex items-start gap-3">
+                                <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-primary shrink-0">
+                                  <Phone className="w-4 h-4" />
+                                </div>
+                                <div>
+                                  <p className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Contact Number</p>
+                                  <p className="text-xs font-bold text-slate-900 dark:text-white mt-0.5">{order.customerInfo?.phone}</p>
+                                </div>
+                              </div>
+                              <div className="flex items-start gap-3">
+                                <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-primary shrink-0">
+                                  <MapPin className="w-4 h-4" />
+                                </div>
+                                <div>
+                                  <p className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Delivery Route</p>
+                                  <p className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 leading-relaxed">
+                                    {order.customerInfo?.fullAddress || order.customerInfo?.address}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="space-y-3">
+                              <p className="text-[8px] font-black uppercase text-muted-foreground tracking-widest mb-2">Manifest (Items)</p>
+                              <div className="flex flex-wrap gap-2">
+                                {order.cartItems?.map((item: any, i: number) => (
+                                  <div key={i} className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200/50 dark:border-slate-700/50">
+                                    <span className="text-[9px] font-black uppercase text-slate-900 dark:text-white">{item.name}</span>
+                                    <Badge className="bg-primary/10 text-primary text-[8px] font-black h-4 px-1.5 border-none">x{item.quantity}</Badge>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                            <div className="flex-1 flex gap-2">
+                              <Select value={order.status} onValueChange={(val) => updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: val })}>
+                                <SelectTrigger className="flex-1 h-12 rounded-xl border-none bg-slate-100 dark:bg-slate-800 font-black uppercase text-[9px] tracking-widest px-4">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl border-none shadow-2xl">
+                                  <SelectItem value="pending" className="py-2.5 rounded-lg font-black uppercase text-[9px] text-red-600">Pending</SelectItem>
+                                  <SelectItem value="processing" className="py-2.5 rounded-lg font-black uppercase text-[9px] text-blue-600">Processing</SelectItem>
+                                  <SelectItem value="shipped" className="py-2.5 rounded-lg font-black uppercase text-[9px] text-purple-600">Shipped</SelectItem>
+                                  <SelectItem value="delivered" className="py-2.5 rounded-lg font-black uppercase text-[9px] text-emerald-600">Delivered</SelectItem>
+                                  <SelectItem value="cancelled" className="py-2.5 rounded-lg font-black uppercase text-[9px] text-slate-400">Cancelled</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-primary" onClick={(e) => copyOrderToClipboard(e, order)}>
+                                <Copy className="w-4 h-4" />
+                              </Button>
+                              <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500" onClick={() => confirm("Delete order record?") && deleteDocumentNonBlocking(doc(db, 'orders', order.id))}>
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+
+                            <Button 
+                              disabled={courierLoading === order.id || order.courierStatus === 'booked'}
+                              onClick={() => bookCourierOrder(order)}
+                              className={cn(
+                                "h-12 rounded-xl font-black uppercase text-[9px] tracking-widest transition-all shadow-lg text-white px-6",
+                                order.courierStatus === 'booked' ? "bg-emerald-500" : "bg-primary"
+                              )}
+                            >
+                              {courierLoading === order.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : order.courierStatus === 'booked' ? (
+                                <><CheckCircle2 className="w-4 h-4 mr-2" /> Booked</>
+                              ) : (
+                                <><Truck className="w-4 h-4 mr-2" /> Book Courier</>
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
             </div>
           )}
 
