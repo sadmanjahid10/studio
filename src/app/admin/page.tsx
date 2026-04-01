@@ -431,7 +431,18 @@ export default function AdminPage() {
                 {categories?.map(cat => (
                   <Card key={cat.id} className="p-5 border-none rounded-2xl flex items-center justify-between bg-white dark:bg-slate-900 shadow-sm">
                     <h5 className="font-black text-xs uppercase tracking-tight text-slate-900 dark:text-white">{cat.name}</h5>
-                    <Button variant="ghost" size="icon" onClick={() => confirm("Delete segment?") && deleteDocumentNonBlocking(doc(db, 'categories', cat.id))} className="h-10 w-10 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm("Delete segment?")) {
+                          deleteDocumentNonBlocking(doc(db, 'categories', cat.id));
+                          toast({ title: "Category Removed", description: "Segment deleted successfully." });
+                        }
+                      }} 
+                      className="h-10 w-10 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl"
+                    >
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </Card>
@@ -534,7 +545,18 @@ export default function AdminPage() {
                         <Button variant="secondary" size="icon" onClick={() => startEditProduct(p)} className="rounded-xl h-9 w-9 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-xl text-primary border-none">
                           <Pencil className="w-4 h-4" />
                         </Button>
-                        <Button variant="destructive" size="icon" onClick={() => confirm("Delete?") && deleteDocumentNonBlocking(doc(db, 'products', p.id))} className="rounded-xl h-9 w-9 shadow-xl border-none">
+                        <Button 
+                          variant="destructive" 
+                          size="icon" 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (window.confirm("Delete product?")) {
+                              deleteDocumentNonBlocking(doc(db, 'products', p.id));
+                              toast({ title: "Product Deleted", description: "Item removed from inventory." });
+                            }
+                          }} 
+                          className="rounded-xl h-9 w-9 shadow-xl border-none"
+                        >
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>
@@ -666,7 +688,18 @@ export default function AdminPage() {
                               <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-primary" onClick={(e) => copyOrderToClipboard(e, order)}>
                                 <Copy className="w-4 h-4" />
                               </Button>
-                              <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500" onClick={() => confirm("Delete order record?") && deleteDocumentNonBlocking(doc(db, 'orders', order.id))}>
+                              <Button 
+                                variant="outline" 
+                                size="icon" 
+                                className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500" 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (window.confirm("Delete order record?")) {
+                                    deleteDocumentNonBlocking(doc(db, 'orders', order.id));
+                                    toast({ title: "Order Deleted", description: "Record removed successfully." });
+                                  }
+                                }}
+                              >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
                             </div>
@@ -807,7 +840,20 @@ export default function AdminPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'landing-pages', page.id))} className="h-10 w-10 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl"><Trash2 className="w-4 h-4" /></Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (window.confirm("Delete campaign?")) {
+                            deleteDocumentNonBlocking(doc(db, 'landing-pages', page.id));
+                            toast({ title: "Campaign Removed" });
+                          }
+                        }} 
+                        className="h-10 w-10 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
                   </Card>
                 ))}
@@ -851,7 +897,20 @@ export default function AdminPage() {
                 {brands?.map(brand => (
                   <Card key={brand.id} className="p-4 border-none rounded-2xl bg-white dark:bg-slate-900 shadow-sm relative group">
                     <div className="h-12 w-full flex items-center justify-center mb-2"><img src={brand.logoUrl} className="max-h-full object-contain" /></div>
-                    <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', brand.id))} className="absolute top-1 right-1 h-6 w-6 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-3 h-3" /></Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm("Delete brand?")) {
+                          deleteDocumentNonBlocking(doc(db, 'brands', brand.id));
+                          toast({ title: "Brand Removed" });
+                        }
+                      }} 
+                      className="absolute top-1 right-1 h-6 w-6 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
                   </Card>
                 ))}
               </div>
@@ -960,7 +1019,18 @@ export default function AdminPage() {
                       <div className="flex-1">
                         <h5 className="font-black text-white uppercase text-xs tracking-widest truncate">{b.title}</h5>
                       </div>
-                      <Button variant="destructive" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))} className="h-10 w-10 rounded-xl shadow-2xl border-none">
+                      <Button 
+                        variant="destructive" 
+                        size="icon" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (window.confirm("Delete banner?")) {
+                            deleteDocumentNonBlocking(doc(db, 'banners', b.id));
+                            toast({ title: "Banner Removed" });
+                          }
+                        }} 
+                        className="h-10 w-10 rounded-xl shadow-2xl border-none"
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
