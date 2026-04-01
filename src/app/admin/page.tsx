@@ -46,7 +46,9 @@ import {
   User as UserIcon,
   MoreVertical,
   Menu as MenuIcon,
-  Grid
+  Grid,
+  ShieldAlert,
+  History
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -78,6 +80,7 @@ import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase
 import { collection, doc, query, orderBy, deleteDoc } from 'firebase/firestore';
 import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction } from '@/app/actions/auth';
 import { createSteadfastOrder } from '@/app/actions/courier';
+import { getCustomerTrustScore } from '@/app/actions/trust';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -112,6 +115,10 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(true);
   const [courierLoading, setCourierLoading] = useState<string | null>(null);
+  
+  // Trust Score States
+  const [trustLoading, setTrustLoading] = useState<Record<string, boolean>>({});
+  const [trustResults, setTrustResults] = useState<Record<string, any>>({});
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -232,6 +239,25 @@ export default function AdminPage() {
         .catch((err) => {
           toast({ variant: "destructive", title: "এরর", description: "ডিলিট করতে সমস্যা হয়েছে।" });
         });
+    }
+  };
+
+  const handleCheckTrustScore = async (orderId: string, phone: string) => {
+    if (trustLoading[orderId]) return;
+    
+    setTrustLoading(prev => ({ ...prev, [orderId]: true }));
+    try {
+      const result = await getCustomerTrustScore(phone);
+      if (result.success) {
+        setTrustResults(prev => ({ ...prev, [orderId]: result.data }));
+        toast({ title: "Trust Check Complete", description: "Customer history retrieved." });
+      } else {
+        toast({ variant: "destructive", title: "Check Failed", description: result.message });
+      }
+    } catch (err) {
+      toast({ variant: "destructive", title: "Error", description: "Internal system error during trust check." });
+    } finally {
+      setTrustLoading(prev => ({ ...prev, [orderId]: false }));
     }
   };
 
@@ -615,6 +641,9 @@ export default function AdminPage() {
               <div className="space-y-3">
                 {orders?.map(order => {
                   const isExpanded = expandedOrderId === order.id;
+                  const trustData = trustResults[order.id];
+                  const isLoadingTrust = trustLoading[order.id];
+
                   return (
                     <Card 
                       key={order.id} 
@@ -678,15 +707,55 @@ export default function AdminPage() {
                           
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-4">
-                              <div className="flex items-start gap-3">
-                                <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-primary shrink-0">
-                                  <Phone className="w-4 h-4" />
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-start gap-3">
+                                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-primary shrink-0">
+                                    <Phone className="w-4 h-4" />
+                                  </div>
+                                  <div>
+                                    <p className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Contact Number</p>
+                                    <p className="text-xs font-bold text-slate-900 dark:text-white mt-0.5">{order.customerInfo?.phone}</p>
+                                  </div>
                                 </div>
-                                <div>
-                                  <p className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Contact Number</p>
-                                  <p className="text-xs font-bold text-slate-900 dark:text-white mt-0.5">{order.customerInfo?.phone}</p>
-                                </div>
+                                <Button 
+                                  size="sm" 
+                                  disabled={isLoadingTrust}
+                                  onClick={() => handleCheckTrustScore(order.id, order.customerInfo?.phone)}
+                                  className="h-8 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500 hover:text-white border-none font-black uppercase text-[8px] tracking-widest"
+                                >
+                                  {isLoadingTrust ? <Loader2 className="w-3 h-3 animate-spin" /> : <ShieldAlert className="w-3 h-3 mr-1.5" />}
+                                  Check Trust
+                                </Button>
                               </div>
+
+                              {/* Trust Score Display Card */}
+                              {trustData && (
+                                <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 animate-in zoom-in-95 duration-300">
+                                  <div className="flex items-center gap-2 mb-3">
+                                    <History className="w-3 h-3 text-emerald-600" />
+                                    <span className="text-[9px] font-black uppercase tracking-widest text-emerald-700">Delivery History</span>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-0.5">
+                                      <p className="text-[7px] font-black uppercase text-muted-foreground">Total Orders</p>
+                                      <p className="text-sm font-black text-slate-900 dark:text-white">{trustData.total_order || trustData.total || 0}</p>
+                                    </div>
+                                    <div className="space-y-0.5">
+                                      <p className="text-[7px] font-black uppercase text-muted-foreground">Successful</p>
+                                      <p className="text-sm font-black text-emerald-600">{trustData.success_order || trustData.success || 0}</p>
+                                    </div>
+                                    <div className="space-y-0.5">
+                                      <p className="text-[7px] font-black uppercase text-muted-foreground">Returned</p>
+                                      <p className="text-sm font-black text-red-500">{trustData.return_order || trustData.return || 0}</p>
+                                    </div>
+                                    <div className="space-y-0.5">
+                                      <p className="text-[7px] font-black uppercase text-muted-foreground">Success Rate</p>
+                                      <p className="text-sm font-black text-primary">{trustData.success_ratio || trustData.ratio || '0%'}</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+
                               <div className="flex items-start gap-3">
                                 <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-primary shrink-0">
                                   <MapPin className="w-4 h-4" />
