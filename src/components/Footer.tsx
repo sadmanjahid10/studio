@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -21,9 +22,6 @@ export default function Footer() {
 
   const categoriesRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categories } = useCollection(categoriesRef);
-
-  const paymentsRef = useMemoFirebase(() => collection(db, 'payment-methods'), [db]);
-  const { data: paymentMethods } = useCollection(paymentsRef);
 
   const policyLinks = [
     { name: t('nav.about'), path: '/about' },
@@ -99,7 +97,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {paymentMethods && paymentMethods.length > 0 && (
+        {settings?.paymentBannerUrl && (
           <div className="border-t border-slate-100 dark:border-border pt-16 pb-12">
             <div className="flex flex-col items-center">
               <div className="flex items-center gap-4 mb-10">
@@ -110,23 +108,22 @@ export default function Footer() {
                 <span className="h-px w-8 md:w-20 bg-slate-200 dark:bg-border"></span>
               </div>
               
-              <div className="flex flex-wrap justify-center gap-4 md:gap-6">
-                {paymentMethods.sort((a, b) => (a.order || 0) - (b.order || 0)).map((pay) => (
-                  <div 
-                    key={pay.id}
-                    className="group relative w-20 h-12 md:w-24 md:h-14 rounded-xl border border-border flex items-center justify-center overflow-hidden transition-all hover:scale-105"
-                    style={{ 
-                      backgroundColor: pay.bgColor || '#ffffff',
-                      boxShadow: `0 10px 20px -5px ${pay.bgColor}40`
-                    }}
-                  >
+              <div className="w-full max-w-xl px-4 animate-in fade-in duration-1000">
+                {settings.paymentLink ? (
+                  <Link href={settings.paymentLink} target="_blank" className="block group">
                     <img 
-                      src={pay.logoUrl} 
-                      alt={pay.name} 
-                      className="max-h-[60%] max-w-[70%] object-contain transition-transform group-hover:scale-110"
+                      src={settings.paymentBannerUrl} 
+                      alt="Payment Methods" 
+                      className="w-full h-auto rounded-3xl shadow-2xl border border-border group-hover:scale-[1.02] transition-transform duration-500"
                     />
-                  </div>
-                ))}
+                  </Link>
+                ) : (
+                  <img 
+                    src={settings.paymentBannerUrl} 
+                    alt="Payment Methods" 
+                    className="w-full h-auto rounded-3xl shadow-2xl border border-border"
+                  />
+                )}
               </div>
             </div>
           </div>

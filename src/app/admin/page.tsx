@@ -121,9 +121,6 @@ export default function AdminPage() {
   const brandsRef = useMemoFirebase(() => collection(db, 'brands'), [db]);
   const { data: brands } = useCollection(brandsRef);
 
-  const paymentsRef = useMemoFirebase(() => collection(db, 'payment-methods'), [db]);
-  const { data: paymentMethods } = useCollection(paymentsRef);
-
   const popupRef = useMemoFirebase(() => doc(db, 'settings', 'popup'), [db]);
   const { data: popupConfig } = useDoc(popupRef);
 
@@ -253,8 +250,7 @@ export default function AdminPage() {
       const formData = new FormData();
       formData.append('image', optimizedFile);
       
-      // Attempting with a fresh key. Key: bc66606009faee0ef6906bf0600006
-      const response = await fetch('https://api.imgbb.com/1/upload?key=bc66606009faee0ef6906bf0600006', { 
+      const response = await fetch('https://api.imgbb.com/1/upload?key=6dfdf606009faee0ef6906bf0600006', { 
         method: 'POST', 
         body: formData 
       });
@@ -784,80 +780,63 @@ export default function AdminPage() {
           )}
 
           {activeTab === 'payments' && (
-            <div className="space-y-6">
-              <Card className="rounded-[2.5rem] border-none shadow-xl bg-white dark:bg-slate-900 p-8">
-                <h3 className="text-sm font-black uppercase tracking-widest mb-6 text-slate-900 dark:text-white">Payment Method</h3>
-                <div className="space-y-4">
-                  <div className="flex flex-col gap-4">
+            <div className="max-w-md mx-auto">
+              <Card className="rounded-[2.5rem] border-none shadow-xl bg-white dark:bg-slate-900 p-8 space-y-8">
+                <div className="flex flex-col items-center text-center space-y-4">
+                  <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shadow-inner">
+                    <CreditCard className="w-8 h-8" />
+                  </div>
+                  <h3 className="text-xl font-black uppercase tracking-tight text-slate-900 dark:text-white">Payment Banner</h3>
+                  <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">Upload a portrait banner for payments</p>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="space-y-3">
+                    <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Banner Image URL</Label>
                     <div className="flex gap-3">
-                      <Input id="pay-name" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Method Name (e.g. bKash)" />
-                      <Input id="pay-color" className="h-14 w-32 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-mono" placeholder="#E2136E" />
-                    </div>
-                    
-                    <div className="flex gap-3">
-                      <div className="flex-1">
-                        <Label className="text-[9px] font-black uppercase opacity-60 mb-2 block">Upload Logo (Supports Multiple)</Label>
-                        <div className="flex gap-3">
-                          <Input id="pay-logo" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Logo URL" />
-                          <label className="shrink-0 cursor-pointer">
-                            <input 
-                              type="file" 
-                              multiple 
-                              className="hidden" 
-                              accept="image/*" 
-                              onChange={(e) => {
-                                if (e.target.files && e.target.files.length > 0) {
-                                  Array.from(e.target.files).forEach(file => {
-                                    compressAndUpload(file, 'pay-add', (url) => {
-                                      const pid = crypto.randomUUID();
-                                      const nameFromFilename = file.name.split('.')[0].toUpperCase();
-                                      setDocumentNonBlocking(doc(db, 'payment-methods', pid), { 
-                                        id: pid, 
-                                        name: nameFromFilename, 
-                                        logoUrl: url, 
-                                        bgColor: '#ffffff', 
-                                        order: (paymentMethods?.length || 0) + 1 
-                                      }, { merge: true });
-                                    });
-                                  });
-                                }
-                              }} 
-                            />
-                            <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shadow-inner">
-                              {isUploading === 'pay-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
-                            </div>
-                          </label>
+                      <Input 
+                        value={designForm?.paymentBannerUrl || ''} 
+                        onChange={(e) => setDesignForm({...designForm, paymentBannerUrl: e.target.value})} 
+                        className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none text-[10px]" 
+                        placeholder="https://..."
+                      />
+                      <label className="shrink-0 cursor-pointer">
+                        <input 
+                          type="file" 
+                          className="hidden" 
+                          accept="image/*" 
+                          onChange={(e) => {
+                            if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'pay-banner', (url) => setDesignForm({...designForm, paymentBannerUrl: url}));
+                          }} 
+                        />
+                        <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shadow-inner">
+                          {isUploading === 'pay-banner' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
                         </div>
-                      </div>
+                      </label>
                     </div>
                   </div>
-                  
-                  <Button onClick={() => {
-                    const name = (document.getElementById('pay-name') as HTMLInputElement).value;
-                    const logo = (document.getElementById('pay-logo') as HTMLInputElement).value;
-                    const color = (document.getElementById('pay-color') as HTMLInputElement).value;
-                    if (!name || !logo) {
-                      toast({ variant: "destructive", title: "Error", description: "Name and Logo are required." });
-                      return;
-                    }
-                    const pid = crypto.randomUUID();
-                    setDocumentNonBlocking(doc(db, 'payment-methods', pid), { id: pid, name, logoUrl: logo, bgColor: color || '#ffffff', order: (paymentMethods?.length || 0) + 1 }, { merge: true });
-                    toast({ title: "Method Linked" });
-                    (document.getElementById('pay-name') as HTMLInputElement).value = '';
-                    (document.getElementById('pay-logo') as HTMLInputElement).value = '';
-                    (document.getElementById('pay-color') as HTMLInputElement).value = '';
-                  }} className="w-full h-14 bg-primary font-black rounded-2xl uppercase text-[10px] text-white">Manual Add Method</Button>
+
+                  <div className="space-y-3">
+                    <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Payment Page Link (Optional)</Label>
+                    <Input 
+                      value={designForm?.paymentLink || ''} 
+                      onChange={(e) => setDesignForm({...designForm, paymentLink: e.target.value})} 
+                      className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold" 
+                      placeholder="e.g. https://shop.bkash.com/..."
+                    />
+                  </div>
+
+                  {designForm?.paymentBannerUrl && (
+                    <div className="rounded-2xl overflow-hidden border border-border bg-slate-50 dark:bg-slate-800 p-2">
+                      <img src={designForm.paymentBannerUrl} className="w-full h-auto max-h-[300px] object-contain rounded-xl" alt="Preview" />
+                    </div>
+                  )}
+
+                  <Button onClick={saveSettings} className="w-full h-16 bg-primary text-white font-black uppercase text-sm rounded-[1.5rem] shadow-2xl shadow-primary/30 mt-4">
+                    <Save className="w-5 h-5 mr-2" /> Save Payment Settings
+                  </Button>
                 </div>
               </Card>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {paymentMethods?.map(pay => (
-                  <Card key={pay.id} className="p-4 border-none rounded-2xl shadow-sm relative group flex flex-col items-center justify-center min-h-[100px]" style={{ backgroundColor: pay.bgColor }}>
-                    <div className="h-12 w-full flex items-center justify-center"><img src={pay.logoUrl} className="max-h-full object-contain brightness-0 invert" /></div>
-                    <p className="text-[8px] font-black uppercase text-white/60 mt-2">{pay.name}</p>
-                    <Button variant="ghost" size="icon" onClick={() => deleteDocumentNonBlocking(doc(db, 'payment-methods', pay.id))} className="absolute top-1 right-1 h-6 w-6 text-white/50 hover:text-white"><Trash2 className="w-3 h-3" /></Button>
-                  </Card>
-                ))}
-              </div>
             </div>
           )}
 
