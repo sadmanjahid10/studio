@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -738,19 +739,19 @@ export default function AdminPage() {
                                   <div className="grid grid-cols-2 gap-3">
                                     <div className="space-y-0.5">
                                       <p className="text-[7px] font-black uppercase text-muted-foreground">Total Orders</p>
-                                      <p className="text-sm font-black text-slate-900 dark:text-white">{trustData.total_order || trustData.total || 0}</p>
+                                      <p className="text-sm font-black text-slate-900 dark:text-white">{trustData.total_parcel || trustData.total_order || trustData.total || 0}</p>
                                     </div>
                                     <div className="space-y-0.5">
                                       <p className="text-[7px] font-black uppercase text-muted-foreground">Successful</p>
-                                      <p className="text-sm font-black text-emerald-600">{trustData.success_order || trustData.success || 0}</p>
+                                      <p className="text-sm font-black text-emerald-600">{trustData.success_parcel || trustData.success_order || trustData.success || 0}</p>
                                     </div>
                                     <div className="space-y-0.5">
                                       <p className="text-[7px] font-black uppercase text-muted-foreground">Returned</p>
-                                      <p className="text-sm font-black text-red-500">{trustData.return_order || trustData.return || 0}</p>
+                                      <p className="text-sm font-black text-red-500">{trustData.return_parcel || trustData.return_order || trustData.return || 0}</p>
                                     </div>
                                     <div className="space-y-0.5">
                                       <p className="text-[7px] font-black uppercase text-muted-foreground">Success Rate</p>
-                                      <p className="text-sm font-black text-primary">{trustData.success_ratio || trustData.ratio || '0%'}</p>
+                                      <p className="text-sm font-black text-primary">{trustData.success_rate || trustData.success_ratio || trustData.ratio || '0%'}</p>
                                     </div>
                                   </div>
                                 </div>

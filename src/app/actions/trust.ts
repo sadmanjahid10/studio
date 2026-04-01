@@ -2,9 +2,8 @@
 'use server';
 
 /**
- * Server Action to check customer trust score via Courier Trust API.
- * Uses the API Key from environment variables for security.
- * Corrected Endpoint: couriertrust.com (The aggregated trust platform in BD)
+ * Server Action to check customer trust score via BD Courier Trust API.
+ * Updated to use exact endpoint and POST method as per new documentation.
  */
 export async function getCustomerTrustScore(phoneNumber: string) {
   try {
@@ -13,43 +12,47 @@ export async function getCustomerTrustScore(phoneNumber: string) {
     // Sanitize phone number (remove non-digits and ensure 11 digits)
     let cleanPhone = phoneNumber.replace(/\D/g, '');
     if (cleanPhone.startsWith('880')) cleanPhone = cleanPhone.substring(3);
-    if (cleanPhone.length > 11) cleanPhone = cleanPhone.substring(0, 11);
+    // Ensure it's 11 digits (e.g. 017xxxxxxxx)
+    if (cleanPhone.length > 11) cleanPhone = cleanPhone.substring(cleanPhone.length - 11);
 
     if (cleanPhone.length !== 11) {
       return { success: false, message: "Invalid phone number format. Must be 11 digits." };
     }
 
-    // Courier Trust typically uses this endpoint structure
-    const response = await fetch(`https://couriertrust.com/api/v1/search?phone=${cleanPhone}`, {
-      method: 'GET',
+    // Exact endpoint from documentation
+    const ENDPOINT = 'https://api.bdcourier.com/courier-check';
+
+    const response = await fetch(ENDPOINT, {
+      method: 'POST',
       headers: {
         'Authorization': `Bearer ${API_KEY}`,
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
+      body: JSON.stringify({ phone: cleanPhone }),
       cache: 'no-store'
     });
 
     const responseText = await response.text();
     
     if (!response.ok) {
-      return { success: false, message: `API Error (${response.status}): ${responseText}` };
+      return { success: false, message: `API Error (${response.status})` };
     }
 
     try {
       const result = JSON.parse(responseText);
       
-      // Courier Trust API usually returns status: "success" and data object
+      // Standard response handling for BD Courier API
       if (result.status === 'success' || result.success || result.data) {
         return { 
           success: true, 
-          data: result.data || result // Return nested data or the whole object
+          data: result.data || result 
         };
       } else {
         return { success: false, message: result.message || "No history found for this number." };
       }
     } catch (e) {
-      return { success: false, message: "Received invalid data from Trust server." };
+      return { success: false, message: "Received invalid JSON from server." };
     }
   } catch (error: any) {
     console.error("TRUST API ACTION ERROR:", error);
