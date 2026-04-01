@@ -204,6 +204,17 @@ export default function AdminPage() {
     });
   };
 
+  const handleOrderDelete = (e: React.MouseEvent, orderId: string) => {
+    e.stopPropagation();
+    if (window.confirm("আপনি কি নিশ্চিতভাবে এই অর্ডার রেকর্ডটি মুছে ফেলতে চান? এটি আর ফিরিয়ে আনা যাবে না।")) {
+      deleteDocumentNonBlocking(doc(db, 'orders', orderId));
+      toast({ 
+        title: "অর্ডার মুছে ফেলা হয়েছে", 
+        description: "অর্ডার রেকর্ডটি সফলভাবে ডাটাবেজ থেকে ডিলিট করা হয়েছে।" 
+      });
+    }
+  };
+
   const bookCourierOrder = async (order: any) => {
     setCourierLoading(order.id);
     try {
@@ -295,7 +306,7 @@ export default function AdminPage() {
           canvas.width = width; canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          canvas.toBlob((blob) => resolve(blob as Blob), 'image/jpeg', 0.8);
+          canvas.onBlob((blob) => resolve(blob as Blob), 'image/jpeg', 0.8);
         };
       };
     });
@@ -692,13 +703,7 @@ export default function AdminPage() {
                                 variant="outline" 
                                 size="icon" 
                                 className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500" 
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  if (window.confirm("Delete order record?")) {
-                                    deleteDocumentNonBlocking(doc(db, 'orders', order.id));
-                                    toast({ title: "Order Deleted", description: "Record removed successfully." });
-                                  }
-                                }}
+                                onClick={(e) => handleOrderDelete(e, order.id)}
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
