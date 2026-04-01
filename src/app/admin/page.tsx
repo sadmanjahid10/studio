@@ -206,6 +206,9 @@ export default function AdminPage() {
 
   const handleOrderDelete = (e: React.MouseEvent, orderId: string) => {
     e.stopPropagation();
+    e.preventDefault();
+    if (!orderId) return;
+    
     if (window.confirm("আপনি কি নিশ্চিতভাবে এই অর্ডার রেকর্ডটি মুছে ফেলতে চান? এটি আর ফিরিয়ে আনা যাবে না।")) {
       deleteDocumentNonBlocking(doc(db, 'orders', orderId));
       toast({ 
@@ -603,7 +606,7 @@ export default function AdminPage() {
                         isExpanded ? "shadow-2xl ring-1 ring-primary/20 scale-[1.01]" : "shadow-sm hover:shadow-md cursor-pointer",
                         order.status === 'pending' && !isExpanded && "border-l-4 border-l-red-500"
                       )}
-                      onClick={() => !isExpanded && toggleOrder(order.id)}
+                      onClick={() => toggleOrder(order.id)}
                     >
                       {/* Order Summary Header (Always Visible) */}
                       <div className="p-5 flex items-center justify-between gap-4">
@@ -624,8 +627,8 @@ export default function AdminPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                          <div className="text-right hidden sm:block">
+                        <div className="flex items-center gap-2">
+                          <div className="text-right hidden sm:block mr-2">
                             <p className="text-[10px] font-black text-primary tracking-tighter">৳ {order.total?.toLocaleString()}</p>
                           </div>
                           <Badge className={cn(
@@ -636,13 +639,24 @@ export default function AdminPage() {
                           )}>
                             {order.status}
                           </Badge>
+                          
+                          {/* Direct Delete Action in Header */}
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20"
+                            onClick={(e) => handleOrderDelete(e, order.id)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+
                           {isExpanded ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
                         </div>
                       </div>
 
                       {/* Detailed Content (Visible when Expanded) */}
                       {isExpanded && (
-                        <div className="px-5 pb-6 pt-2 space-y-6 animate-in slide-in-from-top-2 duration-300">
+                        <div className="px-5 pb-6 pt-2 space-y-6 animate-in slide-in-from-top-2 duration-300" onClick={(e) => e.stopPropagation()}>
                           <div className="h-px w-full bg-slate-100 dark:bg-slate-800"></div>
                           
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -698,14 +712,6 @@ export default function AdminPage() {
                               </Select>
                               <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-primary" onClick={(e) => copyOrderToClipboard(e, order)}>
                                 <Copy className="w-4 h-4" />
-                              </Button>
-                              <Button 
-                                variant="outline" 
-                                size="icon" 
-                                className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500" 
-                                onClick={(e) => handleOrderDelete(e, order.id)}
-                              >
-                                <Trash2 className="w-4 h-4" />
                               </Button>
                             </div>
 
