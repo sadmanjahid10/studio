@@ -435,21 +435,56 @@ export default function AdminPage() {
         <div className="container mx-auto px-4 max-w-5xl h-20 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="w-10 h-10 bg-primary rounded-2xl flex items-center justify-center text-white shadow-lg shadow-primary/20"><LayoutDashboard className="w-5 h-5" /></div>
-            <div>
+            <div className="hidden xs:block">
               <h1 className="text-sm font-black uppercase tracking-tighter leading-none text-slate-900 dark:text-white">Admin <span className="text-primary">Terminal</span></h1>
               <div className="flex items-center gap-1.5 mt-1"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div><span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground">Connected</span></div>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div 
-              onClick={() => setActiveTab('orders')}
-              className="relative group cursor-pointer active:scale-95 transition-all"
-            >
-              <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-muted-foreground relative hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-                <Bell className="w-5 h-5" />
-                {stats.pendingOrders > 0 && <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-[9px] font-black shadow-lg">{stats.pendingOrders}</span>}
-              </div>
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="w-10 h-10 p-0 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary transition-colors relative">
+                  <MoreVertical className="w-5 h-5" />
+                  {stats.pendingOrders > 0 && (
+                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px] font-black shadow-lg">
+                      {stats.pendingOrders}
+                    </span>
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 rounded-[2rem] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-2 shadow-2xl mt-2 overflow-hidden">
+                <DropdownMenuLabel className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground px-4 py-3">Navigation</DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-slate-100 dark:bg-slate-800 mx-2" />
+                <div className="grid grid-cols-1 gap-1 max-h-[60vh] overflow-y-auto no-scrollbar">
+                  {ALL_MODULES.map(mod => (
+                    <DropdownMenuItem 
+                      key={mod.id} 
+                      onClick={() => setActiveTab(mod.id as ModuleId)}
+                      className={cn(
+                        "rounded-2xl py-3 px-4 cursor-pointer font-black uppercase text-[10px] tracking-widest transition-all",
+                        activeTab === mod.id ? "bg-primary text-white" : "text-muted-foreground hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-foreground"
+                      )}
+                    >
+                      <div className="flex items-center justify-between w-full">
+                        <div className="flex items-center gap-4">
+                          <div className={cn(
+                            "w-8 h-8 rounded-xl flex items-center justify-center shrink-0",
+                            activeTab === mod.id ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-slate-800 text-primary"
+                          )}>
+                            {mod.icon}
+                          </div>
+                          <span>{mod.name}</span>
+                        </div>
+                        {mod.id === 'orders' && stats.pendingOrders > 0 && (
+                          <Badge className="bg-red-500 text-white border-none text-[8px] px-2 h-5 flex items-center justify-center rounded-lg">{stats.pendingOrders}</Badge>
+                        )}
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button variant="ghost" onClick={handleLogout} className="w-10 h-10 p-0 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 transition-colors"><LogOut className="w-5 h-5" /></Button>
           </div>
         </div>
@@ -1167,59 +1202,6 @@ export default function AdminPage() {
             </div>
           )}
         </div>
-      </div>
-
-      {/* Floating Action Button (FAB) Menu Switcher - Corner Position */}
-      <div className="fixed bottom-10 left-8 z-50">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button className="w-16 h-16 rounded-full bg-slate-950 dark:bg-slate-900 border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)] hover:scale-110 active:scale-95 transition-all text-white p-0 relative">
-              <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
-                {activeModule?.icon || <Grid className="w-5 h-5" />}
-              </div>
-              {stats.pendingOrders > 0 && (
-                <span className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] font-black border-4 border-slate-950">
-                  {stats.pendingOrders}
-                </span>
-              )}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent 
-            align="start" 
-            side="top" 
-            className="w-64 rounded-[2rem] bg-slate-950/95 backdrop-blur-2xl border-white/10 p-3 shadow-2xl mb-4 animate-in slide-in-from-bottom-2"
-          >
-            <DropdownMenuLabel className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40 px-4 py-3">Terminal Modules</DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-white/5 mx-2" />
-            <div className="grid grid-cols-1 gap-1 mt-1 max-h-[60vh] overflow-y-auto no-scrollbar">
-              {ALL_MODULES.map(mod => (
-                <DropdownMenuItem 
-                  key={mod.id} 
-                  onClick={() => setActiveTab(mod.id as ModuleId)}
-                  className={cn(
-                    "rounded-2xl py-4 px-4 cursor-pointer font-black uppercase text-[10px] tracking-widest transition-all",
-                    activeTab === mod.id ? "bg-primary text-white" : "text-white/70 hover:bg-white/10 hover:text-white focus:bg-white/10"
-                  )}
-                >
-                  <div className="flex items-center justify-between w-full">
-                    <div className="flex items-center gap-4">
-                      <div className={cn(
-                        "w-8 h-8 rounded-xl flex items-center justify-center shrink-0",
-                        activeTab === mod.id ? "bg-white text-primary" : "bg-white/10 text-white"
-                      )}>
-                        {mod.icon}
-                      </div>
-                      <span>{mod.name}</span>
-                    </div>
-                    {mod.id === 'orders' && stats.pendingOrders > 0 && (
-                      <Badge className="bg-red-500 text-white border-none text-[8px] px-2 h-5 flex items-center justify-center rounded-lg">{stats.pendingOrders}</Badge>
-                    )}
-                  </div>
-                </DropdownMenuItem>
-              ))}
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
     </div>
   );
