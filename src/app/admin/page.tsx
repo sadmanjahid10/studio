@@ -49,7 +49,8 @@ import {
   Menu as MenuIcon,
   Grid,
   ShieldAlert,
-  History
+  History,
+  Search
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -86,13 +87,14 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-type ModuleId = 'analytics' | 'inventory' | 'categories' | 'orders' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments';
+type ModuleId = 'analytics' | 'inventory' | 'categories' | 'orders' | 'trustCheck' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments';
 
 const ALL_MODULES = [
   { id: 'analytics', name: 'Dashboard', icon: <BarChart3 className="w-4 h-4" /> },
   { id: 'inventory', name: 'Inventory', icon: <Package className="w-4 h-4" /> },
   { id: 'categories', name: 'Categories', icon: <LayoutGrid className="w-4 h-4" /> },
   { id: 'orders', name: 'Orders', icon: <ShoppingBag className="w-4 h-4" /> },
+  { id: 'trustCheck', name: 'Trust Check', icon: <ShieldAlert className="w-4 h-4" /> },
   { id: 'design', name: 'Identity', icon: <Settings2 className="w-4 h-4" /> },
   { id: 'banners', name: 'Banners', icon: <Layout className="w-4 h-4" /> },
   { id: 'popup', name: 'Popup Ads', icon: <Megaphone className="w-4 h-4" /> },
@@ -120,6 +122,11 @@ export default function AdminPage() {
   // Trust Score States
   const [trustLoading, setTrustLoading] = useState<Record<string, boolean>>({});
   const [trustResults, setTrustResults] = useState<Record<string, any>>({});
+
+  // Manual Trust Check State
+  const [manualPhone, setManualPhone] = useState('');
+  const [manualTrustData, setManualTrustData] = useState<any>(null);
+  const [isManualChecking, setIsManualChecking] = useState(false);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -259,6 +266,29 @@ export default function AdminPage() {
       toast({ variant: "destructive", title: "Error", description: "Internal system error during trust check." });
     } finally {
       setTrustLoading(prev => ({ ...prev, [orderId]: false }));
+    }
+  };
+
+  const handleManualTrustCheck = async () => {
+    if (!manualPhone) {
+      toast({ variant: "destructive", title: "Error", description: "Please enter a phone number." });
+      return;
+    }
+    
+    setIsManualChecking(true);
+    setManualTrustData(null);
+    try {
+      const result = await getCustomerTrustScore(manualPhone);
+      if (result.success) {
+        setManualTrustData(result.data);
+        toast({ title: "Success", description: "History retrieved for " + manualPhone });
+      } else {
+        toast({ variant: "destructive", title: "Failed", description: result.message });
+      }
+    } catch (err) {
+      toast({ variant: "destructive", title: "System Error", description: "Could not connect to API." });
+    } finally {
+      setIsManualChecking(false);
     }
   };
 
@@ -860,6 +890,79 @@ export default function AdminPage() {
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {activeTab === 'trustCheck' && (
+            <div className="space-y-8 max-w-2xl mx-auto">
+              <Card className="rounded-[2.5rem] border-none shadow-2xl bg-white dark:bg-slate-900 p-8 md:p-12">
+                <div className="flex flex-col items-center text-center space-y-4 mb-10">
+                  <div className="w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center text-emerald-600 shadow-inner">
+                    <ShieldAlert className="w-10 h-10" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-black uppercase tracking-tight text-slate-900 dark:text-white">Courier Trust <span className="text-emerald-600">Check</span></h2>
+                    <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-[0.2em] mt-1">Verify customer delivery history manually</p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-widest opacity-60 ml-1">Recipient Phone Number</Label>
+                    <div className="flex gap-3">
+                      <div className="relative flex-1">
+                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Input 
+                          value={manualPhone}
+                          onChange={(e) => setManualPhone(e.target.value)}
+                          className="h-14 pl-12 rounded-2xl bg-slate-100/50 dark:bg-slate-800/50 border-none font-bold text-lg"
+                          placeholder="01XXXXXXXXX"
+                        />
+                      </div>
+                      <Button 
+                        onClick={handleManualTrustCheck}
+                        disabled={isManualChecking}
+                        className="h-14 rounded-2xl px-8 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-widest text-[10px] shadow-lg shadow-emerald-600/20 active:scale-95 transition-all"
+                      >
+                        {isManualChecking ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Search className="w-4 h-4 mr-2" /> Check</>}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {manualTrustData && (
+                    <div className="pt-6 animate-in zoom-in-95 duration-500">
+                      <div className="p-8 rounded-[2rem] bg-emerald-500/5 border-2 border-emerald-500/10 space-y-8">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <History className="w-5 h-5 text-emerald-600" />
+                            <span className="font-black uppercase tracking-widest text-xs text-emerald-700">Analytics Found</span>
+                          </div>
+                          <Badge className="bg-emerald-600 text-white font-black px-3 py-1 rounded-full text-[10px] uppercase">{manualTrustData.success_rate || manualTrustData.success_ratio || manualTrustData.ratio || '0%'}</Badge>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-4">
+                          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-emerald-500/5 text-center">
+                            <p className="text-[8px] font-black uppercase text-muted-foreground mb-1">Total</p>
+                            <p className="text-xl font-black text-slate-900 dark:text-white">{manualTrustData.total_parcel || manualTrustData.total_order || 0}</p>
+                          </div>
+                          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-emerald-500/5 text-center">
+                            <p className="text-[8px] font-black uppercase text-muted-foreground mb-1">Success</p>
+                            <p className="text-xl font-black text-emerald-600">{manualTrustData.success_parcel || manualTrustData.success_order || 0}</p>
+                          </div>
+                          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-emerald-500/5 text-center">
+                            <p className="text-[8px] font-black uppercase text-muted-foreground mb-1">Return</p>
+                            <p className="text-xl font-black text-red-500">{manualTrustData.return_parcel || manualTrustData.return_order || 0}</p>
+                          </div>
+                        </div>
+
+                        <div className="p-4 bg-emerald-600 text-white rounded-2xl text-center shadow-lg shadow-emerald-600/20">
+                          <p className="text-[10px] font-black uppercase tracking-widest">Delivery Integrity: {manualTrustData.success_rate || 'N/A'}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Card>
             </div>
           )}
 
