@@ -50,7 +50,8 @@ import {
   Grid,
   ShieldAlert,
   History,
-  Search
+  Search,
+  Activity
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -796,10 +797,13 @@ export default function AdminPage() {
 
                               {/* Trust Score Display Card */}
                               {trustData && (
-                                <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 animate-in zoom-in-95 duration-300">
-                                  <div className="flex items-center gap-2 mb-3">
-                                    <History className="w-3 h-3 text-emerald-600" />
-                                    <span className="text-[9px] font-black uppercase tracking-widest text-emerald-700">Delivery History</span>
+                                <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 animate-in zoom-in-95 duration-300 space-y-4">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <History className="w-3 h-3 text-emerald-600" />
+                                      <span className="text-[9px] font-black uppercase tracking-widest text-emerald-700">Delivery History</span>
+                                    </div>
+                                    <Badge className="bg-emerald-600 text-white border-none text-[8px] font-black h-5">{trustData.success_rate || trustData.success_ratio || trustData.ratio || '0%'}</Badge>
                                   </div>
                                   <div className="grid grid-cols-2 gap-3">
                                     <div className="space-y-0.5">
@@ -815,10 +819,27 @@ export default function AdminPage() {
                                       <p className="text-sm font-black text-red-500">{trustData.return_parcel || trustData.return_order || trustData.return || 0}</p>
                                     </div>
                                     <div className="space-y-0.5">
-                                      <p className="text-[7px] font-black uppercase text-muted-foreground">Success Rate</p>
-                                      <p className="text-sm font-black text-primary">{trustData.success_rate || trustData.success_ratio || trustData.ratio || '0%'}</p>
+                                      <p className="text-[7px] font-black uppercase text-muted-foreground">Distribution</p>
+                                      <p className="text-[10px] font-bold text-primary italic">Detail below</p>
                                     </div>
                                   </div>
+
+                                  {/* Courier Breakdown in Orders */}
+                                  {trustData.couriers && (
+                                    <div className="pt-2 border-t border-emerald-500/10">
+                                      <p className="text-[7px] font-black uppercase text-muted-foreground tracking-widest mb-2 flex items-center gap-1">
+                                        <Activity className="w-2.5 h-2.5" /> Courier Wise Parcels
+                                      </p>
+                                      <div className="flex flex-wrap gap-1.5">
+                                        {Object.entries(trustData.couriers).map(([name, stats]: [string, any]) => (
+                                          <div key={name} className="flex items-center gap-1.5 bg-white dark:bg-slate-800 px-2 py-1 rounded-lg border border-emerald-500/5 shadow-sm">
+                                            <span className="text-[8px] font-black text-slate-700 dark:text-slate-300">{name}:</span>
+                                            <span className="text-[8px] font-black text-emerald-600">{stats.total || stats || 0}</span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
                                 </div>
                               )}
 
@@ -937,23 +958,43 @@ export default function AdminPage() {
                             <History className="w-5 h-5 text-emerald-600" />
                             <span className="font-black uppercase tracking-widest text-xs text-emerald-700">Analytics Found</span>
                           </div>
-                          <Badge className="bg-emerald-600 text-white font-black px-3 py-1 rounded-full text-[10px] uppercase">{manualTrustData.success_rate || manualTrustData.success_ratio || manualTrustData.ratio || '0%'}</Badge>
+                          <Badge className="bg-emerald-600 text-white font-black px-3 py-1 rounded-full text-[10px] uppercase shadow-lg shadow-emerald-600/20">{manualTrustData.success_rate || manualTrustData.success_ratio || manualTrustData.ratio || '0%'}</Badge>
                         </div>
 
                         <div className="grid grid-cols-3 gap-4">
-                          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-emerald-500/5 text-center">
+                          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-emerald-500/5 text-center transition-all hover:scale-105">
                             <p className="text-[8px] font-black uppercase text-muted-foreground mb-1">Total</p>
                             <p className="text-xl font-black text-slate-900 dark:text-white">{manualTrustData.total_parcel || manualTrustData.total_order || 0}</p>
                           </div>
-                          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-emerald-500/5 text-center">
-                            <p className="text-[8px] font-black uppercase text-muted-foreground mb-1">Success</p>
+                          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-emerald-500/5 text-center transition-all hover:scale-105">
+                            <p className="text-[8px] font-black uppercase text-muted-foreground mb-1 text-emerald-600">Success</p>
                             <p className="text-xl font-black text-emerald-600">{manualTrustData.success_parcel || manualTrustData.success_order || 0}</p>
                           </div>
-                          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-emerald-500/5 text-center">
-                            <p className="text-[8px] font-black uppercase text-muted-foreground mb-1">Return</p>
+                          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-emerald-500/5 text-center transition-all hover:scale-105">
+                            <p className="text-[8px] font-black uppercase text-muted-foreground mb-1 text-red-500">Return</p>
                             <p className="text-xl font-black text-red-500">{manualTrustData.return_parcel || manualTrustData.return_order || 0}</p>
                           </div>
                         </div>
+
+                        {/* Detailed Courier Wise Information */}
+                        {manualTrustData.couriers && (
+                          <div className="space-y-4 pt-4 border-t border-emerald-500/10">
+                            <div className="flex items-center gap-2">
+                              <Truck className="w-4 h-4 text-emerald-600" />
+                              <h4 className="text-[10px] font-black uppercase tracking-widest text-emerald-700">Courier Distribution</h4>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              {Object.entries(manualTrustData.couriers).map(([courierName, stats]: [string, any]) => (
+                                <div key={courierName} className="flex items-center justify-between p-3 bg-white/50 dark:bg-slate-800/50 rounded-xl border border-emerald-500/10">
+                                  <span className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">{courierName}</span>
+                                  <Badge variant="outline" className="border-emerald-500/20 text-emerald-600 font-black text-[9px]">
+                                    {stats.total || stats || 0} Parcels
+                                  </Badge>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
 
                         <div className="p-4 bg-emerald-600 text-white rounded-2xl text-center shadow-lg shadow-emerald-600/20">
                           <p className="text-[10px] font-black uppercase tracking-widest">Delivery Integrity: {manualTrustData.success_rate || 'N/A'}</p>
