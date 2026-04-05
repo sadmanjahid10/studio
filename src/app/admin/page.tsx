@@ -397,24 +397,77 @@ export default function AdminPage() {
     toast({ title: "System Synced" });
   };
 
-  const [productForm, setProductForm] = useState({ id: '', name: '', price: '', originalPrice: '', category: '', subCategory: '', image: '', description: '', stockStatus: 'In Stock', isFlashSale: false, applyDeliveryCharge: true });
+  const [productForm, setProductForm] = useState({ 
+    id: '', 
+    name: '', 
+    price: '', 
+    originalPrice: '', 
+    category: '', 
+    subCategory: '', 
+    imageUrls: [] as string[], 
+    description: '', 
+    stockStatus: 'In Stock', 
+    isFlashSale: false, 
+    applyDeliveryCharge: true 
+  });
   const [isEditing, setIsEditing] = useState(false);
   const resetProductForm = () => {
-    setProductForm({ id: '', name: '', price: '', originalPrice: '', category: categories?.[0]?.name || 'Vapes', subCategory: '', image: '', description: '', stockStatus: 'In Stock', isFlashSale: false, applyDeliveryCharge: true });
+    setProductForm({ 
+      id: '', 
+      name: '', 
+      price: '', 
+      originalPrice: '', 
+      category: categories?.[0]?.name || 'Vapes', 
+      subCategory: '', 
+      imageUrls: [], 
+      description: '', 
+      stockStatus: 'In Stock', 
+      isFlashSale: false, 
+      applyDeliveryCharge: true 
+    });
     setIsEditing(false);
   };
   const startEditProduct = (p: any) => {
-    setProductForm({ id: p.id, name: p.name, price: p.price.toString(), originalPrice: (p.originalPrice || 0).toString(), category: p.category, subCategory: p.subCategory || '', image: p.imageUrls?.[0] || '', description: p.description || '', stockStatus: p.stockStatus || 'In Stock', isFlashSale: !!p.isFlashSale, applyDeliveryCharge: p.applyDeliveryCharge !== false });
+    setProductForm({ 
+      id: p.id, 
+      name: p.name, 
+      price: p.price.toString(), 
+      originalPrice: (p.originalPrice || 0).toString(), 
+      category: p.category, 
+      subCategory: p.subCategory || '', 
+      imageUrls: p.imageUrls || [], 
+      description: p.description || '', 
+      stockStatus: p.stockStatus || 'In Stock', 
+      isFlashSale: !!p.isFlashSale, 
+      applyDeliveryCharge: p.applyDeliveryCharge !== false 
+    });
     setIsEditing(true); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const publishProduct = () => {
-    if (!productForm.name || !productForm.price || !productForm.image) { toast({ variant: "destructive", title: "Error", description: "Missing Data Fields." }); return; }
+    if (!productForm.name || !productForm.price || productForm.imageUrls.length === 0) { 
+      toast({ variant: "destructive", title: "Error", description: "Missing Data (Name, Price or Image)." }); 
+      return; 
+    }
     const pid = isEditing ? productForm.id : crypto.randomUUID();
     const priceNum = parseInt(productForm.price);
     const originalPriceNum = productForm.originalPrice ? parseInt(productForm.originalPrice) : 0;
     let discountPercentage = 0;
     if (originalPriceNum > priceNum) discountPercentage = Math.round(((originalPriceNum - priceNum) / originalPriceNum) * 100);
-    const payload = { id: pid, name: productForm.name, price: priceNum, originalPrice: originalPriceNum, discountPercentage, imageUrls: [productForm.image], category: productForm.category || (categories?.[0]?.name || 'Vapes'), subCategory: productForm.subCategory, stockStatus: productForm.stockStatus, description: productForm.description, isFlashSale: productForm.isFlashSale, applyDeliveryCharge: productForm.applyDeliveryCharge, updatedAt: new Date().toISOString() };
+    const payload = { 
+      id: pid, 
+      name: productForm.name, 
+      price: priceNum, 
+      originalPrice: originalPriceNum, 
+      discountPercentage, 
+      imageUrls: productForm.imageUrls, 
+      category: productForm.category || (categories?.[0]?.name || 'Vapes'), 
+      subCategory: productForm.subCategory, 
+      stockStatus: productForm.stockStatus, 
+      description: productForm.description, 
+      isFlashSale: productForm.isFlashSale, 
+      applyDeliveryCharge: productForm.applyDeliveryCharge, 
+      updatedAt: new Date().toISOString() 
+    };
     if (!isEditing) (payload as any).createdAt = new Date().toISOString();
     setDocumentNonBlocking(doc(db, 'products', pid), payload, { merge: true });
     toast({ title: isEditing ? "Updated" : "Deployed" }); resetProductForm();
@@ -640,18 +693,48 @@ export default function AdminPage() {
                         <Switch checked={productForm.applyDeliveryCharge} onCheckedChange={(val) => setProductForm({...productForm, applyDeliveryCharge: val})} />
                       </div>
                     </div>
-                    <div className="pt-6">
-                      <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1 mb-3 block">Primary Visual</Label>
-                      <div className="flex gap-3">
-                        <Input value={productForm.image} onChange={(e) => setProductForm({...productForm, image: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none text-[10px]" placeholder="Asset URL" />
-                        <label className="shrink-0 cursor-pointer">
-                          <input type="file" className="hidden" accept="image/*" onChange={(e) => {
-                            if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'p-add', (url) => setProductForm({...productForm, image: url}));
-                          }} />
-                          <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shadow-inner">
-                            {isUploading === 'p-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
+                    <div className="pt-6 space-y-4">
+                      <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1 mb-3 block">Asset Gallery (Multiple Images)</Label>
+                      
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                        {productForm.imageUrls.map((url, idx) => (
+                          <div key={idx} className="relative aspect-square rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 group">
+                            <img src={url} className="w-full h-full object-cover" alt={`Gallery ${idx}`} />
+                            <button 
+                              onClick={() => setProductForm({ ...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx) })}
+                              className="absolute inset-0 bg-red-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
                           </div>
+                        ))}
+                        <label className="aspect-square bg-slate-50 dark:bg-slate-800 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-700 cursor-pointer hover:border-primary transition-colors">
+                          <input type="file" className="hidden" accept="image/*" onChange={(e) => {
+                            if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'p-add', (url) => setProductForm({...productForm, imageUrls: [...productForm.imageUrls, url]}));
+                          }} />
+                          {isUploading === 'p-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <PlusCircle className="w-6 h-6 text-muted-foreground" />}
+                          <span className="text-[8px] font-black uppercase mt-2 text-muted-foreground">Upload</span>
                         </label>
+                      </div>
+
+                      <div className="flex gap-3">
+                        <Input 
+                          id="manual-url-input"
+                          className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none text-[10px]" 
+                          placeholder="Paste direct Image URL here..." 
+                        />
+                        <Button 
+                          onClick={() => {
+                            const input = document.getElementById('manual-url-input') as HTMLInputElement;
+                            if (input && input.value) {
+                              setProductForm({ ...productForm, imageUrls: [...productForm.imageUrls, input.value] });
+                              input.value = '';
+                            }
+                          }}
+                          className="h-14 rounded-2xl bg-slate-900 text-white font-black uppercase text-[10px] px-6"
+                        >
+                          Add Link
+                        </Button>
                       </div>
                     </div>
                     <Button onClick={publishProduct} className="w-full h-16 bg-primary font-black uppercase text-sm rounded-[1.5rem] shadow-2xl shadow-primary/30 mt-4 active:scale-95 transition-all text-white">
