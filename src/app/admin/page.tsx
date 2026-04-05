@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -384,7 +383,8 @@ export default function AdminPage() {
           canvas.width = width; canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          canvas.onBlob((blob) => resolve(blob as Blob), 'image/jpeg', 0.8);
+          // Corrected from onBlob to toBlob
+          canvas.toBlob((blob) => resolve(blob as Blob), 'image/jpeg', 0.8);
         };
       };
     });
@@ -982,7 +982,7 @@ export default function AdminPage() {
                               {courierLoading === order.id ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />
                               ) : order.courierStatus === 'booked' ? (
-                                <><CheckCircle2 className="w-4 h-4 mr-2" /> Booked</>
+                                <><><CheckCircle2 className="w-4 h-4 mr-2" /> Booked</></>
                               ) : (
                                 <><Truck className="w-4 h-4 mr-2" /> Book Courier</>
                               )}
