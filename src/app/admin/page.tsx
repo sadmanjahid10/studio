@@ -50,7 +50,8 @@ import {
   ShieldAlert,
   History,
   Search,
-  Activity
+  Activity,
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -739,53 +740,61 @@ export default function AdminPage() {
                         <Switch checked={productForm.applyDeliveryCharge} onCheckedChange={(val) => setProductForm({...productForm, applyDeliveryCharge: val})} />
                       </div>
                     </div>
+                    
+                    {/* Asset Gallery (Re-designed to match screenshot) */}
                     <div className="pt-6 space-y-4">
                       <div className="flex items-center justify-between mb-2">
-                        <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Asset Gallery</Label>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-2">
+                          Asset Gallery ({productForm.imageUrls.length}/8) <span className="text-red-500">*</span>
+                        </Label>
                         {isUploading === 'batch-upload' && (
                           <div className="flex items-center gap-2">
                             <Loader2 className="w-3 h-3 animate-spin text-primary" />
-                            <span className="text-[8px] font-black uppercase text-primary animate-pulse">Uploading Batch...</span>
+                            <span className="text-[8px] font-black uppercase text-primary animate-pulse">Syncing...</span>
                           </div>
                         )}
                       </div>
                       
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        {/* Existing/Uploaded Image Slots */}
+                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                        {/* Image Thumbnails */}
                         {productForm.imageUrls.map((url, idx) => (
-                          <div key={idx} className="relative aspect-square rounded-[1.5rem] overflow-hidden border border-slate-200 dark:border-slate-800 group bg-slate-50 dark:bg-slate-800 shadow-sm">
-                            <img src={url} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt={`Gallery ${idx}`} />
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                              <Button 
-                                variant="destructive" 
-                                size="icon" 
-                                onClick={() => setProductForm({ ...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx) })}
-                                className="h-8 w-8 rounded-full shadow-lg"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
+                          <div key={idx} className="relative aspect-square rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow-sm group">
+                            <img src={url} className="w-full h-full object-cover" alt={`Gallery ${idx}`} />
+                            
+                            {/* Delete Button (Red circle with X) */}
+                            <button 
+                              onClick={() => setProductForm({ ...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx) })}
+                              className="absolute top-1.5 right-1.5 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 active:scale-90 transition-all z-20"
+                            >
+                              <X className="w-3.5 h-3.5 stroke-[3]" />
+                            </button>
+
+                            {/* Cover Image Badge (Only for index 0) */}
+                            {idx === 0 && (
+                              <div className="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-md py-1.5 text-center">
+                                <span className="text-[8px] font-black text-white uppercase tracking-widest">কভার ইমেজ</span>
+                              </div>
+                            )}
                           </div>
                         ))}
 
-                        {/* Uploading Placeholder Slots (Conditional) */}
+                        {/* Loading States */}
                         {isUploading === 'batch-upload' && (
-                          <div className="aspect-square rounded-[1.5rem] bg-primary/5 border-2 border-dashed border-primary/20 flex flex-col items-center justify-center text-center p-4 animate-pulse">
-                            <Loader2 className="w-6 h-6 animate-spin text-primary mb-2" />
-                            <span className="text-[8px] font-black uppercase tracking-widest text-primary">Syncing...</span>
+                          <div className="aspect-square rounded-2xl bg-primary/5 border border-dashed border-primary/20 flex flex-col items-center justify-center animate-pulse">
+                            <Loader2 className="w-5 h-5 animate-spin text-primary" />
                           </div>
                         )}
 
-                        {/* Multi-upload Trigger Slot */}
+                        {/* Add Assets Placeholder Button */}
                         <label className={cn(
-                          "aspect-square rounded-[1.5rem] bg-slate-100 dark:bg-slate-800/50 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center cursor-pointer transition-all hover:border-primary hover:bg-primary/5 group",
-                          isUploading === 'batch-upload' && "pointer-events-none opacity-50"
+                          "aspect-square rounded-2xl bg-slate-100/50 dark:bg-slate-800/50 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center cursor-pointer transition-all hover:border-primary hover:bg-primary/5 group",
+                          (isUploading === 'batch-upload' || productForm.imageUrls.length >= 8) && "pointer-events-none opacity-50"
                         )}>
                           <input type="file" className="hidden" accept="image/*" multiple onChange={(e) => handleMultipleUploads(e.target.files)} />
-                          <div className="w-10 h-10 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 group-hover:text-primary group-hover:scale-110 transition-all shadow-sm mb-2">
-                            <PlusCircle className="w-5 h-5" />
+                          <div className="flex flex-col items-center gap-1.5 text-slate-400 group-hover:text-primary transition-colors">
+                            <ImageIcon className="w-6 h-6" />
+                            <PlusCircle className="w-4 h-4 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100" />
                           </div>
-                          <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground group-hover:text-primary">Add Assets</span>
                         </label>
                       </div>
 
@@ -817,35 +826,35 @@ export default function AdminPage() {
                         </div>
                       </div>
                     </div>
+
                     <Button onClick={publishProduct} className="w-full h-16 bg-primary font-black uppercase text-sm rounded-[1.5rem] shadow-2xl shadow-primary/30 mt-4 active:scale-95 transition-all text-white">
                       {isEditing ? 'Sync Changes to Cloud' : 'Deploy to Inventory'}
                     </Button>
                   </div>
                 </CardContent>
               </Card>
+              
               <div className="grid grid-cols-2 gap-4">
                 {products?.map(p => (
                   <Card key={p.id} className="rounded-[2.5rem] overflow-hidden border-none bg-white dark:bg-slate-900 shadow-xl group relative">
                     <div className="aspect-square relative bg-slate-100 dark:bg-slate-800">
                       <img src={p.imageUrls?.[0]} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                       <div className="absolute top-3 right-3 flex flex-col gap-2">
-                        <Button variant="secondary" size="icon" onClick={() => startEditProduct(p)} className="rounded-xl h-9 w-9 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-xl text-primary border-none">
+                        <button onClick={() => startEditProduct(p)} className="rounded-xl h-9 w-9 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-xl text-primary flex items-center justify-center">
                           <Pencil className="w-4 h-4" />
-                        </Button>
-                        <Button 
-                          variant="destructive" 
-                          size="icon" 
+                        </button>
+                        <button 
                           onClick={(e) => {
                             e.stopPropagation();
                             if (window.confirm("Delete product?")) {
                               deleteDocumentNonBlocking(doc(db, 'products', p.id));
-                              toast({ title: "Product Deleted", description: "Item removed from inventory." });
+                              toast({ title: "Product Deleted" });
                             }
                           }} 
-                          className="rounded-xl h-9 w-9 shadow-xl border-none"
+                          className="rounded-xl h-9 w-9 bg-red-500/90 backdrop-blur-md shadow-xl text-white flex items-center justify-center"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </Button>
+                        </button>
                       </div>
                     </div>
                     <div className="p-5">
@@ -917,14 +926,12 @@ export default function AdminPage() {
                           </Badge>
                           
                           {/* Direct Delete Action in Header */}
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-8 w-8 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20"
+                          <button 
+                            className="h-8 w-8 rounded-lg text-slate-400 hover:text-red-500 transition-colors flex items-center justify-center"
                             onClick={(e) => handleOrderDelete(e, order.id)}
                           >
                             <Trash2 className="w-4 h-4" />
-                          </Button>
+                          </button>
 
                           {isExpanded ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
                         </div>
