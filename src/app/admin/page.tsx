@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -341,7 +342,8 @@ export default function AdminPage() {
       const formData = new FormData();
       formData.append('image', optimizedFile);
       
-      const response = await fetch('https://api.imgbb.com/1/upload?key=6dfdf606009faee0ef6906bf0600006', { 
+      const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+      const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, { 
         method: 'POST', 
         body: formData 
       });
@@ -353,11 +355,9 @@ export default function AdminPage() {
         toast({ title: "Asset Uploaded", description: "Image is ready." });
       } else {
         const errorMsg = result.error?.message || "Server rejected the file.";
-        console.error("ImgBB API Error:", errorMsg);
         throw new Error(errorMsg);
       }
     } catch (error: any) {
-      console.error("UPLOAD ERROR:", error);
       toast({ 
         variant: "destructive", 
         title: "Upload Failed", 
@@ -383,7 +383,6 @@ export default function AdminPage() {
           canvas.width = width; canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          // Corrected from onBlob to toBlob
           canvas.toBlob((blob) => resolve(blob as Blob), 'image/jpeg', 0.8);
         };
       };
@@ -525,15 +524,24 @@ export default function AdminPage() {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            {/* Notification Bell */}
+            <Button 
+              variant="ghost" 
+              onClick={() => setActiveTab('orders')}
+              className="w-10 h-10 p-0 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary transition-all active:scale-90 relative"
+            >
+              <Bell className="w-5 h-5" />
+              {stats.pendingOrders > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px] font-black shadow-lg animate-bounce">
+                  {stats.pendingOrders}
+                </span>
+              )}
+            </Button>
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="w-10 h-10 p-0 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary transition-colors relative">
                   <MoreVertical className="w-5 h-5" />
-                  {stats.pendingOrders > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px] font-black shadow-lg">
-                      {stats.pendingOrders}
-                    </span>
-                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64 rounded-[2rem] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-2 shadow-2xl mt-2 overflow-hidden">
@@ -696,6 +704,7 @@ export default function AdminPage() {
                     <div className="pt-6 space-y-4">
                       <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1 mb-3 block">Asset Gallery (Multiple Images)</Label>
                       
+                      {/* Upload Section */}
                       <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                         {productForm.imageUrls.map((url, idx) => (
                           <div key={idx} className="relative aspect-square rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 group">
@@ -713,28 +722,33 @@ export default function AdminPage() {
                             if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'p-add', (url) => setProductForm({...productForm, imageUrls: [...productForm.imageUrls, url]}));
                           }} />
                           {isUploading === 'p-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <PlusCircle className="w-6 h-6 text-muted-foreground" />}
-                          <span className="text-[8px] font-black uppercase mt-2 text-muted-foreground">Upload</span>
+                          <span className="text-[8px] font-black uppercase mt-2 text-muted-foreground">Upload File</span>
                         </label>
                       </div>
 
-                      <div className="flex gap-3">
-                        <Input 
-                          id="manual-url-input"
-                          className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none text-[10px]" 
-                          placeholder="Paste direct Image URL here..." 
-                        />
-                        <Button 
-                          onClick={() => {
-                            const input = document.getElementById('manual-url-input') as HTMLInputElement;
-                            if (input && input.value) {
-                              setProductForm({ ...productForm, imageUrls: [...productForm.imageUrls, input.value] });
-                              input.value = '';
-                            }
-                          }}
-                          className="h-14 rounded-2xl bg-slate-900 text-white font-black uppercase text-[10px] px-6"
-                        >
-                          Add Link
-                        </Button>
+                      {/* Manual URL Section */}
+                      <div className="space-y-2 mt-4">
+                        <Label className="text-[8px] font-black uppercase tracking-widest opacity-40 ml-1">Or Add via Direct Link (Image URL)</Label>
+                        <div className="flex gap-3">
+                          <Input 
+                            id="manual-url-input"
+                            className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none text-[10px]" 
+                            placeholder="Paste direct Image URL here..." 
+                          />
+                          <Button 
+                            onClick={() => {
+                              const input = document.getElementById('manual-url-input') as HTMLInputElement;
+                              if (input && input.value) {
+                                setProductForm({ ...productForm, imageUrls: [...productForm.imageUrls, input.value.trim()] });
+                                input.value = '';
+                                toast({ title: "Link Added", description: "Image link added to gallery." });
+                              }
+                            }}
+                            className="h-14 rounded-2xl bg-slate-900 text-white font-black uppercase text-[10px] px-6"
+                          >
+                            Add Link
+                          </Button>
+                        </div>
                       </div>
                     </div>
                     <Button onClick={publishProduct} className="w-full h-16 bg-primary font-black uppercase text-sm rounded-[1.5rem] shadow-2xl shadow-primary/30 mt-4 active:scale-95 transition-all text-white">
@@ -982,7 +996,7 @@ export default function AdminPage() {
                               {courierLoading === order.id ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />
                               ) : order.courierStatus === 'booked' ? (
-                                <><><CheckCircle2 className="w-4 h-4 mr-2" /> Booked</></>
+                                <><CheckCircle2 className="w-4 h-4 mr-2" /> Booked</>
                               ) : (
                                 <><Truck className="w-4 h-4 mr-2" /> Book Courier</>
                               )}
