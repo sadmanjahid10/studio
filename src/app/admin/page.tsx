@@ -336,7 +336,7 @@ export default function AdminPage() {
   const handleMultipleUploads = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const filesArray = Array.from(files);
-    setIsUploading('p-add');
+    setIsUploading('batch-upload');
     
     try {
       for (const file of filesArray) {
@@ -357,6 +357,7 @@ export default function AdminPage() {
             ...prev, 
             imageUrls: [...prev.imageUrls, result.data.url]
           }));
+          toast({ title: "File Synced", description: "Asset integrated successfully." });
         }
       }
       toast({ title: "Upload Complete", description: `${filesArray.length} assets integrated.` });
@@ -739,47 +740,77 @@ export default function AdminPage() {
                       </div>
                     </div>
                     <div className="pt-6 space-y-4">
-                      <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1 mb-3 block">Asset Gallery (Multiple Images)</Label>
+                      <div className="flex items-center justify-between mb-2">
+                        <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Asset Gallery</Label>
+                        {isUploading === 'batch-upload' && (
+                          <div className="flex items-center gap-2">
+                            <Loader2 className="w-3 h-3 animate-spin text-primary" />
+                            <span className="text-[8px] font-black uppercase text-primary animate-pulse">Uploading Batch...</span>
+                          </div>
+                        )}
+                      </div>
                       
-                      {/* Upload Section */}
-                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        {/* Existing/Uploaded Image Slots */}
                         {productForm.imageUrls.map((url, idx) => (
-                          <div key={idx} className="relative aspect-square rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 group">
-                            <img src={url} className="w-full h-full object-cover" alt={`Gallery ${idx}`} />
-                            <button 
-                              onClick={() => setProductForm({ ...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx) })}
-                              className="absolute inset-0 bg-red-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                            >
-                              <Trash2 className="w-5 h-5" />
-                            </button>
+                          <div key={idx} className="relative aspect-square rounded-[1.5rem] overflow-hidden border border-slate-200 dark:border-slate-800 group bg-slate-50 dark:bg-slate-800 shadow-sm">
+                            <img src={url} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt={`Gallery ${idx}`} />
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                              <Button 
+                                variant="destructive" 
+                                size="icon" 
+                                onClick={() => setProductForm({ ...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx) })}
+                                className="h-8 w-8 rounded-full shadow-lg"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
                           </div>
                         ))}
-                        <label className="aspect-square bg-slate-50 dark:bg-slate-800 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-700 cursor-pointer hover:border-primary transition-colors">
+
+                        {/* Uploading Placeholder Slots (Conditional) */}
+                        {isUploading === 'batch-upload' && (
+                          <div className="aspect-square rounded-[1.5rem] bg-primary/5 border-2 border-dashed border-primary/20 flex flex-col items-center justify-center text-center p-4 animate-pulse">
+                            <Loader2 className="w-6 h-6 animate-spin text-primary mb-2" />
+                            <span className="text-[8px] font-black uppercase tracking-widest text-primary">Syncing...</span>
+                          </div>
+                        )}
+
+                        {/* Multi-upload Trigger Slot */}
+                        <label className={cn(
+                          "aspect-square rounded-[1.5rem] bg-slate-100 dark:bg-slate-800/50 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center cursor-pointer transition-all hover:border-primary hover:bg-primary/5 group",
+                          isUploading === 'batch-upload' && "pointer-events-none opacity-50"
+                        )}>
                           <input type="file" className="hidden" accept="image/*" multiple onChange={(e) => handleMultipleUploads(e.target.files)} />
-                          {isUploading === 'p-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <PlusCircle className="w-6 h-6 text-muted-foreground" />}
-                          <span className="text-[8px] font-black uppercase mt-2 text-muted-foreground">Upload Batch</span>
+                          <div className="w-10 h-10 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 group-hover:text-primary group-hover:scale-110 transition-all shadow-sm mb-2">
+                            <PlusCircle className="w-5 h-5" />
+                          </div>
+                          <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground group-hover:text-primary">Add Assets</span>
                         </label>
                       </div>
 
-                      {/* Manual URL Section */}
-                      <div className="space-y-2 mt-4">
-                        <Label className="text-[8px] font-black uppercase tracking-widest opacity-40 ml-1">Or Add via Direct Link (Image URL)</Label>
+                      {/* Manual Link Input Section */}
+                      <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <Label className="text-[8px] font-black uppercase tracking-widest opacity-40 ml-1">Manual Asset Sync (Direct Link)</Label>
                         <div className="flex gap-3">
-                          <Input 
-                            id="manual-url-input"
-                            className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none text-[10px]" 
-                            placeholder="Paste direct Image URL here..." 
-                          />
+                          <div className="relative flex-1">
+                            <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                            <Input 
+                              id="manual-url-input"
+                              className="h-12 pl-10 rounded-xl bg-slate-50 dark:bg-slate-800 border-none text-[10px] font-bold" 
+                              placeholder="Paste high-res image URL..." 
+                            />
+                          </div>
                           <Button 
                             onClick={() => {
                               const input = document.getElementById('manual-url-input') as HTMLInputElement;
                               if (input && input.value) {
                                 setProductForm(prev => ({ ...prev, imageUrls: [...prev.imageUrls, input.value.trim()] }));
                                 input.value = '';
-                                toast({ title: "Link Added", description: "Image link added to gallery." });
+                                toast({ title: "Link Linked", description: "Asset added to inventory gallery." });
                               }
                             }}
-                            className="h-14 rounded-2xl bg-slate-900 text-white font-black uppercase text-[10px] px-6"
+                            className="h-12 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-black uppercase text-[9px] px-6 active:scale-95 transition-all"
                           >
                             Add Link
                           </Button>
@@ -1279,7 +1310,7 @@ export default function AdminPage() {
                   <div className="flex gap-3">
                     <Input id="brand-logo" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Logo URL" />
                     <label className="shrink-0 cursor-pointer">
-                      <input type="file" className="hidden" onChange={(e) => {
+                      <input type="file" className="hidden" accept="image/*" onChange={(e) => {
                         if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'brand-add', (url) => {
                           const input = document.getElementById('brand-logo') as HTMLInputElement;
                           if (input) input.value = url;
@@ -1451,7 +1482,7 @@ export default function AdminPage() {
 
           {activeTab === 'popup' && (
             <div className="max-w-md mx-auto">
-              <Card className="rounded-[3rem] border-none shadow-2xl bg-white dark:bg-slate-900 p-8 space-y-8">
+              <Card className="rounded-[3rem] shadow-2xl bg-white dark:bg-slate-900 p-8 space-y-8">
                 <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl">
                   <Label className="font-black text-[10px] uppercase tracking-widest">Ad Module Status</Label>
                   <Switch checked={popupConfig?.isActive || false} onCheckedChange={(val) => setDocumentNonBlocking(doc(db, 'settings', 'popup'), { isActive: val }, { merge: true })} />
@@ -1461,7 +1492,7 @@ export default function AdminPage() {
                   <div className="flex gap-3">
                     <Input value={popupConfig?.imageUrl || ''} onChange={(e) => setDocumentNonBlocking(doc(db, 'settings', 'popup'), { imageUrl: e.target.value }, { merge: true })} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" />
                     <label className="shrink-0 cursor-pointer">
-                      <input type="file" className="hidden" onChange={(e) => {
+                      <input type="file" className="hidden" accept="image/*" onChange={(e) => {
                         if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'popup-img', (url) => setDocumentNonBlocking(doc(db, 'settings', 'popup'), { imageUrl: url }, { merge: true }));
                       }} />
                       <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
