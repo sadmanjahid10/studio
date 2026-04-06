@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -334,6 +333,44 @@ export default function AdminPage() {
 
   const [isUploading, setIsUploading] = useState<string | null>(null);
   
+  const handleMultipleUploads = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const filesArray = Array.from(files);
+    setIsUploading('p-add');
+    
+    try {
+      for (const file of filesArray) {
+        const optimizedFile = await compressImage(file);
+        const formData = new FormData();
+        formData.append('image', optimizedFile);
+        
+        const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+        const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, { 
+          method: 'POST', 
+          body: formData 
+        });
+        
+        const result = await response.json();
+        
+        if (result.success && result.data?.url) {
+          setProductForm(prev => ({
+            ...prev, 
+            imageUrls: [...prev.imageUrls, result.data.url]
+          }));
+        }
+      }
+      toast({ title: "Upload Complete", description: `${filesArray.length} assets integrated.` });
+    } catch (error: any) {
+      toast({ 
+        variant: "destructive", 
+        title: "Batch Failed", 
+        description: error.message || "Check your internet connection." 
+      });
+    } finally { 
+      setIsUploading(null); 
+    }
+  };
+
   const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
     setIsUploading(fieldId);
     try {
@@ -718,11 +755,9 @@ export default function AdminPage() {
                           </div>
                         ))}
                         <label className="aspect-square bg-slate-50 dark:bg-slate-800 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-700 cursor-pointer hover:border-primary transition-colors">
-                          <input type="file" className="hidden" accept="image/*" onChange={(e) => {
-                            if (e.target.files?.[0]) compressAndUpload(e.target.files[0], 'p-add', (url) => setProductForm({...productForm, imageUrls: [...productForm.imageUrls, url]}));
-                          }} />
+                          <input type="file" className="hidden" accept="image/*" multiple onChange={(e) => handleMultipleUploads(e.target.files)} />
                           {isUploading === 'p-add' ? <Loader2 className="w-6 h-6 animate-spin" /> : <PlusCircle className="w-6 h-6 text-muted-foreground" />}
-                          <span className="text-[8px] font-black uppercase mt-2 text-muted-foreground">Upload File</span>
+                          <span className="text-[8px] font-black uppercase mt-2 text-muted-foreground">Upload Batch</span>
                         </label>
                       </div>
 
@@ -739,7 +774,7 @@ export default function AdminPage() {
                             onClick={() => {
                               const input = document.getElementById('manual-url-input') as HTMLInputElement;
                               if (input && input.value) {
-                                setProductForm({ ...productForm, imageUrls: [...productForm.imageUrls, input.value.trim()] });
+                                setProductForm(prev => ({ ...prev, imageUrls: [...prev.imageUrls, input.value.trim()] }));
                                 input.value = '';
                                 toast({ title: "Link Added", description: "Image link added to gallery." });
                               }
