@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -357,6 +356,8 @@ export default function AdminPage() {
         formData.append('image', optimizedFile);
         
         const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+        if (!IMGBB_KEY) throw new Error("Missing API Key in .env");
+
         const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, { 
           method: 'POST', 
           body: formData 
@@ -385,13 +386,17 @@ export default function AdminPage() {
   };
 
   const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
-    // For single uploads like Logo or Banners
     try {
       const optimizedFile = await compressImage(file);
       const formData = new FormData();
       formData.append('image', optimizedFile);
       
       const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+      if (!IMGBB_KEY) {
+        toast({ variant: "destructive", title: "API Key Missing", description: "Check .env file." });
+        return;
+      }
+
       const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, { 
         method: 'POST', 
         body: formData 
@@ -401,8 +406,12 @@ export default function AdminPage() {
       if (result.success && result.data?.url) {
         callback(result.data.url);
         toast({ title: "Synced" });
+      } else {
+        toast({ variant: "destructive", title: "Upload Failed", description: result.error?.message });
       }
-    } catch (e) {}
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Error", description: e.message });
+    }
   };
 
   const compressImage = (file: File): Promise<Blob> => {
@@ -724,7 +733,6 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    {/* NEW STRUCTURED ASSET GALLERY SLOTS - UPDATED TO 5 MAX */}
                     <div className="pt-6 space-y-4">
                       <div className="flex items-center justify-between mb-2">
                         <Label className="text-[10px] font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-2">
