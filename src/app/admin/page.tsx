@@ -337,6 +337,7 @@ export default function AdminPage() {
 
   // SUPABASE STORAGE SYSTEM
   const [isUploadingBatch, setIsUploadingBatch] = useState<number[]>([]); 
+  const BUCKET_NAME = 'inventory-images';
   
   const handleMultipleUploads = async (files: FileList | null) => {
     if (!files) return;
@@ -357,13 +358,13 @@ export default function AdminPage() {
         
         // Supabase Upload
         const { data, error } = await supabase.storage
-          .from('inventory-images')
+          .from(BUCKET_NAME)
           .upload(fileName, optimizedFile, { contentType: 'image/jpeg' });
 
         if (error) throw error;
 
         // Get Public URL
-        const { data: { publicUrl } } = supabase.storage.from('inventory-images').getPublicUrl(fileName);
+        const { data: { publicUrl } } = supabase.storage.from(BUCKET_NAME).getPublicUrl(fileName);
         
         setProductForm(prev => ({
           ...prev, 
@@ -375,7 +376,7 @@ export default function AdminPage() {
         toast({ 
           variant: "destructive", 
           title: "Storage Error", 
-          description: "সুপাবেস স্টোরেজ কানেক্ট হতে পারছে না। বাকেটটির নাম সঠিকভাবে চেক করুন।"
+          description: error.message || "সুপাবেস স্টোরেজ কানেক্ট হতে পারছে না। বাকেটটির নাম বা পলিসি চেক করুন।"
         });
       } finally {
         setIsUploadingBatch(prev => prev.filter(i => i !== nextIdx));
@@ -389,17 +390,18 @@ export default function AdminPage() {
       const fileName = `${fieldId}-${Date.now()}.jpg`;
       
       const { data, error } = await supabase.storage
-        .from('inventory-images')
+        .from(BUCKET_NAME)
         .upload(fileName, optimizedFile, { contentType: 'image/jpeg' });
 
       if (error) throw error;
 
-      const { data: { publicUrl } } = supabase.storage.from('inventory-images').getPublicUrl(fileName);
+      const { data: { publicUrl } } = supabase.storage.from(BUCKET_NAME).getPublicUrl(fileName);
       
       callback(publicUrl);
       toast({ title: "Synced to Storage" });
     } catch (e: any) {
-      toast({ variant: "destructive", title: "Error", description: "আপলোড ব্যর্থ হয়েছে।" });
+      console.error("Upload Error:", e);
+      toast({ variant: "destructive", title: "Error", description: e.message || "আপলোড ব্যর্থ হয়েছে।" });
     }
   };
 
