@@ -359,7 +359,10 @@ export default function AdminPage() {
         // Supabase Upload
         const { data, error } = await supabase.storage
           .from(BUCKET_NAME)
-          .upload(fileName, optimizedFile, { contentType: 'image/jpeg' });
+          .upload(fileName, optimizedFile, { 
+            contentType: 'image/jpeg',
+            upsert: false
+          });
 
         if (error) throw error;
 
@@ -391,7 +394,10 @@ export default function AdminPage() {
       
       const { data, error } = await supabase.storage
         .from(BUCKET_NAME)
-        .upload(fileName, optimizedFile, { contentType: 'image/jpeg' });
+        .upload(fileName, optimizedFile, { 
+          contentType: 'image/jpeg',
+          upsert: false
+        });
 
       if (error) throw error;
 
