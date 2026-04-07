@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -340,7 +341,11 @@ export default function AdminPage() {
   const [isUploadingBatch, setIsUploadingBatch] = useState<number[]>([]); 
   
   const handleMultipleUploads = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+    if (!files || !storage) {
+      toast({ variant: "destructive", title: "Storage Error", description: "Cloud storage is not initialized or network error." });
+      return;
+    }
+    
     const filesArray = Array.from(files);
     
     for (const file of filesArray) {
@@ -354,7 +359,10 @@ export default function AdminPage() {
       
       try {
         const optimizedFile = await compressImage(file);
-        const storageRef = ref(storage, `products/${Date.now()}-${file.name}`);
+        // Using a cleaner name without special characters to avoid Storage issues
+        const fileName = `product-${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`;
+        const storageRef = ref(storage, `products/${fileName}`);
+        
         const snapshot = await uploadBytes(storageRef, optimizedFile);
         const downloadUrl = await getDownloadURL(snapshot.ref);
         
@@ -364,10 +372,16 @@ export default function AdminPage() {
         }));
         toast({ title: "Asset Synced" });
       } catch (error: any) {
+        console.error("Storage Upload Error:", error);
+        let errorMsg = "ফায়ারবেস স্টোরেজ কানেক্ট হতে পারছে না। দয়া করে ফায়ারবেস কনসোল থেকে Storage চালু আছে কি না এবং Rules ঠিক আছে কি না চেক করুন।";
+        if (error.code === 'storage/retry-limit-exceeded') {
+          errorMsg = "আপলোড টাইম-আউট হয়েছে। আপনার ইন্টারনেট কানেকশন চেক করুন এবং পুনরায় চেষ্টা করুন।";
+        }
+        
         toast({ 
           variant: "destructive", 
           title: "Storage Error", 
-          description: error.message || "Failed to sync asset to Firebase." 
+          description: errorMsg
         });
       } finally {
         setIsUploadingBatch(prev => prev.filter(i => i !== nextIdx));
@@ -376,16 +390,18 @@ export default function AdminPage() {
   };
 
   const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
+    if (!storage) return;
     try {
       const optimizedFile = await compressImage(file);
-      const storageRef = ref(storage, `settings/${fieldId}-${Date.now()}-${file.name}`);
+      const fileName = `${fieldId}-${Date.now()}.jpg`;
+      const storageRef = ref(storage, `settings/${fileName}`);
       const snapshot = await uploadBytes(storageRef, optimizedFile);
       const downloadUrl = await getDownloadURL(snapshot.ref);
       
       callback(downloadUrl);
       toast({ title: "Synced to Storage" });
     } catch (e: any) {
-      toast({ variant: "destructive", title: "Error", description: e.message });
+      toast({ variant: "destructive", title: "Error", description: "আপলোড ব্যর্থ হয়েছে। দয়া করে স্টোরেজ পারমিশন চেক করুন।" });
     }
   };
 
@@ -745,7 +761,7 @@ export default function AdminPage() {
                               ) : isUploading ? (
                                 <div className="flex flex-col items-center justify-center h-full gap-1">
                                   <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                                  <span className="text-[6px] font-black uppercase text-primary tracking-widest">Sync...</span>
+                                  <span className="text-[6px] font-black uppercase text-primary tracking-widest">Syncing</span>
                                 </div>
                               ) : idx <= productForm.imageUrls.length ? (
                                 <label className="flex flex-col items-center justify-center h-full cursor-pointer hover:bg-primary/5 transition-colors">
