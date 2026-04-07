@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -238,24 +237,65 @@ export default function AdminPage() {
     }
   };
 
-  const handleProductDelete = (e: React.MouseEvent, productId: string) => {
+  /**
+   * Powerful Delete Function for Products.
+   * 1. Deletes images from Supabase Storage.
+   * 2. Deletes record from Firestore Database.
+   */
+  const handleProductDelete = async (e: React.MouseEvent, productId: string) => {
     e.stopPropagation();
     e.preventDefault();
     if (!productId) return;
     
-    if (window.confirm("আপনি কি নিশ্চিতভাবে এই প্রোডাক্টটি মুছে ফেলতে চান? এটি ইনভেন্টরি থেকে চিরতরে ডিলিট হয়ে যাবে।")) {
+    if (!window.confirm("আপনি কি নিশ্চিতভাবে এই প্রোডাক্টটি মুছে ফেলতে চান? এটি আর ফিরিয়ে আনা যাবে না।")) return;
+
+    // Identify the product to get its image URLs
+    const productToDelete = products?.find(p => p.id === productId);
+    
+    try {
+      // 1. Storage Clean up: Delete associated images from Supabase
+      if (productToDelete?.imageUrls && productToDelete.imageUrls.length > 0) {
+        const pathsToDelete = productToDelete.imageUrls
+          .map((url: string) => {
+            try {
+              // Extract filename from Supabase URL
+              const parts = url.split('/');
+              return parts[parts.length - 1];
+            } catch (e) { return null; }
+          })
+          .filter((p: string | null) => p !== null);
+
+        if (pathsToDelete.length > 0) {
+          const { error: storageError } = await supabase.storage
+            .from(BUCKET_NAME)
+            .remove(pathsToDelete);
+          
+          if (storageError) {
+            console.error("Supabase Storage Delete Error:", storageError);
+            toast({ 
+              variant: "destructive", 
+              title: "Storage Error", 
+              description: "সার্ভার থেকে ছবি মুছতে সমস্যা হয়েছে (RLS Policy চেক করুন)। তবে ডাটাবেজ থেকে মুছে ফেলার চেষ্টা করা হচ্ছে।" 
+            });
+          }
+        }
+      }
+
+      // 2. Database Clean up: Delete from Firestore
       const productDoc = doc(db, 'products', productId);
-      deleteDoc(productDoc)
-        .then(() => {
-          toast({ 
-            title: "প্রোডাক্ট মুছে ফেলা হয়েছে", 
-            description: "ইনভেন্টরি থেকে প্রোডাক্টটি সফলভাবে ডিলিট করা হয়েছে।" 
-          });
-        })
-        .catch((err) => {
-          console.error("Delete Error:", err);
-          toast({ variant: "destructive", title: "এরর", description: "ডিলিট করতে সমস্যা হয়েছে।" });
-        });
+      await deleteDoc(productDoc);
+      
+      toast({ 
+        title: "সফলভাবে মুছে ফেলা হয়েছে", 
+        description: "ইনভেন্টরি এবং স্টোরেজ থেকে প্রোডাক্টটি সফলভাবে ডিলিট করা হয়েছে।" 
+      });
+    } catch (err: any) {
+      console.error("Critical Deletion Error:", err);
+      toast({ 
+        variant: "destructive", 
+        title: "Database Error", 
+        description: `মুছে ফেলতে ব্যর্থ হয়েছে: ${err.message || "RLS Policy বা কানেকশন এরর"}` 
+      });
     }
   };
 
@@ -402,7 +442,6 @@ export default function AdminPage() {
     let discountPercentage = 0;
     if (originalPriceNum > priceNum) discountPercentage = Math.round(((originalPriceNum - priceNum) / originalPriceNum) * 100);
     
-    // Process tags: split by comma, trim, filter out empty strings
     const tagsArray = productForm.tags.split(',').map(t => t.trim()).filter(t => t !== '');
 
     const payload = { 
@@ -613,7 +652,6 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    {/* New Tags Input Field */}
                     <div className="space-y-2">
                       <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1 flex items-center gap-2">
                         <Tag className="w-3 h-3 text-primary" /> Product Tags (Comma Separated)
