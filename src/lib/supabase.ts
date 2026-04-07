@@ -1,13 +1,19 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-// Environment variables with fallbacks and basic validation
-// Added .trim() to prevent any hidden newline/space characters from causing JWS errors
+// Environment variables with strict cleaning
+// We use process.env directly to ensure NextJS picks them up correctly
 const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
 const supabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn("Supabase configuration missing! Check your .env file.");
+  if (typeof window !== 'undefined') {
+    console.error("CRITICAL: Supabase credentials are missing in the browser environment!");
+  }
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: false // Useful for admin-only upload tasks to avoid session conflicts
+  }
+});
