@@ -11,6 +11,7 @@ import {
   SheetTitle,
   SheetTrigger,
   SheetFooter,
+  SheetClose,
 } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -103,12 +104,14 @@ export default function CartDrawer() {
               </div>
               <Badge className="bg-muted text-muted-foreground border-border px-3 py-1 font-bold">{totalItems} {t('cart.items')}</Badge>
             </div>
-            <Link href="/checkout" className="block w-full">
-              <Button disabled={cart.length === 0} className="w-full bg-slate-900 dark:bg-primary text-white font-black h-16 rounded-[1.25rem] text-sm uppercase tracking-widest shadow-2xl transition-all flex items-center justify-center gap-3">
-                {t('cart.checkout')}
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
+            <SheetClose asChild>
+              <Link href="/checkout" className="block w-full">
+                <Button disabled={cart.length === 0} className="w-full bg-slate-900 dark:bg-primary text-white font-black h-16 rounded-[1.25rem] text-sm uppercase tracking-widest shadow-2xl transition-all flex items-center justify-center gap-3">
+                  {t('cart.checkout')}
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </SheetClose>
           </div>
         </SheetFooter>
       </SheetContent>
