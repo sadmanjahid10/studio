@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -123,14 +124,9 @@ export default function AdminPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(true);
-  const [courierLoading, setCourierLoading] = useState<string | null>(null);
   
   const [trustLoading, setTrustLoading] = useState<Record<string, boolean>>({});
   const [trustResults, setTrustResults] = useState<Record<string, any>>({});
-
-  const [manualPhone, setManualPhone] = useState('');
-  const [manualTrustData, setManualTrustData] = useState<any>(null);
-  const [isManualChecking, setIsManualChecking] = useState(false);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -152,9 +148,6 @@ export default function AdminPage() {
 
   const brandsRef = useMemoFirebase(() => collection(db, 'brands'), [db]);
   const { data: brands } = useCollection(brandsRef);
-
-  const popupRef = useMemoFirebase(() => doc(db, 'settings', 'popup'), [db]);
-  const { data: popupConfig } = useDoc(popupRef);
 
   const todayStr = new Date().toISOString().split('T')[0];
   const dailyStatsRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'daily', todayStr), [db, todayStr]);
@@ -225,15 +218,6 @@ export default function AdminPage() {
     setLoggedUser(null);
   };
 
-  const copyOrderToClipboard = (e: React.MouseEvent, order: any) => {
-    e.stopPropagation();
-    const itemsText = order.cartItems?.map((item: any) => `${item.name} x${item.quantity}`).join(', ');
-    const text = `Order ID: #${order.id.slice(0,8).toUpperCase()}\nCustomer: ${order.customerInfo?.name}\nPhone: ${order.customerInfo?.phone}\nAddress: ${order.customerInfo?.fullAddress || order.customerInfo?.address}\nItems: ${itemsText}\nTotal: ৳ ${order.total?.toLocaleString()}`.trim();
-    navigator.clipboard.writeText(text).then(() => {
-      toast({ title: "Details Copied", description: "Order info saved to clipboard." });
-    });
-  };
-
   const handleOrderDelete = (e: React.MouseEvent, orderId: string) => {
     e.stopPropagation();
     e.preventDefault();
@@ -259,7 +243,6 @@ export default function AdminPage() {
     e.preventDefault();
     if (!productId) return;
     
-    // Explicit Yes/No confirmation dialog
     if (window.confirm("আপনি কি নিশ্চিতভাবে এই প্রোডাক্টটি মুছে ফেলতে চান? এটি ইনভেন্টরি থেকে চিরতরে ডিলিট হয়ে যাবে।")) {
       const productDoc = doc(db, 'products', productId);
       deleteDoc(productDoc)
@@ -271,89 +254,8 @@ export default function AdminPage() {
         })
         .catch((err) => {
           console.error("Delete Error:", err);
-          toast({ variant: "destructive", title: "এরর", description: "ডিলিট করতে সমস্যা হয়েছে। দয়া করে ইন্টারনেট কানেকশন চেক করুন।" });
+          toast({ variant: "destructive", title: "এরর", description: "ডিলিট করতে সমস্যা হয়েছে।" });
         });
-    }
-  };
-
-  const handleCheckTrustScore = async (orderId: string, phone: string) => {
-    if (trustLoading[orderId]) return;
-    
-    setTrustLoading(prev => ({ ...prev, [orderId]: true }));
-    try {
-      const result = await getCustomerTrustScore(phone);
-      if (result.success) {
-        setTrustResults(prev => ({ ...prev, [orderId]: result.data }));
-        toast({ title: "Trust Check Complete", description: "Customer history retrieved." });
-      } else {
-        toast({ variant: "destructive", title: "Check Failed", description: result.message });
-      }
-    } catch (err) {
-      toast({ variant: "destructive", title: "Error", description: "Internal system error during trust check." });
-    } finally {
-      setTrustLoading(prev => ({ ...prev, [orderId]: false }));
-    }
-  };
-
-  const handleManualTrustCheck = async () => {
-    if (!manualPhone) {
-      toast({ variant: "destructive", title: "Error", description: "Please enter a phone number." });
-      return;
-    }
-    
-    setIsManualChecking(true);
-    setManualTrustData(null);
-    try {
-      const result = await getCustomerTrustScore(manualPhone);
-      if (result.success) {
-        setManualTrustData(result.data);
-        toast({ title: "Success", description: "History retrieved for " + manualPhone });
-      } else {
-        toast({ variant: "destructive", title: "Failed", description: result.message });
-      }
-    } catch (err) {
-      toast({ variant: "destructive", title: "System Error", description: "Could not connect to API." });
-    } finally {
-      setIsManualChecking(false);
-    }
-  };
-
-  const bookCourierOrder = async (order: any) => {
-    setCourierLoading(order.id);
-    try {
-      let cleanPhone = order.customerInfo.phone.replace(/\D/g, '');
-      if (cleanPhone.startsWith('880')) cleanPhone = cleanPhone.substring(3);
-      if (cleanPhone.length > 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.substring(0, 11);
-
-      if (cleanPhone.length !== 11) {
-        toast({ variant: "destructive", title: "Invalid Phone", description: `Phone is ${cleanPhone.length} digits. Must be 11.` });
-        setCourierLoading(null);
-        return;
-      }
-
-      const safeInvoice = order.id.replace(/-/g, '').substring(0, 8).toUpperCase() + Math.floor(1000 + Math.random() * 9000);
-      const cleanAddress = (order.customerInfo.fullAddress || order.customerInfo.address).replace(/[^\w\s,.-]/gi, '').substring(0, 200);
-
-      const courierData = {
-        invoice: safeInvoice,
-        recipient_name: order.customerInfo.name.substring(0, 50),
-        recipient_phone: cleanPhone,
-        recipient_address: cleanAddress,
-        cod_amount: Math.round(order.total),
-        note: (order.customerInfo.note || "Order from Dhaka Windows").substring(0, 100)
-      };
-
-      const result = await createSteadfastOrder(courierData);
-      if (result.success) {
-        toast({ title: "Courier Booked", description: "Sent to Steadfast successfully." });
-        updateDocumentNonBlocking(doc(db, 'orders', order.id), { status: 'processing', courierStatus: 'booked', bookedAt: new Date().toISOString() });
-      } else {
-        toast({ variant: "destructive", title: "Courier Error", description: result.message });
-      }
-    } catch (error: any) {
-      toast({ variant: "destructive", title: "System Error", description: error.message || "Failed to connect." });
-    } finally {
-      setCourierLoading(null);
     }
   };
 
@@ -398,35 +300,11 @@ export default function AdminPage() {
         toast({ 
           variant: "destructive", 
           title: "Storage Error", 
-          description: error.message || "সুপাবেস স্টোরেজ কানেক্ট হতে পারছে না। বাকেটটির নাম বা পলিসি চেক করুন।"
+          description: error.message || "সুপাবেস স্টোরেজ কানেক্ট হতে পারছে না।"
         });
       } finally {
         setIsUploadingBatch(prev => prev.filter(i => i !== nextIdx));
       }
-    }
-  };
-
-  const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
-    try {
-      const optimizedFile = await compressImage(file);
-      const fileName = `${fieldId}-${Date.now()}.jpg`;
-      
-      const { data, error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(fileName, optimizedFile, { 
-          contentType: 'image/jpeg',
-          upsert: false
-        });
-
-      if (error) throw error;
-
-      const { data: { publicUrl } } = supabase.storage.from(BUCKET_NAME).getPublicUrl(fileName);
-      
-      callback(publicUrl);
-      toast({ title: "Synced to Storage (Compressed)" });
-    } catch (e: any) {
-      console.error("Upload Error:", e);
-      toast({ variant: "destructive", title: "Error", description: e.message || "আপলোড ব্যর্থ হয়েছে।" });
     }
   };
 
@@ -462,13 +340,6 @@ export default function AdminPage() {
         };
       };
     });
-  };
-
-  const [designForm, setDesignForm] = useState<any>(null);
-  useEffect(() => { if (settings) setDesignForm(settings); }, [settings]);
-  const saveSettings = () => {
-    setDocumentNonBlocking(doc(db, 'settings', 'general'), designForm || {}, { merge: true });
-    toast({ title: "System Synced" });
   };
 
   const [productForm, setProductForm] = useState({ 
@@ -568,15 +439,6 @@ export default function AdminPage() {
         textareaRef.current.setSelectionRange(start + replacement.length, start + replacement.length);
       }
     }, 0);
-  };
-
-  const [landingForm, setLandingForm] = useState({ id: '', title: '', slug: '', description: '', bannerUrl: '', category: 'All', isActive: true });
-  const publishLanding = () => {
-    if (!landingForm.title || !landingForm.slug) { toast({ variant: "destructive", title: "Error", description: "Missing Fields." }); return; }
-    const lid = landingForm.id || crypto.randomUUID();
-    setDocumentNonBlocking(doc(db, 'landing-pages', lid), { ...landingForm, id: lid, createdAt: new Date().toISOString() }, { merge: true });
-    toast({ title: "Campaign Deployed" });
-    setLandingForm({ id: '', title: '', slug: '', description: '', bannerUrl: '', category: 'All', isActive: true });
   };
 
   const toggleOrder = (orderId: string) => {
@@ -688,47 +550,6 @@ export default function AdminPage() {
                 <Card className="rounded-[2.5rem] border-none shadow-xl bg-white dark:bg-slate-900 p-6 relative overflow-hidden group"><div className="absolute -right-4 -top-4 w-20 h-20 bg-purple-500/10 rounded-full blur-2xl"></div><h3 className="text-[9px] font-black uppercase text-purple-600 mb-2 tracking-widest flex items-center gap-2"><CalendarDays className="w-3 h-3" /> Month Sales</h3><p className="text-2xl font-black tracking-tighter text-slate-900 dark:text-white">৳ {stats.monthlyRevenue.toLocaleString()}</p><p className="text-[8px] font-bold text-muted-foreground uppercase mt-1">Target Tracker</p></Card>
               </div>
               <Card className="rounded-[3rem] border-none shadow-xl bg-slate-950 p-10 flex flex-col items-center justify-center text-center space-y-4"><div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center text-primary"><Coins className="w-8 h-8" /></div><div><h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-1">Lifetime Portfolio</h3><p className="text-4xl font-black text-white tracking-tighter">৳ {stats.totalRevenue.toLocaleString()}</p></div><div className="h-px w-20 bg-white/10"></div><div className="grid grid-cols-2 gap-10 w-full pt-4"><div className="text-center"><p className="text-[8px] font-black uppercase text-white/30 tracking-widest mb-1">SKU Count</p><p className="text-xl font-black text-white">{products?.length || 0}</p></div><div className="text-center"><p className="text-[8px] font-black uppercase text-white/30 tracking-widest mb-1">Total Sales</p><p className="text-xl font-black text-white">{orders?.length || 0}</p></div></div></Card>
-            </div>
-          )}
-
-          {activeTab === 'categories' && (
-            <div className="space-y-6">
-              <Card className="rounded-[2.5rem] border-none shadow-lg bg-white dark:bg-slate-900 p-8">
-                <h3 className="text-sm font-black uppercase tracking-widest mb-6 flex items-center gap-3 text-slate-900 dark:text-white"><PlusCircle className="w-5 h-5 text-primary" /> Create Segment</h3>
-                <div className="flex gap-3">
-                  <Input id="new-cat-name" className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Category Title" />
-                  <Button onClick={() => {
-                    const input = document.getElementById('new-cat-name') as HTMLInputElement;
-                    if (!input.value) return;
-                    const cid = crypto.randomUUID();
-                    setDocumentNonBlocking(doc(db, 'categories', cid), { id: cid, name: input.value, order: (categories?.length || 0) + 1 }, { merge: true });
-                    input.value = '';
-                    toast({ title: "Segment Created" });
-                  }} className="h-14 rounded-2xl px-8 bg-primary font-black uppercase text-[10px] text-white">Add</Button>
-                </div>
-              </Card>
-              <div className="grid grid-cols-1 gap-3">
-                {categories?.map(cat => (
-                  <Card key={cat.id} className="p-5 border-none rounded-2xl flex items-center justify-between bg-white dark:bg-slate-900 shadow-sm">
-                    <h5 className="font-black text-xs uppercase tracking-tight text-slate-900 dark:text-white">{cat.name}</h5>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (window.confirm("Delete segment?")) {
-                          deleteDoc(doc(db, 'categories', cat.id))
-                            .then(() => toast({ title: "Category Removed" }))
-                            .catch(() => toast({ variant: "destructive", title: "Error", description: "Failed to delete category." }));
-                        }
-                      }} 
-                      className="h-10 w-10 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </Card>
-                ))}
-              </div>
             </div>
           )}
 
@@ -879,13 +700,16 @@ export default function AdminPage() {
                   <Card key={p.id} className="rounded-[2.5rem] overflow-hidden border-none bg-white dark:bg-slate-900 shadow-xl group relative">
                     <div className="aspect-square relative bg-slate-100 dark:bg-slate-800">
                       <img src={p.imageUrls?.[0]} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                      <div className="absolute top-3 right-3 flex flex-col gap-2">
-                        <button onClick={() => startEditProduct(p)} className="rounded-xl h-9 w-9 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-xl text-primary flex items-center justify-center">
+                      <div className="absolute top-3 right-3 flex flex-col gap-2 z-50 pointer-events-auto">
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); startEditProduct(p); }} 
+                          className="rounded-xl h-9 w-9 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-xl text-primary flex items-center justify-center cursor-pointer hover:bg-primary hover:text-white transition-all"
+                        >
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button 
                           onClick={(e) => handleProductDelete(e, p.id)} 
-                          className="rounded-xl h-9 w-9 bg-red-500/90 backdrop-blur-md shadow-xl text-white flex items-center justify-center"
+                          className="rounded-xl h-9 w-9 bg-red-500/90 backdrop-blur-md shadow-xl text-white flex items-center justify-center cursor-pointer hover:bg-red-600 transition-all"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -914,8 +738,6 @@ export default function AdminPage() {
               <div className="space-y-3">
                 {orders?.map(order => {
                   const isExpanded = expandedOrderId === order.id;
-                  const trustData = trustResults[order.id];
-                  const isLoadingTrust = trustLoading[order.id];
 
                   return (
                     <Card 
@@ -938,7 +760,7 @@ export default function AdminPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge className={cn("text-[7px] font-black uppercase h-5 px-2 border-none rounded-full", order.status === 'pending' ? "bg-red-500/10 text-red-600" : "bg-emerald-500/10 text-emerald-600")}>{order.status}</Badge>
-                          <button className="h-8 w-8 rounded-lg text-slate-400 hover:text-red-500" onClick={(e) => handleOrderDelete(e, order.id)}><Trash2 className="w-4 h-4" /></button>
+                          <button className="h-8 w-8 rounded-lg text-slate-400 hover:text-red-500 transition-colors z-50" onClick={(e) => handleOrderDelete(e, order.id)}><Trash2 className="w-4 h-4" /></button>
                           {isExpanded ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
                         </div>
                       </div>
@@ -946,10 +768,7 @@ export default function AdminPage() {
                         <div className="px-5 pb-6 pt-2 space-y-6 animate-in slide-in-from-top-2 duration-300" onClick={(e) => e.stopPropagation()}>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
                             <div className="space-y-4">
-                              <div className="flex items-center justify-between">
-                                <p className="text-[10px] font-black text-muted-foreground uppercase">Phone: {order.customerInfo?.phone}</p>
-                                <Button size="sm" onClick={() => handleCheckTrustScore(order.id, order.customerInfo?.phone)} className="h-8 bg-emerald-500 text-white text-[8px] uppercase">Check Trust</Button>
-                              </div>
+                              <p className="text-[10px] font-black text-muted-foreground uppercase">Phone: {order.customerInfo?.phone}</p>
                               <p className="text-[10px] font-black text-muted-foreground uppercase leading-relaxed">Address: {order.customerInfo?.fullAddress || order.customerInfo?.address}</p>
                             </div>
                             <div className="space-y-2">
@@ -967,8 +786,6 @@ export default function AdminPage() {
               </div>
             </div>
           )}
-
-          {/* ... other modules ... */}
         </div>
       </div>
     </div>
