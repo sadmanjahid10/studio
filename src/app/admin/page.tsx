@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -104,7 +103,6 @@ const ALL_MODULES = [
   { id: 'design', name: 'Identity', icon: <Settings2 className="w-4 h-4" /> },
   { id: 'banners', name: 'Banners', icon: <Layout className="w-4 h-4" /> },
   { id: 'popup', name: 'Popup Ads', icon: <Megaphone className="w-4 h-4" /> },
-  { id: 'landing', name: 'Campaigns', icon: <MousePointer2 className="w-4 h-4" /> },
   { id: 'landing', name: 'Campaigns', icon: <MousePointer2 className="w-4 h-4" /> },
   { id: 'brands', name: 'Brands', icon: <Tag className="w-4 h-4" /> },
   { id: 'payments', name: 'Payments', icon: <CreditCard className="w-4 h-4" /> },
