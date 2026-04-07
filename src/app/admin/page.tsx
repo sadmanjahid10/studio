@@ -371,7 +371,7 @@ export default function AdminPage() {
           ...prev, 
           imageUrls: [...prev.imageUrls, publicUrl]
         }));
-        toast({ title: "Asset Synced" });
+        toast({ title: "Asset Synced (Compressed)" });
       } catch (error: any) {
         console.error("Supabase Storage Error:", error);
         toast({ 
@@ -402,13 +402,17 @@ export default function AdminPage() {
       const { data: { publicUrl } } = supabase.storage.from(BUCKET_NAME).getPublicUrl(fileName);
       
       callback(publicUrl);
-      toast({ title: "Synced to Storage" });
+      toast({ title: "Synced to Storage (Compressed)" });
     } catch (e: any) {
       console.error("Upload Error:", e);
       toast({ variant: "destructive", title: "Error", description: e.message || "আপলোড ব্যর্থ হয়েছে।" });
     }
   };
 
+  /**
+   * Compresses an image file before upload.
+   * Reduces resolution to max 1200px width and quality to 70%.
+   */
   const compressImage = (file: File): Promise<Blob> => {
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -419,12 +423,28 @@ export default function AdminPage() {
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const MAX_WIDTH = 1200;
-          let width = img.width, height = img.height;
-          if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
-          canvas.width = width; canvas.height = height;
+          let width = img.width;
+          let height = img.height;
+
+          // Only downscale if image is larger than MAX_WIDTH
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
           const ctx = canvas.getContext('2d');
-          ctx?.drawImage(img, 0, 0, width, height);
-          canvas.toBlob((blob) => resolve(blob as Blob), 'image/jpeg', 0.8);
+          
+          if (ctx) {
+            // Apply high quality drawing
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, width, height);
+          }
+
+          // Convert to JPEG with 0.7 quality (70% compression)
+          canvas.toBlob((blob) => resolve(blob as Blob), 'image/jpeg', 0.7);
         };
       };
     });
@@ -1125,7 +1145,7 @@ export default function AdminPage() {
                               {courierLoading === order.id ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />
                               ) : order.courierStatus === 'booked' ? (
-                                <><CheckCircle2 className="w-4 h-4 mr-2" /> Booked</>
+                                <><><CheckCircle2 className="w-4 h-4 mr-2" /> Booked</></>
                               ) : (
                                 <><Truck className="w-4 h-4 mr-2" /> Book Courier</>
                               )}
