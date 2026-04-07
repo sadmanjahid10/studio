@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -35,6 +36,61 @@ import { cn } from '@/lib/utils';
 
 interface ProductDetailsClientProps {
   id: string;
+}
+
+/**
+ * Helper component to render formatted text.
+ * Supports: 
+ * - **bold**
+ * - - Bullet points
+ * - \n line breaks
+ */
+function FormattedDescription({ text }: { text: string }) {
+  if (!text) return null;
+
+  // Split by double stars for bolding
+  const parts = text.split(/(\*\*.*?\*\*)/g);
+
+  return (
+    <div className="space-y-1">
+      {text.split('\n').map((line, i) => {
+        // Handle Bullet Points
+        const isBullet = line.trim().startsWith('- ');
+        const cleanLine = isBullet ? line.trim().substring(2) : line;
+
+        // Parse bold within the line
+        const boldParts = cleanLine.split(/(\*\*.*?\*\*)/g);
+
+        const content = boldParts.map((part, index) => {
+          if (part.startsWith('**') && part.endsWith('**')) {
+            return (
+              <span key={index} className="font-black text-foreground underline decoration-primary/30">
+                {part.slice(2, -2)}
+              </span>
+            );
+          Part}
+          return part;
+        });
+
+        if (isBullet) {
+          return (
+            <div key={i} className="flex gap-2 items-start py-0.5">
+              <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0 shadow-sm" />
+              <p className="flex-1 text-muted-foreground text-xs md:text-sm font-medium leading-relaxed">
+                {content}
+              </p>
+            </div>
+          );
+        }
+
+        return (
+          <p key={i} className="text-muted-foreground text-xs md:text-sm font-medium leading-relaxed min-h-[1.2em]">
+            {content}
+          </p>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function ProductDetailsClient({ id }: ProductDetailsClientProps) {
@@ -154,7 +210,7 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
             <button className="w-8 h-8 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all">
               <Share2 className="w-3.5 h-3.5" />
             </button>
-            <button className="w-8 h-8 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-all">
+            <button className="w-8 h-8 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-red-50 hover:bg-red-50 transition-all">
               <Heart className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -278,13 +334,13 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <h4 className="text-[9px] font-black uppercase tracking-widest text-primary">{isBN ? 'পণ্যের বিবরণ' : 'Description'}</h4>
-                <div className="relative">
-                  <div className="absolute -left-3 top-0 bottom-0 w-0.5 bg-primary/20 rounded-full"></div>
-                  <p className="text-muted-foreground text-xs md:text-sm font-medium leading-relaxed pl-3 italic">
-                    {product.description}
-                  </p>
+              <div className="space-y-3">
+                <h4 className="text-[9px] font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                  <div className="w-1 h-3 bg-primary rounded-full" />
+                  {isBN ? 'পণ্যের বিবরণ' : 'Description'}
+                </h4>
+                <div className="bg-muted/5 rounded-[2rem] border border-border/50 p-6 shadow-inner">
+                  <FormattedDescription text={product.description} />
                 </div>
               </div>
 

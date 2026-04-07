@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Package, 
   ShoppingBag, 
@@ -53,7 +53,9 @@ import {
   Search,
   Activity,
   X,
-  Plus
+  Plus,
+  Bold,
+  List as ListIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -111,6 +113,7 @@ export default function AdminPage() {
   const db = useFirestore();
   const auth = useAuth();
   const { toast } = useToast();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [loggedUser, setLoggedUser] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<ModuleId>('analytics');
@@ -510,6 +513,31 @@ export default function AdminPage() {
     toast({ title: isEditing ? "Updated" : "Deployed" }); resetProductForm();
   };
 
+  // Helper to insert markdown tags in textarea
+  const insertTag = (tag: 'bold' | 'list' | 'br') => {
+    if (!textareaRef.current) return;
+    const start = textareaRef.current.selectionStart;
+    const end = textareaRef.current.selectionEnd;
+    const text = productForm.description;
+    const selectedText = text.substring(start, end);
+    
+    let replacement = '';
+    if (tag === 'bold') replacement = `**${selectedText || 'Bold Text'}**`;
+    else if (tag === 'list') replacement = `\n- ${selectedText || 'List Item'}`;
+    else if (tag === 'br') replacement = `\n`;
+
+    const newText = text.substring(0, start) + replacement + text.substring(end);
+    setProductForm({ ...productForm, description: newText });
+    
+    // Focus back and set selection
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.setSelectionRange(start + replacement.length, start + replacement.length);
+      }
+    }, 0);
+  };
+
   const [landingForm, setLandingForm] = useState({ id: '', title: '', slug: '', description: '', bannerUrl: '', category: 'All', isActive: true });
   const publishLanding = () => {
     if (!landingForm.title || !landingForm.slug) { toast({ variant: "destructive", title: "Error", description: "Missing Fields." }); return; }
@@ -809,9 +837,49 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    <div className="space-y-2 pt-4">
-                      <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Core Intel (Description)</Label>
-                      <Textarea value={productForm.description} onChange={(e) => setProductForm({...productForm, description: e.target.value})} className="min-h-[140px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none text-xs leading-relaxed" placeholder="Technical specifications..." />
+                    <div className="space-y-3 pt-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Core Intel (Description)</Label>
+                        <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-lg" 
+                            onClick={() => insertTag('bold')}
+                            title="Bold Text"
+                          >
+                            <Bold className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-lg" 
+                            onClick={() => insertTag('list')}
+                            title="Add List Item"
+                          >
+                            <ListIcon className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-lg" 
+                            onClick={() => insertTag('br')}
+                            title="New Line"
+                          >
+                            <Type className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                      <Textarea 
+                        ref={textareaRef}
+                        value={productForm.description} 
+                        onChange={(e) => setProductForm({...productForm, description: e.target.value})} 
+                        className="min-h-[180px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none text-xs leading-relaxed focus:ring-2 focus:ring-primary/10" 
+                        placeholder="Technical specifications... Use buttons above for styling." 
+                      />
+                      <p className="text-[8px] font-bold text-muted-foreground uppercase px-4 italic">
+                        Tip: Wrap text in ** ** for bold (e.g. **Power Output**).
+                      </p>
                     </div>
                     <div className="grid grid-cols-1 gap-4">
                       <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl">
