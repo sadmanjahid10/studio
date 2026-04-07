@@ -357,13 +357,13 @@ export default function AdminPage() {
         
         // Supabase Upload
         const { data, error } = await supabase.storage
-          .from('images')
+          .from('inventory-images')
           .upload(fileName, optimizedFile, { contentType: 'image/jpeg' });
 
         if (error) throw error;
 
         // Get Public URL
-        const { data: { publicUrl } } = supabase.storage.from('images').getPublicUrl(fileName);
+        const { data: { publicUrl } } = supabase.storage.from('inventory-images').getPublicUrl(fileName);
         
         setProductForm(prev => ({
           ...prev, 
@@ -375,7 +375,7 @@ export default function AdminPage() {
         toast({ 
           variant: "destructive", 
           title: "Storage Error", 
-          description: "সুপাবেস স্টোরেজ কানেক্ট হতে পারছে না। দয়া করে 'images' বাকেট তৈরি করেছেন কি না চেক করুন।"
+          description: "সুপাবেস স্টোরেজ কানেক্ট হতে পারছে না। বাকেটটির নাম সঠিকভাবে চেক করুন।"
         });
       } finally {
         setIsUploadingBatch(prev => prev.filter(i => i !== nextIdx));
@@ -389,12 +389,12 @@ export default function AdminPage() {
       const fileName = `${fieldId}-${Date.now()}.jpg`;
       
       const { data, error } = await supabase.storage
-        .from('images')
+        .from('inventory-images')
         .upload(fileName, optimizedFile, { contentType: 'image/jpeg' });
 
       if (error) throw error;
 
-      const { data: { publicUrl } } = supabase.storage.from('images').getPublicUrl(fileName);
+      const { data: { publicUrl } } = supabase.storage.from('inventory-images').getPublicUrl(fileName);
       
       callback(publicUrl);
       toast({ title: "Synced to Storage" });
