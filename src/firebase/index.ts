@@ -1,4 +1,3 @@
-
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
@@ -8,7 +7,8 @@ import {
   getFirestore, 
   initializeFirestore, 
   enableMultiTabIndexedDbPersistence
-} from 'firebase/firestore'
+} from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
@@ -68,7 +68,8 @@ export function getSdks(firebaseApp: FirebaseApp) {
   return {
     firebaseApp,
     auth: getAuth(firebaseApp),
-    firestore
+    firestore,
+    storage: getStorage(firebaseApp)
   };
 }
 

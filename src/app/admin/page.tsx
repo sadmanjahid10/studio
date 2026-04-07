@@ -78,10 +78,12 @@ import {
   setDocumentNonBlocking,
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking,
-  useAuth
+  useAuth,
+  useStorage
 } from '@/firebase';
 import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 import { collection, doc, query, orderBy, deleteDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction } from '@/app/actions/auth';
 import { createSteadfastOrder } from '@/app/actions/courier';
 import { getCustomerTrustScore } from '@/app/actions/trust';
@@ -108,6 +110,7 @@ const ALL_MODULES = [
 export default function AdminPage() {
   const db = useFirestore();
   const auth = useAuth();
+  const storage = useStorage();
   const { toast } = useToast();
 
   const [loggedUser, setLoggedUser] = useState<any>(null);
@@ -333,14 +336,13 @@ export default function AdminPage() {
     }
   };
 
-  // IMAGE HANDLING SYSTEM
-  const [isUploadingBatch, setIsUploadingBatch] = useState<number[]>([]); // Tracks indices of uploading slots
+  // IMAGE HANDLING SYSTEM (FIREBASE STORAGE)
+  const [isUploadingBatch, setIsUploadingBatch] = useState<number[]>([]); 
   
   const handleMultipleUploads = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const filesArray = Array.from(files);
     
-    // Process images one by one
     for (const file of filesArray) {
       if (productForm.imageUrls.length >= 5) {
         toast({ variant: "destructive", title: "Limit Reached", description: "Max 5 assets allowed." });
@@ -352,32 +354,20 @@ export default function AdminPage() {
       
       try {
         const optimizedFile = await compressImage(file);
-        const formData = new FormData();
-        formData.append('image', optimizedFile);
+        const storageRef = ref(storage, `products/${Date.now()}-${file.name}`);
+        const snapshot = await uploadBytes(storageRef, optimizedFile);
+        const downloadUrl = await getDownloadURL(snapshot.ref);
         
-        const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-        if (!IMGBB_KEY) throw new Error("Missing API Key in .env");
-
-        const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, { 
-          method: 'POST', 
-          body: formData 
-        });
-        
-        const result = await response.json();
-        
-        if (result.success && result.data?.url) {
-          setProductForm(prev => ({
-            ...prev, 
-            imageUrls: [...prev.imageUrls, result.data.url]
-          }));
-        } else {
-          throw new Error(result.error?.message || "Upload Failed");
-        }
+        setProductForm(prev => ({
+          ...prev, 
+          imageUrls: [...prev.imageUrls, downloadUrl]
+        }));
+        toast({ title: "Asset Synced" });
       } catch (error: any) {
         toast({ 
           variant: "destructive", 
-          title: "Sync Error", 
-          description: error.message || "Failed to sync asset." 
+          title: "Storage Error", 
+          description: error.message || "Failed to sync asset to Firebase." 
         });
       } finally {
         setIsUploadingBatch(prev => prev.filter(i => i !== nextIdx));
@@ -388,27 +378,12 @@ export default function AdminPage() {
   const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
     try {
       const optimizedFile = await compressImage(file);
-      const formData = new FormData();
-      formData.append('image', optimizedFile);
+      const storageRef = ref(storage, `settings/${fieldId}-${Date.now()}-${file.name}`);
+      const snapshot = await uploadBytes(storageRef, optimizedFile);
+      const downloadUrl = await getDownloadURL(snapshot.ref);
       
-      const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-      if (!IMGBB_KEY) {
-        toast({ variant: "destructive", title: "API Key Missing", description: "Check .env file." });
-        return;
-      }
-
-      const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, { 
-        method: 'POST', 
-        body: formData 
-      });
-      
-      const result = await response.json();
-      if (result.success && result.data?.url) {
-        callback(result.data.url);
-        toast({ title: "Synced" });
-      } else {
-        toast({ variant: "destructive", title: "Upload Failed", description: result.error?.message });
-      }
+      callback(downloadUrl);
+      toast({ title: "Synced to Storage" });
     } catch (e: any) {
       toast({ variant: "destructive", title: "Error", description: e.message });
     }
