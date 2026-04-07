@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -342,8 +343,8 @@ export default function AdminPage() {
     
     // Process images one by one
     for (const file of filesArray) {
-      if (productForm.imageUrls.length >= 8) {
-        toast({ variant: "destructive", title: "Limit Reached", description: "Max 8 assets allowed." });
+      if (productForm.imageUrls.length >= 5) {
+        toast({ variant: "destructive", title: "Limit Reached", description: "Max 5 assets allowed." });
         break;
       }
 
@@ -722,7 +723,93 @@ export default function AdminPage() {
                         <Input value={productForm.subCategory} onChange={(e) => setProductForm({...productForm, subCategory: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="e.g. Wireless" />
                       </div>
                     </div>
-                    <div className="space-y-2">
+
+                    {/* NEW STRUCTURED ASSET GALLERY SLOTS - UPDATED TO 5 MAX */}
+                    <div className="pt-6 space-y-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-2">
+                          Asset Gallery ({productForm.imageUrls.length}/5) <span className="text-red-500">*</span>
+                        </Label>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                        {[...Array(5)].map((_, idx) => {
+                          const imageUrl = productForm.imageUrls[idx];
+                          const isUploading = isUploadingBatch.includes(idx);
+
+                          return (
+                            <div key={idx} className={cn(
+                              "relative aspect-square rounded-2xl overflow-hidden border-2 transition-all group",
+                              imageUrl ? "border-slate-200 dark:border-slate-800 shadow-sm" : 
+                              isUploading ? "border-primary border-dashed bg-primary/5 animate-pulse" :
+                              "border-slate-100 dark:border-slate-900 border-dashed bg-slate-50/50 dark:bg-slate-900/50"
+                            )}>
+                              {imageUrl ? (
+                                <>
+                                  <img src={imageUrl} className="w-full h-full object-cover" alt={`Slot ${idx}`} />
+                                  <button 
+                                    onClick={() => setProductForm({ ...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx) })}
+                                    className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 active:scale-90 transition-all z-20"
+                                  >
+                                    <X className="w-3.5 h-3.5 stroke-[3]" />
+                                  </button>
+                                  {idx === 0 && (
+                                    <div className="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-md py-1 text-center">
+                                      <span className="text-[7px] font-black text-white uppercase tracking-widest">কভার</span>
+                                    </div>
+                                  )}
+                                </>
+                              ) : isUploading ? (
+                                <div className="flex flex-col items-center justify-center h-full gap-1">
+                                  <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                                  <span className="text-[6px] font-black uppercase text-primary tracking-widest">Sync...</span>
+                                </div>
+                              ) : idx <= productForm.imageUrls.length ? (
+                                <label className="flex flex-col items-center justify-center h-full cursor-pointer hover:bg-primary/5 transition-colors">
+                                  <input type="file" className="hidden" accept="image/*" multiple onChange={(e) => handleMultipleUploads(e.target.files)} />
+                                  <Plus className="w-5 h-5 text-slate-400 group-hover:text-primary transition-colors" />
+                                </label>
+                              ) : (
+                                <div className="flex items-center justify-center h-full opacity-20">
+                                  <ImageIcon className="w-5 h-5 text-slate-400" />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                        <Label className="text-[8px] font-black uppercase tracking-widest opacity-40 ml-1">Direct Link Sync</Label>
+                        <div className="flex gap-2">
+                          <div className="relative flex-1">
+                            <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+                            <Input 
+                              id="manual-url-input"
+                              className="h-10 pl-9 rounded-xl bg-slate-50 dark:bg-slate-800 border-none text-[10px] font-bold" 
+                              placeholder="Paste image URL..." 
+                            />
+                          </div>
+                          <Button 
+                            onClick={() => {
+                              const input = document.getElementById('manual-url-input') as HTMLInputElement;
+                              if (input && input.value && productForm.imageUrls.length < 5) {
+                                setProductForm(prev => ({ ...prev, imageUrls: [...prev.imageUrls, input.value.trim()] }));
+                                input.value = '';
+                                toast({ title: "Linked" });
+                              } else if (productForm.imageUrls.length >= 5) {
+                                toast({ variant: "destructive", title: "Limit Reached", description: "Max 5 images allowed." });
+                              }
+                            }}
+                            className="h-10 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-black uppercase text-[8px] px-4"
+                          >
+                            Link
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-4">
                       <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">Core Intel (Description)</Label>
                       <Textarea value={productForm.description} onChange={(e) => setProductForm({...productForm, description: e.target.value})} className="min-h-[140px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none text-xs leading-relaxed" placeholder="Technical specifications..." />
                     </div>
@@ -737,92 +824,6 @@ export default function AdminPage() {
                       </div>
                     </div>
                     
-                    {/* NEW STRUCTURED ASSET GALLERY SLOTS */}
-                    <div className="pt-6 space-y-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-2">
-                          Asset Gallery ({productForm.imageUrls.length}/8) <span className="text-red-500">*</span>
-                        </Label>
-                      </div>
-                      
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        {/* Render existing images or uploading placeholders */}
-                        {[...Array(8)].map((_, idx) => {
-                          const imageUrl = productForm.imageUrls[idx];
-                          const isUploading = isUploadingBatch.includes(idx);
-
-                          return (
-                            <div key={idx} className={cn(
-                              "relative aspect-square rounded-[1.5rem] overflow-hidden border-2 transition-all group",
-                              imageUrl ? "border-slate-200 dark:border-slate-800 shadow-sm" : 
-                              isUploading ? "border-primary border-dashed bg-primary/5 animate-pulse" :
-                              "border-slate-100 dark:border-slate-900 border-dashed bg-slate-50/50 dark:bg-slate-900/50"
-                            )}>
-                              {imageUrl ? (
-                                <>
-                                  <img src={imageUrl} className="w-full h-full object-cover" alt={`Slot ${idx}`} />
-                                  <button 
-                                    onClick={() => setProductForm({ ...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx) })}
-                                    className="absolute top-2 right-2 w-7 h-7 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 active:scale-90 transition-all z-20"
-                                  >
-                                    <X className="w-4 h-4 stroke-[3]" />
-                                  </button>
-                                  {idx === 0 && (
-                                    <div className="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-md py-1.5 text-center">
-                                      <span className="text-[8px] font-black text-white uppercase tracking-widest">কভার ইমেজ</span>
-                                    </div>
-                                  )}
-                                </>
-                              ) : isUploading ? (
-                                <div className="flex flex-col items-center justify-center h-full gap-2">
-                                  <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                                  <span className="text-[8px] font-black uppercase text-primary tracking-widest">Syncing...</span>
-                                </div>
-                              ) : idx === productForm.imageUrls.length ? (
-                                <label className="flex flex-col items-center justify-center h-full cursor-pointer hover:bg-primary/5 transition-colors">
-                                  <input type="file" className="hidden" accept="image/*" multiple onChange={(e) => handleMultipleUploads(e.target.files)} />
-                                  <Plus className="w-6 h-6 text-slate-400 group-hover:text-primary transition-colors" />
-                                  <span className="text-[8px] font-black uppercase text-slate-400 mt-1">Add Image</span>
-                                </label>
-                              ) : (
-                                <div className="flex items-center justify-center h-full opacity-20">
-                                  <ImageIcon className="w-6 h-6 text-slate-400" />
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Manual Link Input */}
-                      <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                        <Label className="text-[8px] font-black uppercase tracking-widest opacity-40 ml-1">Direct Link Sync</Label>
-                        <div className="flex gap-3">
-                          <div className="relative flex-1">
-                            <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                            <Input 
-                              id="manual-url-input"
-                              className="h-12 pl-10 rounded-xl bg-slate-50 dark:bg-slate-800 border-none text-[10px] font-bold" 
-                              placeholder="Paste image URL..." 
-                            />
-                          </div>
-                          <Button 
-                            onClick={() => {
-                              const input = document.getElementById('manual-url-input') as HTMLInputElement;
-                              if (input && input.value && productForm.imageUrls.length < 8) {
-                                setProductForm(prev => ({ ...prev, imageUrls: [...prev.imageUrls, input.value.trim()] }));
-                                input.value = '';
-                                toast({ title: "Linked" });
-                              }
-                            }}
-                            className="h-12 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-black uppercase text-[9px] px-6"
-                          >
-                            Add Link
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-
                     <Button onClick={publishProduct} className="w-full h-16 bg-primary font-black uppercase text-sm rounded-[1.5rem] shadow-2xl shadow-primary/30 mt-4 active:scale-95 transition-all text-white">
                       {isEditing ? 'Sync Changes to Cloud' : 'Deploy to Inventory'}
                     </Button>
