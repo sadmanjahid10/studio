@@ -54,6 +54,10 @@
           "description": "The current stock status of the product.",
           "enum": ["In Stock", "Out of Stock"]
         },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the product is currently visible to customers."
+        },
         "applyDeliveryCharge": {
           "type": "boolean",
           "description": "Whether to apply the default delivery charge for this product."

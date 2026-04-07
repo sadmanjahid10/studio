@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -54,7 +55,9 @@ import {
   X,
   Plus,
   Bold,
-  List as ListIcon
+  List as ListIcon,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -239,8 +242,6 @@ export default function AdminPage() {
 
   /**
    * Powerful Delete Function for Products.
-   * 1. Deletes images from Supabase Storage.
-   * 2. Deletes record from Firestore Database.
    */
   const handleProductDelete = async (e: React.MouseEvent, productId: string) => {
     e.stopPropagation();
@@ -249,16 +250,13 @@ export default function AdminPage() {
     
     if (!window.confirm("আপনি কি নিশ্চিতভাবে এই প্রোডাক্টটি মুছে ফেলতে চান? এটি আর ফিরিয়ে আনা যাবে না।")) return;
 
-    // Identify the product to get its image URLs
     const productToDelete = products?.find(p => p.id === productId);
     
     try {
-      // 1. Storage Clean up: Delete associated images from Supabase
       if (productToDelete?.imageUrls && productToDelete.imageUrls.length > 0) {
         const pathsToDelete = productToDelete.imageUrls
           .map((url: string) => {
             try {
-              // Extract filename from Supabase URL
               const parts = url.split('/');
               return parts[parts.length - 1];
             } catch (e) { return null; }
@@ -275,13 +273,12 @@ export default function AdminPage() {
             toast({ 
               variant: "destructive", 
               title: "Storage Error", 
-              description: "সার্ভার থেকে ছবি মুছতে সমস্যা হয়েছে (RLS Policy চেক করুন)। তবে ডাটাবেজ থেকে মুছে ফেলার চেষ্টা করা হচ্ছে।" 
+              description: "সার্ভার থেকে ছবি মুছতে সমস্যা হয়েছে।" 
             });
           }
         }
       }
 
-      // 2. Database Clean up: Delete from Firestore
       const productDoc = doc(db, 'products', productId);
       await deleteDoc(productDoc);
       
@@ -393,6 +390,7 @@ export default function AdminPage() {
     imageUrls: [] as string[], 
     description: '', 
     stockStatus: 'In Stock', 
+    isActive: true,
     isFlashSale: false, 
     applyDeliveryCharge: true 
   });
@@ -409,6 +407,7 @@ export default function AdminPage() {
       imageUrls: [], 
       description: '', 
       stockStatus: 'In Stock', 
+      isActive: true,
       isFlashSale: false, 
       applyDeliveryCharge: true 
     });
@@ -426,6 +425,7 @@ export default function AdminPage() {
       imageUrls: p.imageUrls || [], 
       description: p.description || '', 
       stockStatus: p.stockStatus || 'In Stock', 
+      isActive: p.isActive !== false,
       isFlashSale: !!p.isFlashSale, 
       applyDeliveryCharge: p.applyDeliveryCharge !== false 
     });
@@ -455,6 +455,7 @@ export default function AdminPage() {
       subCategory: productForm.subCategory, 
       tags: tagsArray,
       stockStatus: productForm.stockStatus, 
+      isActive: productForm.isActive,
       description: productForm.description, 
       isFlashSale: productForm.isFlashSale, 
       applyDeliveryCharge: productForm.applyDeliveryCharge, 
@@ -490,6 +491,12 @@ export default function AdminPage() {
 
   const toggleOrder = (orderId: string) => {
     setExpandedOrderId(expandedOrderId === orderId ? null : orderId);
+  };
+
+  const toggleProductActive = (productId: string, currentStatus: boolean) => {
+    const productDoc = doc(db, 'products', productId);
+    updateDocumentNonBlocking(productDoc, { isActive: !currentStatus });
+    toast({ title: !currentStatus ? "Product Activated" : "Product Deactivated" });
   };
 
   if (isSyncing) return <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950"><LoadingSpinner /></div>;
@@ -737,7 +744,12 @@ export default function AdminPage() {
                         placeholder="Technical specifications..." 
                       />
                     </div>
-                    <div className="grid grid-cols-1 gap-4">
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl">
+                        <div className="flex flex-col"><Label className="text-[9px] font-black uppercase flex items-center gap-2"><Eye className="w-3 h-3 text-blue-500" /> Visibility</Label><span className="text-[8px] font-bold text-muted-foreground uppercase">Show to Public</span></div>
+                        <Switch checked={productForm.isActive} onCheckedChange={(val) => setProductForm({...productForm, isActive: val})} />
+                      </div>
                       <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl">
                         <div className="flex flex-col"><Label className="text-[9px] font-black uppercase flex items-center gap-2"><Zap className="w-3 h-3 text-amber-500" /> Offer Status</Label><span className="text-[8px] font-bold text-muted-foreground uppercase">Show Discount Badge</span></div>
                         <Switch checked={productForm.isFlashSale} onCheckedChange={(val) => setProductForm({...productForm, isFlashSale: val})} />
@@ -768,6 +780,15 @@ export default function AdminPage() {
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button 
+                          onClick={(e) => { e.stopPropagation(); toggleProductActive(p.id, p.isActive !== false); }} 
+                          className={cn(
+                            "rounded-xl h-9 w-9 backdrop-blur-md shadow-xl flex items-center justify-center cursor-pointer transition-all",
+                            p.isActive !== false ? "bg-blue-500/90 text-white hover:bg-blue-600" : "bg-slate-500/90 text-white hover:bg-slate-600"
+                          )}
+                        >
+                          {p.isActive !== false ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </button>
+                        <button 
                           onClick={(e) => handleProductDelete(e, p.id)} 
                           className="rounded-xl h-9 w-9 bg-red-500/90 backdrop-blur-md shadow-xl text-white flex items-center justify-center cursor-pointer hover:bg-red-600 transition-all"
                         >
@@ -776,7 +797,15 @@ export default function AdminPage() {
                       </div>
                     </div>
                     <div className="p-5">
-                      <h5 className="font-black text-[10px] uppercase line-clamp-1 opacity-80 text-slate-900 dark:text-white">{p.name}</h5>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <h5 className="font-black text-[10px] uppercase line-clamp-1 opacity-80 text-slate-900 dark:text-white flex-1">{p.name}</h5>
+                        <Badge variant="outline" className={cn(
+                          "text-[6px] h-4 font-black uppercase border-none px-1.5 rounded-full",
+                          p.isActive !== false ? "bg-emerald-500/10 text-emerald-600" : "bg-slate-500/10 text-slate-600"
+                        )}>
+                          {p.isActive !== false ? "Active" : "Hidden"}
+                        </Badge>
+                      </div>
                       <p className="text-primary font-black text-sm mt-1 tracking-tighter">৳ {p.price.toLocaleString()}</p>
                       <div className="flex flex-wrap gap-1 mt-3">
                         <Badge variant="outline" className={`text-[7px] h-5 font-black uppercase border-none px-2 rounded-full ${p.stockStatus === 'In Stock' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-600'}`}>{p.stockStatus}</Badge>

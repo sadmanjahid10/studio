@@ -59,6 +59,9 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
   }
 
   const filteredProducts = products.filter(p => {
+    // Basic Active Check: If not limitToId, only show Active products
+    if (!limitToId && p.isActive === false) return false;
+
     if (limitToId) return p.id === limitToId;
     
     const matchesCategory = category === 'All' ? true : p.category === category;
