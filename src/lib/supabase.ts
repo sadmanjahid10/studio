@@ -8,12 +8,14 @@ const supabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim()
 
 if (!supabaseUrl || !supabaseAnonKey) {
   if (typeof window !== 'undefined') {
-    console.error("CRITICAL: Supabase credentials are missing in the browser environment!");
+    console.error("CRITICAL: Supabase credentials are missing or invalid in the environment!");
   }
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    persistSession: false // Useful for admin-only upload tasks to avoid session conflicts
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false
   }
 });

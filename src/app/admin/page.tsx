@@ -123,11 +123,9 @@ export default function AdminPage() {
   const [isSyncing, setIsSyncing] = useState(true);
   const [courierLoading, setCourierLoading] = useState<string | null>(null);
   
-  // Trust Score States
   const [trustLoading, setTrustLoading] = useState<Record<string, boolean>>({});
   const [trustResults, setTrustResults] = useState<Record<string, any>>({});
 
-  // Manual Trust Check State
   const [manualPhone, setManualPhone] = useState('');
   const [manualTrustData, setManualTrustData] = useState<any>(null);
   const [isManualChecking, setIsManualChecking] = useState(false);
@@ -335,7 +333,6 @@ export default function AdminPage() {
     }
   };
 
-  // SUPABASE STORAGE SYSTEM
   const [isUploadingBatch, setIsUploadingBatch] = useState<number[]>([]); 
   const BUCKET_NAME = 'inventory-images';
   
@@ -356,7 +353,6 @@ export default function AdminPage() {
         const optimizedFile = await compressImage(file);
         const fileName = `product-${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`;
         
-        // Supabase Upload
         const { data, error } = await supabase.storage
           .from(BUCKET_NAME)
           .upload(fileName, optimizedFile, { 
@@ -366,7 +362,6 @@ export default function AdminPage() {
 
         if (error) throw error;
 
-        // Get Public URL
         const { data: { publicUrl } } = supabase.storage.from(BUCKET_NAME).getPublicUrl(fileName);
         
         setProductForm(prev => ({
