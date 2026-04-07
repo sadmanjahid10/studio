@@ -105,6 +105,7 @@ const ALL_MODULES = [
   { id: 'banners', name: 'Banners', icon: <Layout className="w-4 h-4" /> },
   { id: 'popup', name: 'Popup Ads', icon: <Megaphone className="w-4 h-4" /> },
   { id: 'landing', name: 'Campaigns', icon: <MousePointer2 className="w-4 h-4" /> },
+  { id: 'landing', name: 'Campaigns', icon: <MousePointer2 className="w-4 h-4" /> },
   { id: 'brands', name: 'Brands', icon: <Tag className="w-4 h-4" /> },
   { id: 'payments', name: 'Payments', icon: <CreditCard className="w-4 h-4" /> },
 ];
@@ -255,15 +256,13 @@ export default function AdminPage() {
     }
   };
 
-  /**
-   * Dedicated handler for product deletion with clear feedback.
-   */
   const handleProductDelete = (e: React.MouseEvent, productId: string) => {
     e.stopPropagation();
     e.preventDefault();
     if (!productId) return;
     
-    if (window.confirm("আপনি কি নিশ্চিতভাবে এই প্রোডাক্টটি মুছে ফেলতে চান?")) {
+    // Explicit Yes/No confirmation dialog
+    if (window.confirm("আপনি কি নিশ্চিতভাবে এই প্রোডাক্টটি মুছে ফেলতে চান? এটি ইনভেন্টরি থেকে চিরতরে ডিলিট হয়ে যাবে।")) {
       const productDoc = doc(db, 'products', productId);
       deleteDoc(productDoc)
         .then(() => {
@@ -274,7 +273,7 @@ export default function AdminPage() {
         })
         .catch((err) => {
           console.error("Delete Error:", err);
-          toast({ variant: "destructive", title: "এরর", description: "ডিলিট করতে সমস্যা হয়েছে।" });
+          toast({ variant: "destructive", title: "এরর", description: "ডিলিট করতে সমস্যা হয়েছে। দয়া করে ইন্টারনেট কানেকশন চেক করুন।" });
         });
     }
   };
