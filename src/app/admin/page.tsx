@@ -79,12 +79,11 @@ import {
   setDocumentNonBlocking,
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking,
-  useAuth,
-  useStorage
+  useAuth
 } from '@/firebase';
 import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 import { collection, doc, query, orderBy, deleteDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { supabase } from '@/lib/supabase';
 import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction } from '@/app/actions/auth';
 import { createSteadfastOrder } from '@/app/actions/courier';
 import { getCustomerTrustScore } from '@/app/actions/trust';
@@ -111,7 +110,6 @@ const ALL_MODULES = [
 export default function AdminPage() {
   const db = useFirestore();
   const auth = useAuth();
-  const storage = useStorage();
   const { toast } = useToast();
 
   const [loggedUser, setLoggedUser] = useState<any>(null);
@@ -337,15 +335,11 @@ export default function AdminPage() {
     }
   };
 
-  // IMAGE HANDLING SYSTEM (FIREBASE STORAGE)
+  // SUPABASE STORAGE SYSTEM
   const [isUploadingBatch, setIsUploadingBatch] = useState<number[]>([]); 
   
   const handleMultipleUploads = async (files: FileList | null) => {
-    if (!files || !storage) {
-      toast({ variant: "destructive", title: "Storage Error", description: "Cloud storage is not initialized or network error." });
-      return;
-    }
-    
+    if (!files) return;
     const filesArray = Array.from(files);
     
     for (const file of filesArray) {
@@ -359,29 +353,29 @@ export default function AdminPage() {
       
       try {
         const optimizedFile = await compressImage(file);
-        // Using a cleaner name without special characters to avoid Storage issues
         const fileName = `product-${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`;
-        const storageRef = ref(storage, `products/${fileName}`);
         
-        const snapshot = await uploadBytes(storageRef, optimizedFile);
-        const downloadUrl = await getDownloadURL(snapshot.ref);
+        // Supabase Upload
+        const { data, error } = await supabase.storage
+          .from('images')
+          .upload(fileName, optimizedFile, { contentType: 'image/jpeg' });
+
+        if (error) throw error;
+
+        // Get Public URL
+        const { data: { publicUrl } } = supabase.storage.from('images').getPublicUrl(fileName);
         
         setProductForm(prev => ({
           ...prev, 
-          imageUrls: [...prev.imageUrls, downloadUrl]
+          imageUrls: [...prev.imageUrls, publicUrl]
         }));
         toast({ title: "Asset Synced" });
       } catch (error: any) {
-        console.error("Storage Upload Error:", error);
-        let errorMsg = "ফায়ারবেস স্টোরেজ কানেক্ট হতে পারছে না। দয়া করে ফায়ারবেস কনসোল থেকে Storage চালু আছে কি না এবং Rules ঠিক আছে কি না চেক করুন।";
-        if (error.code === 'storage/retry-limit-exceeded') {
-          errorMsg = "আপলোড টাইম-আউট হয়েছে। আপনার ইন্টারনেট কানেকশন চেক করুন এবং পুনরায় চেষ্টা করুন।";
-        }
-        
+        console.error("Supabase Storage Error:", error);
         toast({ 
           variant: "destructive", 
           title: "Storage Error", 
-          description: errorMsg
+          description: "সুপাবেস স্টোরেজ কানেক্ট হতে পারছে না। দয়া করে 'images' বাকেট তৈরি করেছেন কি না চেক করুন।"
         });
       } finally {
         setIsUploadingBatch(prev => prev.filter(i => i !== nextIdx));
@@ -390,18 +384,22 @@ export default function AdminPage() {
   };
 
   const compressAndUpload = async (file: File, fieldId: string, callback: (url: string) => void) => {
-    if (!storage) return;
     try {
       const optimizedFile = await compressImage(file);
       const fileName = `${fieldId}-${Date.now()}.jpg`;
-      const storageRef = ref(storage, `settings/${fileName}`);
-      const snapshot = await uploadBytes(storageRef, optimizedFile);
-      const downloadUrl = await getDownloadURL(snapshot.ref);
       
-      callback(downloadUrl);
+      const { data, error } = await supabase.storage
+        .from('images')
+        .upload(fileName, optimizedFile, { contentType: 'image/jpeg' });
+
+      if (error) throw error;
+
+      const { data: { publicUrl } } = supabase.storage.from('images').getPublicUrl(fileName);
+      
+      callback(publicUrl);
       toast({ title: "Synced to Storage" });
     } catch (e: any) {
-      toast({ variant: "destructive", title: "Error", description: "আপলোড ব্যর্থ হয়েছে। দয়া করে স্টোরেজ পারমিশন চেক করুন।" });
+      toast({ variant: "destructive", title: "Error", description: "আপলোড ব্যর্থ হয়েছে।" });
     }
   };
 
