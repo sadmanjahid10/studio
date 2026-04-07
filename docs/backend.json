@@ -30,6 +30,13 @@
           "type": "string",
           "description": "The sub-category name of the product."
         },
+        "tags": {
+          "type": "array",
+          "description": "Searchable or display tags for the product.",
+          "items": {
+            "type": "string"
+          }
+        },
         "imageUrls": {
           "type": "array",
           "description": "List of URLs for product images.",

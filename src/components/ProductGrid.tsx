@@ -3,7 +3,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ShoppingCart, Zap, SearchX } from 'lucide-react';
+import { ShoppingCart, Zap, SearchX, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -66,7 +66,8 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
     const matchesSearch = searchQuery 
       ? p.name.toLowerCase().includes(searchQuery) || 
         p.category.toLowerCase().includes(searchQuery) ||
-        p.description?.toLowerCase().includes(searchQuery)
+        p.description?.toLowerCase().includes(searchQuery) ||
+        (Array.isArray(p.tags) && p.tags.some((tag: string) => tag.toLowerCase().includes(searchQuery)))
       : true;
     
     return matchesCategory && matchesSubCategory && matchesSearch;
@@ -139,6 +140,17 @@ export default function ProductGrid({ category, subCategory, limitToId, maxItems
                 </Badge>
               )}
             </div>
+
+            {/* Custom Product Tags */}
+            {Array.isArray(product.tags) && product.tags.length > 0 && (
+              <div className="absolute bottom-2 left-2 md:bottom-3 md:left-3 flex flex-wrap gap-1 z-10">
+                {product.tags.slice(0, 2).map((tag: string, i: number) => (
+                  <Badge key={i} className="bg-black/60 backdrop-blur-md text-white text-[6px] md:text-[7px] font-black py-0.5 px-2 border-none rounded-md uppercase tracking-tighter">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            )}
 
             {product.discountPercentage > 0 && (
               <div className="absolute top-2 right-2 md:top-3 md:right-3 z-10">

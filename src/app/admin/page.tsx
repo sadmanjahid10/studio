@@ -349,6 +349,7 @@ export default function AdminPage() {
     originalPrice: '', 
     category: '', 
     subCategory: '', 
+    tags: '',
     imageUrls: [] as string[], 
     description: '', 
     stockStatus: 'In Stock', 
@@ -364,6 +365,7 @@ export default function AdminPage() {
       originalPrice: '', 
       category: categories?.[0]?.name || 'Vapes', 
       subCategory: '', 
+      tags: '',
       imageUrls: [], 
       description: '', 
       stockStatus: 'In Stock', 
@@ -380,6 +382,7 @@ export default function AdminPage() {
       originalPrice: (p.originalPrice || 0).toString(), 
       category: p.category, 
       subCategory: p.subCategory || '', 
+      tags: Array.isArray(p.tags) ? p.tags.join(', ') : '',
       imageUrls: p.imageUrls || [], 
       description: p.description || '', 
       stockStatus: p.stockStatus || 'In Stock', 
@@ -398,6 +401,10 @@ export default function AdminPage() {
     const originalPriceNum = productForm.originalPrice ? parseInt(productForm.originalPrice) : 0;
     let discountPercentage = 0;
     if (originalPriceNum > priceNum) discountPercentage = Math.round(((originalPriceNum - priceNum) / originalPriceNum) * 100);
+    
+    // Process tags: split by comma, trim, filter out empty strings
+    const tagsArray = productForm.tags.split(',').map(t => t.trim()).filter(t => t !== '');
+
     const payload = { 
       id: pid, 
       name: productForm.name, 
@@ -407,6 +414,7 @@ export default function AdminPage() {
       imageUrls: productForm.imageUrls, 
       category: productForm.category || (categories?.[0]?.name || 'Vapes'), 
       subCategory: productForm.subCategory, 
+      tags: tagsArray,
       stockStatus: productForm.stockStatus, 
       description: productForm.description, 
       isFlashSale: productForm.isFlashSale, 
@@ -605,6 +613,20 @@ export default function AdminPage() {
                       </div>
                     </div>
 
+                    {/* New Tags Input Field */}
+                    <div className="space-y-2">
+                      <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1 flex items-center gap-2">
+                        <Tag className="w-3 h-3 text-primary" /> Product Tags (Comma Separated)
+                      </Label>
+                      <Input 
+                        value={productForm.tags} 
+                        onChange={(e) => setProductForm({...productForm, tags: e.target.value})} 
+                        className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" 
+                        placeholder="e.g. New, Premium, Best Seller" 
+                      />
+                      <p className="text-[8px] font-medium text-muted-foreground uppercase ml-1">Use commas to separate multiple tags.</p>
+                    </div>
+
                     <div className="pt-6 space-y-4">
                       <div className="flex items-center justify-between mb-2">
                         <Label className="text-[10px] font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-2">
@@ -718,7 +740,12 @@ export default function AdminPage() {
                     <div className="p-5">
                       <h5 className="font-black text-[10px] uppercase line-clamp-1 opacity-80 text-slate-900 dark:text-white">{p.name}</h5>
                       <p className="text-primary font-black text-sm mt-1 tracking-tighter">৳ {p.price.toLocaleString()}</p>
-                      <Badge variant="outline" className={`mt-3 text-[7px] h-5 font-black uppercase border-none px-2 rounded-full ${p.stockStatus === 'In Stock' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-600'}`}>{p.stockStatus}</Badge>
+                      <div className="flex flex-wrap gap-1 mt-3">
+                        <Badge variant="outline" className={`text-[7px] h-5 font-black uppercase border-none px-2 rounded-full ${p.stockStatus === 'In Stock' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-600'}`}>{p.stockStatus}</Badge>
+                        {Array.isArray(p.tags) && p.tags.map((tag: string, i: number) => (
+                          <Badge key={i} variant="outline" className="text-[7px] h-5 font-black uppercase border-none px-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">{tag}</Badge>
+                        ))}
+                      </div>
                     </div>
                   </Card>
                 ))}

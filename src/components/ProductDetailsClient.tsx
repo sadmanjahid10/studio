@@ -16,7 +16,8 @@ import {
   Star,
   Heart,
   Share2,
-  ChevronRight
+  ChevronRight,
+  Tag
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -277,12 +278,19 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
           <div className="lg:col-span-5">
             <div className="sticky top-28 space-y-6">
               <div className="space-y-2">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <div className={`px-2 py-0.5 rounded-full flex items-center gap-1.5 ${product.stockStatus === 'In Stock' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-600'}`}>
                     <div className={`w-1 h-1 rounded-full ${product.stockStatus === 'In Stock' ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
                     <span className="text-[8px] font-black uppercase tracking-widest">{stockText}</span>
                   </div>
                   {product.subCategory && <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">/ {product.subCategory}</span>}
+                  
+                  {/* Tags Display */}
+                  {Array.isArray(product.tags) && product.tags.map((tag: string, i: number) => (
+                    <Badge key={i} variant="outline" className="text-[7px] font-black uppercase border-none px-2 rounded-lg bg-primary/5 text-primary flex items-center gap-1">
+                      <Tag className="w-2.5 h-2.5" /> {tag}
+                    </Badge>
+                  ))}
                 </div>
                 <h1 className="text-xl md:text-3xl font-black text-foreground uppercase tracking-tight leading-tight">{product.name}</h1>
                 <div className="flex items-center gap-4 pt-1">
