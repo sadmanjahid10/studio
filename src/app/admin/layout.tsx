@@ -4,8 +4,7 @@ import AdminPwaManager from "@/components/AdminPwaManager";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | Dhaka Windows",
-  // Fallback static manifest for initial load, will be overridden by AdminPwaManager
-  manifest: "/admin-manifest.json",
+  description: "Secure Administrative Terminal for Dhaka Windows Operations",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
