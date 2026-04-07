@@ -338,28 +338,6 @@ export default function CheckoutPage() {
                       </p>
                     </div>
                   </div>
-
-                  <div className="pt-6">
-                    <div className="p-6 md:p-8 bg-slate-950 dark:bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
-                      <div className="text-center md:text-left">
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Payment Method</p>
-                        <div className="flex items-center justify-center md:justify-start gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-                            <Truck className="w-5 h-5 text-primary" />
-                          </div>
-                          <span className="font-black text-sm uppercase tracking-widest">Cash On Delivery</span>
-                        </div>
-                      </div>
-                      <Button 
-                        onClick={handlePlaceOrder}
-                        disabled={isProcessing || cart.length === 0}
-                        className="w-full md:w-auto bg-primary hover:bg-white hover:text-primary text-white h-16 px-10 rounded-2xl font-black uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-3 shadow-lg"
-                      >
-                        {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
-                        Confirm Order
-                      </Button>
-                    </div>
-                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -440,6 +418,35 @@ export default function CheckoutPage() {
                   </p>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Payment & Action Area - Moved to bottom for better flow */}
+        <div className="mt-12 md:mt-16 w-full">
+          <div className="p-6 md:p-12 bg-slate-950 dark:bg-slate-900 rounded-[3rem] text-white flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl border border-white/5 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2"></div>
+            <div className="relative z-10 text-center md:text-left">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-3">Final Step / পেমেন্ট পদ্ধতি</p>
+              <div className="flex items-center justify-center md:justify-start gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+                  <Truck className="w-7 h-7 text-primary" />
+                </div>
+                <div>
+                  <span className="block font-black text-xl uppercase tracking-widest">Cash On Delivery</span>
+                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">হাতে পেয়ে টাকা পরিশোধ করুন</span>
+                </div>
+              </div>
+            </div>
+            <div className="w-full md:w-auto relative z-10">
+              <Button 
+                onClick={handlePlaceOrder}
+                disabled={isProcessing || cart.length === 0}
+                className="w-full md:w-auto bg-primary hover:bg-white hover:text-primary text-white h-20 px-16 rounded-[1.5rem] font-black uppercase tracking-[0.2em] text-sm transition-all flex items-center justify-center gap-4 shadow-2xl shadow-primary/20 hover:scale-[1.02] active:scale-95"
+              >
+                {isProcessing ? <Loader2 className="animate-spin w-6 h-6" /> : <ShieldCheck className="w-6 h-6" />}
+                Confirm Order
+              </Button>
             </div>
           </div>
         </div>
