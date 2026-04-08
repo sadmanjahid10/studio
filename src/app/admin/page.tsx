@@ -59,7 +59,8 @@ import {
   Eye,
   EyeOff,
   Languages,
-  ImageIcon as LucideImageIcon
+  ImageIcon as LucideImageIcon,
+  AlertTriangle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -90,7 +91,7 @@ import {
 } from '@/firebase';
 import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 import { collection, doc, query, orderBy, deleteDoc, addDoc, getDoc } from 'firebase/firestore';
-import { supabase } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction } from '@/app/actions/auth';
 import { createSteadfastOrder } from '@/app/actions/courier';
 import { getCustomerTrustScore } from '@/app/actions/trust';
@@ -268,6 +269,10 @@ export default function AdminPage() {
 
   const handleSingleFileUpload = async (file: File | null, onComplete: (url: string) => void) => {
     if (!file) return;
+    if (!isSupabaseConfigured()) {
+      toast({ variant: "destructive", title: "Supabase Not Configured", description: "Please set NEXT_PUBLIC_SUPABASE_URL and KEY in environment settings." });
+      return;
+    }
     setIsGenericUploading(true);
     try {
       const optimizedFile = await compressImage(file);
@@ -282,7 +287,7 @@ export default function AdminPage() {
       toast({ title: "Image Uploaded Successfully" });
     } catch (error: any) {
       console.error("Upload Error:", error);
-      toast({ variant: "destructive", title: "Upload Error", description: error.message || "Failed to connect to storage." });
+      toast({ variant: "destructive", title: "Connection Error", description: error.message || "Failed to reach Supabase. Check your URL/Key." });
     } finally {
       setIsGenericUploading(false);
     }
@@ -290,6 +295,10 @@ export default function AdminPage() {
 
   const handleMultipleUploads = async (files: FileList | null) => {
     if (!files) return;
+    if (!isSupabaseConfigured()) {
+      toast({ variant: "destructive", title: "Supabase Not Configured", description: "Image upload is currently disabled." });
+      return;
+    }
     const filesArray = Array.from(files);
     for (const file of filesArray) {
       if (productForm.imageUrls.length >= 5) {
@@ -311,7 +320,7 @@ export default function AdminPage() {
         toast({ title: "Asset Synced (Compressed)" });
       } catch (error: any) {
         console.error("Storage Error:", error);
-        toast({ variant: "destructive", title: "Storage Error", description: error.message || "Check network connection." });
+        toast({ variant: "destructive", title: "Upload Failed", description: error.message || "Failed to connect to storage." });
       } finally {
         setIsUploadingBatch(prev => prev.filter(i => i !== nextIdx));
       }
@@ -368,14 +377,14 @@ export default function AdminPage() {
         const pathsToDelete = productToDelete.imageUrls.map((url: string) => {
           try { const parts = url.split('/'); return parts[parts.length - 1]; } catch (e) { return null; }
         }).filter((p: any) => p !== null);
-        if (pathsToDelete.length > 0) {
+        if (pathsToDelete.length > 0 && isSupabaseConfigured()) {
           await supabase.storage.from(BUCKET_NAME).remove(pathsToDelete);
         }
       }
       await deleteDoc(doc(db, 'products', productId));
       toast({ title: "Deleted", description: "Record and storage cleared." });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Error", description: "Deletion failed." });
+      toast({ variant: "destructive", title: "Deletion Failed", description: "Please check your permissions." });
     }
   };
 
@@ -443,7 +452,7 @@ export default function AdminPage() {
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="w-full sm:w-32 aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center bg-slate-50 dark:bg-slate-900 relative overflow-hidden group">
           {currentUrl ? (
-            <img src={currentUrl} className="w-full h-full object-cover" />
+            <img src={currentUrl} className="w-full h-full object-cover" alt="Preview" />
           ) : (
             <LucideImageIcon className="w-6 h-6 text-slate-300" />
           )}
@@ -497,6 +506,14 @@ export default function AdminPage() {
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950 min-h-screen pb-32">
+      {/* Configuration Status Banner */}
+      {!isSupabaseConfigured() && (
+        <div className="bg-amber-500 text-white p-3 text-center flex items-center justify-center gap-2 font-black uppercase text-[10px] tracking-widest animate-pulse">
+          <AlertTriangle className="w-4 h-4" /> 
+          Supabase is not configured! Image uploads will not work.
+        </div>
+      )}
+
       <div className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/50 dark:border-slate-800/50">
         <div className="container mx-auto px-4 max-w-5xl h-20 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -575,7 +592,7 @@ export default function AdminPage() {
                       <div key={idx} className="aspect-square rounded-2xl border-2 border-dashed bg-slate-50 dark:bg-slate-900 flex items-center justify-center relative overflow-hidden">
                         {productForm.imageUrls[idx] ? (
                           <>
-                            <img src={productForm.imageUrls[idx]} className="w-full h-full object-cover" />
+                            <img src={productForm.imageUrls[idx]} className="w-full h-full object-cover" alt={`Gallery ${idx}`} />
                             <button onClick={() => setProductForm({...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx)})} className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1"><X className="w-3 h-3" /></button>
                           </>
                         ) : (
@@ -643,7 +660,7 @@ export default function AdminPage() {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {products?.map(p => (
                   <Card key={p.id} className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl overflow-hidden group">
-                    <div className="aspect-square relative"><img src={p.imageUrls?.[0]} className="w-full h-full object-cover" />
+                    <div className="aspect-square relative"><img src={p.imageUrls?.[0]} className="w-full h-full object-cover" alt={p.name} />
                       <div className="absolute top-3 right-3 flex flex-col gap-2 z-30 pointer-events-auto">
                         <button onClick={() => startEditProduct(p)} className="bg-white p-2 rounded-xl text-primary shadow-lg hover:scale-110 transition-transform"><Pencil className="w-4 h-4" /></button>
                         <button onClick={(e) => handleProductDelete(e, p.id)} className="bg-white p-2 rounded-xl text-red-500 shadow-lg hover:scale-110 transition-transform"><Trash2 className="w-4 h-4" /></button>
@@ -743,7 +760,7 @@ export default function AdminPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {banners?.map(b => (
                   <Card key={b.id} className="relative overflow-hidden rounded-3xl aspect-[21/9] border-none shadow-lg group">
-                    <img src={b.imageUrl} className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-700" />
+                    <img src={b.imageUrl} className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-700" alt={b.title} />
                     <div className="absolute inset-0 bg-black/40 p-6 flex flex-col justify-center text-white">
                       <h4 className="font-black text-lg">{b.title}</h4>
                       <p className="text-xs opacity-80">{b.subtitle}</p>
@@ -828,7 +845,7 @@ export default function AdminPage() {
               <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
                 {brands?.map(b => (
                   <div key={b.id} className="bg-white dark:bg-slate-900 p-4 rounded-[1.5rem] flex flex-col items-center gap-2 shadow-sm relative group border border-slate-100 dark:border-slate-800">
-                    <img src={b.logoUrl} className="h-10 object-contain" />
+                    <img src={b.logoUrl} className="h-10 object-contain" alt={b.name} />
                     <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"><X className="w-3 h-3" /></button>
                   </div>
                 ))}
@@ -843,7 +860,7 @@ export default function AdminPage() {
                 <ImageUploader label="Payments Banner (Landscape)" currentUrl={identityForm.paymentBannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, paymentBannerUrl: url}))} isUploading={isGenericUploading} />
                 <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white rounded-2xl uppercase font-black shadow-xl">Sync Payment Banner</Button>
               </div>
-              {identityForm.paymentBannerUrl && <div className="p-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2rem] bg-slate-50 dark:bg-slate-900"><img src={identityForm.paymentBannerUrl} className="w-full h-auto rounded-xl shadow-inner" /></div>}
+              {identityForm.paymentBannerUrl && <div className="p-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2rem] bg-slate-50 dark:bg-slate-900"><img src={identityForm.paymentBannerUrl} className="w-full h-auto rounded-xl shadow-inner" alt="Payments" /></div>}
             </Card>
           )}
         </div>
