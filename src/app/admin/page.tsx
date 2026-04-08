@@ -270,7 +270,7 @@ export default function AdminPage() {
   const handleSingleFileUpload = async (file: File | null, onComplete: (url: string) => void) => {
     if (!file) return;
     if (!isSupabaseConfigured()) {
-      toast({ variant: "destructive", title: "Supabase Not Configured", description: "Please set NEXT_PUBLIC_SUPABASE_URL and KEY in environment settings." });
+      toast({ variant: "destructive", title: "Supabase Not Configured", description: "Please check your Supabase URL and Key in environment settings." });
       return;
     }
     setIsGenericUploading(true);
@@ -287,7 +287,7 @@ export default function AdminPage() {
       toast({ title: "Image Uploaded Successfully" });
     } catch (error: any) {
       console.error("Upload Error:", error);
-      toast({ variant: "destructive", title: "Connection Error", description: error.message || "Failed to reach Supabase. Check your URL/Key." });
+      toast({ variant: "destructive", title: "Connection Error", description: error.message || "Failed to reach Supabase storage. Ensure the 'inventory-images' bucket exists and has public access." });
     } finally {
       setIsGenericUploading(false);
     }
@@ -370,21 +370,33 @@ export default function AdminPage() {
 
   const handleProductDelete = async (e: React.MouseEvent, productId: string) => {
     e.stopPropagation();
-    if (!window.confirm("আপনি কি নিশ্চিতভাবে এই প্রোডাক্টটি মুছে ফেলতে চান?")) return;
+    if (!window.confirm("আপনি কি নিশ্চিতভাবে এই প্রোডাক্টটি মুছে ফেলতে চান? এটি স্টোরেজ থেকেও সব ছবি মুছে ফেলবে।")) return;
+    
     const productToDelete = products?.find(p => p.id === productId);
     try {
+      // 1. Delete images from Supabase Storage
       if (productToDelete?.imageUrls && productToDelete.imageUrls.length > 0) {
         const pathsToDelete = productToDelete.imageUrls.map((url: string) => {
-          try { const parts = url.split('/'); return parts[parts.length - 1]; } catch (e) { return null; }
+          try { 
+            const parts = url.split('/'); 
+            return parts[parts.length - 1]; 
+          } catch (e) { return null; }
         }).filter((p: any) => p !== null);
+
         if (pathsToDelete.length > 0 && isSupabaseConfigured()) {
-          await supabase.storage.from(BUCKET_NAME).remove(pathsToDelete);
+          const { error: storageError } = await supabase.storage.from(BUCKET_NAME).remove(pathsToDelete);
+          if (storageError) {
+            console.warn("Storage deletion error (continuing with DB deletion):", storageError);
+          }
         }
       }
+
+      // 2. Delete document from Firestore
       await deleteDoc(doc(db, 'products', productId));
-      toast({ title: "Deleted", description: "Record and storage cleared." });
+      toast({ title: "Deleted Successfully", description: "Record and assets cleared." });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Deletion Failed", description: "Please check your permissions." });
+      console.error("Delete Failed:", err);
+      toast({ variant: "destructive", title: "Deletion Failed", description: err.message || "Failed to delete product." });
     }
   };
 
@@ -465,7 +477,7 @@ export default function AdminPage() {
               <Upload className="w-4 h-4" /> Direct Upload
             </div>
           </label>
-          <p className="text-[9px] text-muted-foreground font-medium px-1">Selected file will be compressed and uploaded instantly.</p>
+          <p className="text-[9px] text-muted-foreground font-medium px-1">Selected file will be compressed and uploaded instantly to Supabase.</p>
         </div>
       </div>
     </div>
@@ -510,7 +522,7 @@ export default function AdminPage() {
       {!isSupabaseConfigured() && (
         <div className="bg-amber-500 text-white p-3 text-center flex items-center justify-center gap-2 font-black uppercase text-[10px] tracking-widest animate-pulse">
           <AlertTriangle className="w-4 h-4" /> 
-          Supabase is not configured! Image uploads will not work.
+          Supabase Connection Required! Image uploads and deletion will not work until .env is fixed.
         </div>
       )}
 
