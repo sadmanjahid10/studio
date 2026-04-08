@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -280,7 +281,8 @@ export default function AdminPage() {
       onComplete(publicUrl);
       toast({ title: "Image Uploaded Successfully" });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Upload Error", description: error.message });
+      console.error("Upload Error:", error);
+      toast({ variant: "destructive", title: "Upload Error", description: error.message || "Failed to connect to storage." });
     } finally {
       setIsGenericUploading(false);
     }
@@ -308,7 +310,8 @@ export default function AdminPage() {
         setProductForm(prev => ({ ...prev, imageUrls: [...prev.imageUrls, publicUrl] }));
         toast({ title: "Asset Synced (Compressed)" });
       } catch (error: any) {
-        toast({ variant: "destructive", title: "Storage Error", description: error.message });
+        console.error("Storage Error:", error);
+        toast({ variant: "destructive", title: "Storage Error", description: error.message || "Check network connection." });
       } finally {
         setIsUploadingBatch(prev => prev.filter(i => i !== nextIdx));
       }
