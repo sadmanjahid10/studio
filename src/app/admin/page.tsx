@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -69,6 +68,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { Separator } from '@/components/ui/separator';
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -587,7 +587,49 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Specs / Details</Label><Textarea value={productForm.description} onChange={(e) => setProductForm({...productForm, description: e.target.value})} className="min-h-[150px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none" /></div>
+                <div className="space-y-2">
+                  <Label className="text-[9px] font-black uppercase ml-1 opacity-60">Specs / Details</Label>
+                  <div className="flex items-center gap-2 mb-2 p-2 bg-slate-100 dark:bg-slate-800 rounded-xl w-fit">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="h-8 w-8 p-0" 
+                      onClick={() => {
+                        const textarea = textareaRef.current;
+                        if (!textarea) return;
+                        const start = textarea.selectionStart;
+                        const end = textarea.selectionEnd;
+                        const text = productForm.description;
+                        const selected = text.substring(start, end);
+                        const newText = text.substring(0, start) + `**${selected}**` + text.substring(end);
+                        setProductForm({...productForm, description: newText});
+                      }}
+                    >
+                      <Bold className="w-4 h-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="h-8 w-8 p-0"
+                      onClick={() => {
+                        const textarea = textareaRef.current;
+                        if (!textarea) return;
+                        const start = textarea.selectionStart;
+                        const text = productForm.description;
+                        const newText = text.substring(0, start) + "\n- " + text.substring(start);
+                        setProductForm({...productForm, description: newText});
+                      }}
+                    >
+                      <ListIcon className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <Textarea 
+                    ref={textareaRef}
+                    value={productForm.description} 
+                    onChange={(e) => setProductForm({...productForm, description: e.target.value})} 
+                    className="min-h-[150px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none" 
+                  />
+                </div>
                 <div className="grid grid-cols-3 gap-4">
                   <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl"><span>Active</span><Switch checked={productForm.isActive} onCheckedChange={(val) => setProductForm({...productForm, isActive: val})} /></div>
                   <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl"><span>Flash Sale</span><Switch checked={productForm.isFlashSale} onCheckedChange={(val) => setProductForm({...productForm, isFlashSale: val})} /></div>
@@ -599,9 +641,20 @@ export default function AdminPage() {
                 {products?.map(p => (
                   <Card key={p.id} className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl overflow-hidden group">
                     <div className="aspect-square relative"><img src={p.imageUrls?.[0]} className="w-full h-full object-cover" />
-                      <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => startEditProduct(p)} className="bg-white p-2 rounded-xl text-primary shadow-lg"><Pencil className="w-4 h-4" /></button>
-                        <button onClick={(e) => handleProductDelete(e, p.id)} className="bg-white p-2 rounded-xl text-red-500 shadow-lg"><Trash2 className="w-4 h-4" /></button>
+                      <div className="absolute top-3 right-3 flex flex-col gap-2 z-30 pointer-events-auto">
+                        <button onClick={() => startEditProduct(p)} className="bg-white p-2 rounded-xl text-primary shadow-lg hover:scale-110 transition-transform"><Pencil className="w-4 h-4" /></button>
+                        <button onClick={(e) => handleProductDelete(e, p.id)} className="bg-white p-2 rounded-xl text-red-500 shadow-lg hover:scale-110 transition-transform"><Trash2 className="w-4 h-4" /></button>
+                      </div>
+                      <div className="absolute top-3 left-3 z-30 pointer-events-auto">
+                        <button 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            updateDocumentNonBlocking(doc(db, 'products', p.id), { isActive: !p.isActive });
+                          }}
+                          className={cn("p-2 rounded-xl shadow-lg transition-all", p.isActive ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-500")}
+                        >
+                          {p.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </button>
                       </div>
                     </div>
                     <div className="p-5 space-y-2"><h4 className="font-black uppercase text-[10px] truncate">{p.name}</h4><p className="text-primary font-black">৳ {p.price.toLocaleString()}</p></div>
