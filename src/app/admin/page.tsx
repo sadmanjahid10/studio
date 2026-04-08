@@ -58,7 +58,8 @@ import {
   List as ListIcon,
   Eye,
   EyeOff,
-  Languages
+  Languages,
+  ImageIcon as LucideImageIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -232,9 +233,10 @@ export default function AdminPage() {
 
   // --- SUPABASE IMAGE UPLOAD & COMPRESSION ---
   const [isUploadingBatch, setIsUploadingBatch] = useState<number[]>([]); 
+  const [isGenericUploading, setIsGenericUploading] = useState(false);
   const BUCKET_NAME = 'inventory-images';
   
-  const compressImage = (file: File): Promise<Blob> => {
+  const compressImage = (file: File, maxWidth = 1200, quality = 0.7): Promise<Blob> => {
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
@@ -243,12 +245,11 @@ export default function AdminPage() {
         img.src = e.target?.result as string;
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 1200;
           let width = img.width;
           let height = img.height;
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
+          if (width > maxWidth) {
+            height *= maxWidth / width;
+            width = maxWidth;
           }
           canvas.width = width;
           canvas.height = height;
@@ -258,10 +259,31 @@ export default function AdminPage() {
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, width, height);
           }
-          canvas.toBlob((blob) => resolve(blob as Blob), 'image/jpeg', 0.7);
+          canvas.toBlob((blob) => resolve(blob as Blob), 'image/jpeg', quality);
         };
       };
     });
+  };
+
+  const handleSingleFileUpload = async (file: File | null, onComplete: (url: string) => void) => {
+    if (!file) return;
+    setIsGenericUploading(true);
+    try {
+      const optimizedFile = await compressImage(file);
+      const fileName = `upload-${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`;
+      const { data, error } = await supabase.storage.from(BUCKET_NAME).upload(fileName, optimizedFile, { 
+        contentType: 'image/jpeg',
+        upsert: false
+      });
+      if (error) throw error;
+      const { data: { publicUrl } } = supabase.storage.from(BUCKET_NAME).getPublicUrl(fileName);
+      onComplete(publicUrl);
+      toast({ title: "Image Uploaded Successfully" });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Upload Error", description: error.message });
+    } finally {
+      setIsGenericUploading(false);
+    }
   };
 
   const handleMultipleUploads = async (files: FileList | null) => {
@@ -391,6 +413,16 @@ export default function AdminPage() {
     toast({ title: "Brand Added" });
   };
 
+  // --- LANDING PAGE ACTIONS ---
+  const [campaignForm, setCampaignForm] = useState({ slug: '', title: '', description: '', bannerUrl: '', category: '', isActive: true });
+  const addCampaign = () => {
+    if (!campaignForm.slug || !campaignForm.title) return;
+    const lpid = crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'landing-pages', lpid), { ...campaignForm, id: lpid, createdAt: new Date().toISOString() }, { merge: true });
+    setCampaignForm({ slug: '', title: '', description: '', bannerUrl: '', category: '', isActive: true });
+    toast({ title: "Campaign Generated" });
+  };
+
   // --- TRUST CHECK ---
   const [trustPhone, setTrustPhone] = useState('');
   const checkTrust = async () => {
@@ -400,6 +432,32 @@ export default function AdminPage() {
     setTrustResults(prev => ({ ...prev, [trustPhone]: result }));
     setTrustLoading(prev => ({ ...prev, current: false }));
   };
+
+  // Reusable Image Upload Component UI
+  const ImageUploader = ({ label, currentUrl, onUpload, isUploading }: { label: string, currentUrl?: string, onUpload: (file: File) => void, isUploading?: boolean }) => (
+    <div className="space-y-3">
+      <Label className="text-[10px] font-black uppercase tracking-widest opacity-60 ml-1">{label}</Label>
+      <div className="flex flex-col sm:flex-row gap-4">
+        <div className="w-full sm:w-32 aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center bg-slate-50 dark:bg-slate-900 relative overflow-hidden group">
+          {currentUrl ? (
+            <img src={currentUrl} className="w-full h-full object-cover" />
+          ) : (
+            <LucideImageIcon className="w-6 h-6 text-slate-300" />
+          )}
+          {isUploading && <div className="absolute inset-0 bg-white/60 dark:bg-black/60 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>}
+        </div>
+        <div className="flex-1 flex flex-col justify-center gap-2">
+          <label className="inline-flex">
+            <input type="file" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} accept="image/*" />
+            <div className="flex items-center gap-3 px-6 h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:bg-slate-50 transition-all font-black uppercase text-[10px] tracking-widest shadow-sm">
+              <Upload className="w-4 h-4" /> Direct Upload
+            </div>
+          </label>
+          <p className="text-[9px] text-muted-foreground font-medium px-1">Selected file will be compressed and uploaded instantly.</p>
+        </div>
+      </div>
+    </div>
+  );
 
   if (isSyncing) return <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950"><LoadingSpinner /></div>;
   if (!loggedUser) {
@@ -506,6 +564,7 @@ export default function AdminPage() {
                   </div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Tags (Comma separated)</Label><Input value={productForm.tags} onChange={(e) => setProductForm({...productForm, tags: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" /></div>
                 </div>
+                
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black uppercase">Gallery ({productForm.imageUrls.length}/5)</Label>
                   <div className="grid grid-cols-5 gap-3">
@@ -517,12 +576,17 @@ export default function AdminPage() {
                             <button onClick={() => setProductForm({...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx)})} className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1"><X className="w-3 h-3" /></button>
                           </>
                         ) : (
-                          <label className="cursor-pointer p-4"><input type="file" multiple className="hidden" onChange={(e) => handleMultipleUploads(e.target.files)} /><Plus className="w-5 h-5 text-slate-400" /></label>
+                          <label className="cursor-pointer p-4">
+                            <input type="file" multiple className="hidden" onChange={(e) => handleMultipleUploads(e.target.files)} accept="image/*" />
+                            <Plus className="w-5 h-5 text-slate-400" />
+                          </label>
                         )}
+                        {isUploadingBatch.includes(idx) && <div className="absolute inset-0 bg-white/60 dark:bg-black/60 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>}
                       </div>
                     ))}
                   </div>
                 </div>
+
                 <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Specs / Details</Label><Textarea value={productForm.description} onChange={(e) => setProductForm({...productForm, description: e.target.value})} className="min-h-[150px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none" /></div>
                 <div className="grid grid-cols-3 gap-4">
                   <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl"><span>Active</span><Switch checked={productForm.isActive} onCheckedChange={(val) => setProductForm({...productForm, isActive: val})} /></div>
@@ -587,15 +651,22 @@ export default function AdminPage() {
           {activeTab === 'design' && (
             <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
               <h2 className="font-black uppercase text-sm flex items-center gap-2"><Settings2 className="w-4 h-4 text-primary" /> Site Identity</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2"><Label>Store Name</Label><Input value={identityForm.storeName || ''} onChange={(e) => setIdentityForm({...identityForm, storeName: e.target.value})} /></div>
-                <div className="space-y-2"><Label>Primary Color (Hex)</Label><Input value={identityForm.primaryColor || ''} onChange={(e) => setIdentityForm({...identityForm, primaryColor: e.target.value})} /></div>
-                <div className="space-y-2"><Label>Logo URL</Label><Input value={identityForm.logoUrl || ''} onChange={(e) => setIdentityForm({...identityForm, logoUrl: e.target.value})} /></div>
-                <div className="space-y-2"><Label>Favicon URL</Label><Input value={identityForm.faviconUrl || ''} onChange={(e) => setIdentityForm({...identityForm, faviconUrl: e.target.value})} /></div>
-                <div className="space-y-2"><Label>Owner Email (Login)</Label><Input value={identityForm.ownerEmail || ''} onChange={(e) => setIdentityForm({...identityForm, ownerEmail: e.target.value})} /></div>
-                <div className="space-y-2"><Label>Delivery Charge (BDT)</Label><Input type="number" value={identityForm.deliveryCharge || 0} onChange={(e) => setIdentityForm({...identityForm, deliveryCharge: parseInt(e.target.value)})} /></div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-2"><Label>Store Name</Label><Input value={identityForm.storeName || ''} onChange={(e) => setIdentityForm({...identityForm, storeName: e.target.value})} className="h-12 rounded-xl" /></div>
+                <div className="space-y-2"><Label>Primary Color (Hex)</Label><Input value={identityForm.primaryColor || ''} onChange={(e) => setIdentityForm({...identityForm, primaryColor: e.target.value})} className="h-12 rounded-xl" /></div>
+                <div className="space-y-2"><Label>Owner Email (Login)</Label><Input value={identityForm.ownerEmail || ''} onChange={(e) => setIdentityForm({...identityForm, ownerEmail: e.target.value})} className="h-12 rounded-xl" /></div>
+                <div className="space-y-2"><Label>Delivery Charge (BDT)</Label><Input type="number" value={identityForm.deliveryCharge || 0} onChange={(e) => setIdentityForm({...identityForm, deliveryCharge: parseInt(e.target.value)})} className="h-12 rounded-xl" /></div>
               </div>
-              <div className="space-y-2"><Label>Footer Description</Label><Textarea value={identityForm.footerDescription || ''} onChange={(e) => setIdentityForm({...identityForm, footerDescription: e.target.value})} /></div>
+              
+              <Separator className="my-4" />
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <ImageUploader label="Store Logo" currentUrl={identityForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, logoUrl: url}))} isUploading={isGenericUploading} />
+                <ImageUploader label="Favicon (Tab Icon)" currentUrl={identityForm.faviconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, faviconUrl: url}))} isUploading={isGenericUploading} />
+                <ImageUploader label="PWA App Icon" currentUrl={identityForm.appIconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, appIconUrl: url}))} isUploading={isGenericUploading} />
+              </div>
+
+              <div className="space-y-2"><Label>Footer Description</Label><Textarea value={identityForm.footerDescription || ''} onChange={(e) => setIdentityForm({...identityForm, footerDescription: e.target.value})} className="rounded-2xl min-h-[100px]" /></div>
               <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl">Update Site Settings</Button>
             </Card>
           )}
@@ -604,21 +675,23 @@ export default function AdminPage() {
             <div className="space-y-8">
               <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
                 <h2 className="font-black uppercase text-sm">Add Hero Banner</h2>
-                <div className="grid grid-cols-1 gap-4">
-                  <Input placeholder="Banner Title" value={bannerForm.title} onChange={(e) => setBannerForm({...bannerForm, title: e.target.value})} />
-                  <Input placeholder="Subtitle" value={bannerForm.subtitle} onChange={(e) => setBannerForm({...bannerForm, subtitle: e.target.value})} />
-                  <Input placeholder="Image URL" value={bannerForm.imageUrl} onChange={(e) => setBannerForm({...bannerForm, imageUrl: e.target.value})} />
-                  <Button onClick={addBanner} className="bg-primary text-white font-black uppercase rounded-xl h-12">Upload Banner</Button>
+                <div className="grid grid-cols-1 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input placeholder="Banner Title" value={bannerForm.title} onChange={(e) => setBannerForm({...bannerForm, title: e.target.value})} className="h-12 rounded-xl" />
+                    <Input placeholder="Subtitle" value={bannerForm.subtitle} onChange={(e) => setBannerForm({...bannerForm, subtitle: e.target.value})} className="h-12 rounded-xl" />
+                  </div>
+                  <ImageUploader label="Banner Visual (1920x650 recommended)" currentUrl={bannerForm.imageUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setBannerForm({...bannerForm, imageUrl: url}))} isUploading={isGenericUploading} />
+                  <Button onClick={addBanner} className="bg-primary text-white font-black uppercase rounded-2xl h-14">Upload & Deploy Banner</Button>
                 </div>
               </Card>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {banners?.map(b => (
-                  <Card key={b.id} className="relative overflow-hidden rounded-3xl aspect-[21/9] border-none shadow-lg">
-                    <img src={b.imageUrl} className="w-full h-full object-cover" />
+                  <Card key={b.id} className="relative overflow-hidden rounded-3xl aspect-[21/9] border-none shadow-lg group">
+                    <img src={b.imageUrl} className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-700" />
                     <div className="absolute inset-0 bg-black/40 p-6 flex flex-col justify-center text-white">
                       <h4 className="font-black text-lg">{b.title}</h4>
-                      <p className="text-xs">{b.subtitle}</p>
-                      <Button variant="ghost" onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))} className="absolute top-2 right-2 text-white"><Trash2 className="w-4 h-4" /></Button>
+                      <p className="text-xs opacity-80">{b.subtitle}</p>
+                      <Button variant="ghost" onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))} className="absolute top-2 right-2 text-white hover:bg-red-500/20"><Trash2 className="w-4 h-4" /></Button>
                     </div>
                   </Card>
                 ))}
@@ -629,13 +702,24 @@ export default function AdminPage() {
           {activeTab === 'popup' && (
             <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
               <h2 className="font-black uppercase text-sm">Entry Popup Ad</h2>
-              <div className="grid grid-cols-1 gap-4">
-                <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl"><span>Enable Popup</span><Switch checked={popupConfig?.isActive || false} onCheckedChange={(val) => setDocumentNonBlocking(popupRef, { isActive: val }, { merge: true })} /></div>
-                <Input placeholder="Popup Image URL" value={popupConfig?.imageUrl || ''} onChange={(e) => setDocumentNonBlocking(popupRef, { imageUrl: e.target.value }, { merge: true })} />
-                <Input placeholder="Target Link (Optional)" value={popupConfig?.link || ''} onChange={(e) => setDocumentNonBlocking(popupRef, { link: e.target.value }, { merge: true })} />
-                <Input type="number" placeholder="Display Time (Sec, 0 for manual)" value={popupConfig?.displayTime || 0} onChange={(e) => setDocumentNonBlocking(popupRef, { displayTime: parseInt(e.target.value) }, { merge: true })} />
+              <div className="grid grid-cols-1 gap-6">
+                <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl">
+                  <span className="font-black uppercase text-[10px] tracking-widest">Enable Popup</span>
+                  <Switch checked={popupConfig?.isActive || false} onCheckedChange={(val) => setDocumentNonBlocking(popupRef, { isActive: val }, { merge: true })} />
+                </div>
+                <ImageUploader label="Popup Creative" currentUrl={popupConfig?.imageUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setDocumentNonBlocking(popupRef, { imageUrl: url }, { merge: true }))} isUploading={isGenericUploading} />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Target Link (Optional)</Label>
+                    <Input placeholder="e.g. /products/xyz" value={popupConfig?.link || ''} onChange={(e) => setDocumentNonBlocking(popupRef, { link: e.target.value }, { merge: true })} className="h-12 rounded-xl" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[9px] font-black uppercase tracking-widest ml-1">Display Time (Sec, 0 for manual)</Label>
+                    <Input type="number" value={popupConfig?.displayTime || 0} onChange={(e) => setDocumentNonBlocking(popupRef, { displayTime: parseInt(e.target.value) }, { merge: true })} className="h-12 rounded-xl" />
+                  </div>
+                </div>
               </div>
-              <Button className="w-full h-14 bg-slate-950 text-white rounded-xl">Save Popup Config</Button>
+              <Button className="w-full h-14 bg-slate-950 text-white rounded-2xl uppercase font-black tracking-widest text-[10px]">Sync Popup Config</Button>
             </Card>
           )}
 
@@ -643,15 +727,35 @@ export default function AdminPage() {
             <div className="space-y-8">
               <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
                 <h2 className="font-black uppercase text-sm">Create Campaign Page</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Input placeholder="Page Slug (e.g. eid-sale)" />
-                  <Input placeholder="Page Title" />
-                  <Input placeholder="Banner URL" />
-                  <Select><SelectTrigger><SelectValue placeholder="Target Category" /></SelectTrigger><SelectContent>{categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}</SelectContent></Select>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2"><Label>Slug (e.g. eid-sale)</Label><Input value={campaignForm.slug} onChange={(e) => setCampaignForm({...campaignForm, slug: e.target.value})} className="h-12 rounded-xl" /></div>
+                  <div className="space-y-2"><Label>Page Title</Label><Input value={campaignForm.title} onChange={(e) => setCampaignForm({...campaignForm, title: e.target.value})} className="h-12 rounded-xl" /></div>
+                  <div className="space-y-2">
+                    <Label>Target Category</Label>
+                    <Select value={campaignForm.category} onValueChange={(val) => setCampaignForm({...campaignForm, category: val})}>
+                      <SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Choose Category" /></SelectTrigger>
+                      <SelectContent>{categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-xl"><span>Status</span><Switch checked={campaignForm.isActive} onCheckedChange={(val) => setCampaignForm({...campaignForm, isActive: val})} /></div>
                 </div>
-                <Button className="w-full h-14 bg-primary text-white rounded-xl uppercase font-black">Generate Landing Page</Button>
+                <ImageUploader label="Campaign Hero Banner" currentUrl={campaignForm.bannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setCampaignForm({...campaignForm, bannerUrl: url}))} isUploading={isGenericUploading} />
+                <Button onClick={addCampaign} className="w-full h-14 bg-primary text-white rounded-2xl uppercase font-black tracking-widest text-[10px]">Generate Landing Page</Button>
               </Card>
-              <div className="space-y-3">{landingPages?.map(lp => <div key={lp.id} className="p-4 bg-white dark:bg-slate-900 rounded-2xl flex items-center justify-between shadow-sm"><span className="font-bold">/{lp.slug}</span><Badge>{lp.isActive ? 'Active' : 'Ended'}</Badge></div>)}</div>
+              <div className="space-y-3">
+                {landingPages?.map(lp => (
+                  <div key={lp.id} className="p-5 bg-white dark:bg-slate-900 rounded-[1.5rem] flex items-center justify-between shadow-md border border-slate-100 dark:border-slate-800">
+                    <div>
+                      <span className="font-black text-primary">/{lp.slug}</span>
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase mt-1">{lp.title}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Badge className={lp.isActive ? 'bg-emerald-500' : 'bg-slate-400'}>{lp.isActive ? 'Active' : 'Ended'}</Badge>
+                      <Button variant="ghost" onClick={() => deleteDocumentNonBlocking(doc(db, 'landing-pages', lp.id))} className="text-red-500 p-2"><Trash2 className="w-4 h-4" /></Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -659,17 +763,17 @@ export default function AdminPage() {
             <div className="space-y-8">
               <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
                 <h2 className="font-black uppercase text-sm">Authorised Brands</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Input placeholder="Brand Name" value={brandForm.name} onChange={(e) => setBrandForm({...brandForm, name: e.target.value})} />
-                  <Input placeholder="Logo URL" value={brandForm.logoUrl} onChange={(e) => setBrandForm({...brandForm, logoUrl: e.target.value})} />
+                <div className="grid grid-cols-1 gap-6">
+                  <Input placeholder="Brand Name" value={brandForm.name} onChange={(e) => setBrandForm({...brandForm, name: e.target.value})} className="h-12 rounded-xl" />
+                  <ImageUploader label="Brand Logo (PNG recommended)" currentUrl={brandForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setBrandForm({...brandForm, logoUrl: url}))} isUploading={isGenericUploading} />
+                  <Button onClick={addBrand} className="w-full bg-primary text-white rounded-2xl h-14 uppercase font-black tracking-widest text-[10px]">Add Brand Identity</Button>
                 </div>
-                <Button onClick={addBrand} className="w-full bg-primary text-white rounded-xl h-12 uppercase font-black">Add Brand</Button>
               </Card>
               <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
                 {brands?.map(b => (
-                  <div key={b.id} className="bg-white p-4 rounded-2xl flex flex-col items-center gap-2 shadow-sm relative group">
+                  <div key={b.id} className="bg-white dark:bg-slate-900 p-4 rounded-[1.5rem] flex flex-col items-center gap-2 shadow-sm relative group border border-slate-100 dark:border-slate-800">
                     <img src={b.logoUrl} className="h-10 object-contain" />
-                    <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-3 h-3" /></button>
+                    <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"><X className="w-3 h-3" /></button>
                   </div>
                 ))}
               </div>
@@ -679,11 +783,11 @@ export default function AdminPage() {
           {activeTab === 'payments' && (
             <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
               <h2 className="font-black uppercase text-sm">Payment Methods Display</h2>
-              <div className="space-y-4">
-                <Input placeholder="Payment Banner URL" value={identityForm.paymentBannerUrl || ''} onChange={(e) => setIdentityForm({...identityForm, paymentBannerUrl: e.target.value})} />
-                <Button onClick={saveIdentity} className="w-full h-14 bg-primary text-white rounded-xl uppercase font-black">Sync Banner</Button>
+              <div className="space-y-6">
+                <ImageUploader label="Payments Banner (Landscape)" currentUrl={identityForm.paymentBannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, paymentBannerUrl: url}))} isUploading={isGenericUploading} />
+                <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white rounded-2xl uppercase font-black shadow-xl">Sync Payment Banner</Button>
               </div>
-              {identityForm.paymentBannerUrl && <div className="p-4 border-2 border-dashed rounded-3xl"><img src={identityForm.paymentBannerUrl} className="w-full h-auto rounded-xl" /></div>}
+              {identityForm.paymentBannerUrl && <div className="p-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2rem] bg-slate-50 dark:bg-slate-900"><img src={identityForm.paymentBannerUrl} className="w-full h-auto rounded-xl shadow-inner" /></div>}
             </Card>
           )}
         </div>
