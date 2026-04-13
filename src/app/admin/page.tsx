@@ -135,6 +135,7 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(true);
   
+  const [trustPhone, setTrustPhone] = useState('');
   const [trustLoading, setTrustLoading] = useState<Record<string, boolean>>({});
   const [trustResults, setTrustResults] = useState<Record<string, any>>({});
   const [courierLoading, setCourierLoading] = useState<Record<string, boolean>>({});
@@ -881,7 +882,7 @@ export default function AdminPage() {
                 <div className="grid grid-cols-1 gap-6">
                   <Input placeholder="Brand Identity Name" value={brandForm.name} onChange={(e) => setBrandForm({...brandForm, name: e.target.value})} className="h-14 rounded-2xl" />
                   <ImageUploader label="Brand Identity Visual (Auto PNG)" currentUrl={brandForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setBrandForm({...brandForm, logoUrl: url}), 'image/png')} isUploading={isGenericUploading} />
-                  <Button onClick={addBrand} className="w-full h-16 bg-primary text-white rounded-[1.5rem] uppercase font-black shadow-2xl">Register Brand Identity</Button>
+                  <Button onClick={addBrand} className="w-full h-16 bg-primary text-white font-black uppercase shadow-2xl">Register Brand Identity</Button>
                 </div>
               </Card>
               <div className="grid grid-cols-3 md:grid-cols-6 gap-6">
@@ -899,7 +900,7 @@ export default function AdminPage() {
             <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-10">
               <h2 className="font-black uppercase text-sm">Deployment: Payment Information</h2>
               <ImageUploader label="Payment Methods Visual (Landscape)" currentUrl={identityForm.paymentBannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, paymentBannerUrl: url}))} isUploading={isGenericUploading} />
-              <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white rounded-[1.5rem] uppercase font-black shadow-2xl">Sync Payment Manifest</Button>
+              <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl">Sync Payment Manifest</Button>
               {identityForm.paymentBannerUrl && <div className="p-6 border-4 border-dashed border-slate-100 dark:border-slate-800 rounded-[3rem] bg-slate-50 dark:bg-slate-900"><img src={identityForm.paymentBannerUrl} className="w-full h-auto rounded-3xl shadow-inner" alt="Payments" /></div>}
             </Card>
           )}
