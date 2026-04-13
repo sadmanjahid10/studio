@@ -40,7 +40,8 @@ import {
   Clock,
   BarChart3,
   Globe,
-  Monitor
+  Monitor,
+  Cpu
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -454,11 +455,19 @@ export default function AdminPage() {
         </div>
       )}
 
-      <div className="container mx-auto px-4 pt-8 max-w-5xl">
+      <div className="container mx-auto px-4 pt-12 max-w-5xl">
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
           
           {activeTab === 'dashboard' && (
             <div className="space-y-10">
+              {/* Branding Header */}
+              <div className="text-center mb-12">
+                <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter text-slate-900 dark:text-white leading-none">
+                  Dhaka <span className="text-primary">Windows</span>
+                </h1>
+                <p className="text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-slate-400 mt-2">Admin Terminal</p>
+              </div>
+
               {/* App Summary Stats (Top Bar) */}
               <div className="grid grid-cols-2 gap-4">
                 <Card className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl flex items-center justify-between p-6 overflow-hidden relative group">
@@ -510,7 +519,7 @@ export default function AdminPage() {
                       <LogOut className="w-6 h-6" />
                     </div>
                   </div>
-                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-500 group-hover:text-red-500 transition-colors">Sign Out</span>
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-500 group-hover:text-red-500 transition-colors text-center">Sign Out</span>
                 </button>
               </div>
             </div>
@@ -715,8 +724,17 @@ export default function AdminPage() {
             </div>
           )}
 
+          {activeTab === 'trustCheck' && (
+            <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
+              <h2 className="font-black uppercase text-sm flex items-center gap-3"><ShieldAlert className="text-red-500" /> Fraud & Trust Analytics</h2>
+              <div className="flex gap-3"><Input value={trustPhone} onChange={(e) => setTrustPhone(e.target.value)} placeholder="01XXX-XXXXXX" className="h-14 rounded-2xl" /><Button onClick={async () => { if(trustPhone) { setTrustLoading(p => ({...p, manual: true})); const res = await getCustomerTrustScore(trustPhone); setTrustResults(p => ({...p, [trustPhone]: res})); setTrustLoading(p => ({...p, manual: false})); } }} disabled={trustLoading.manual} className="h-14 px-10 bg-slate-950 text-white rounded-2xl">{trustLoading.manual ? <Loader2 className="animate-spin" /> : 'Analyze'}</Button></div>
+              {trustResults[trustPhone] && <div className="p-8 bg-slate-50 dark:bg-slate-800 rounded-[2rem] mt-4 overflow-auto"><pre className="text-xs font-mono">{JSON.stringify(trustResults[trustPhone], null, 2)}</pre></div>}
+              <div className="pt-6 border-t border-border flex justify-end"><Button variant="ghost" onClick={() => setActiveTab('dashboard')} className="text-slate-400 font-black uppercase text-[10px]">Return to Dash</Button></div>
+            </Card>
+          )}
+
           {/* Simple Catch-all back button for other modules */}
-          {['popup', 'landing', 'brands', 'payments', 'trustCheck'].includes(activeTab) && (
+          {['popup', 'landing', 'brands', 'payments'].includes(activeTab) && (
             <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-2xl flex flex-col items-center justify-center min-h-[400px]">
               <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6 animate-pulse">
                 <LayoutGrid className="w-10 h-10" />
