@@ -7,68 +7,40 @@ import {
   ShoppingBag, 
   LogOut, 
   LayoutDashboard, 
-  BarChart3,
   Layout,
-  Shield,
+  Settings2,
   Loader2,
-  Save,
-  MapPin,
-  Phone,
   Image as ImageIcon,
-  PlusCircle,
   Upload,
   Trash2,
   Megaphone,
   MousePointer2,
   Tag,
   CreditCard,
-  ChevronDown,
-  Settings2,
-  Type,
-  Coins,
-  FileText,
-  Zap,
-  Truck,
   LayoutGrid,
   Pencil,
-  XCircle,
-  TrendingUp,
   Users,
-  CalendarDays,
-  Bell,
-  Monitor,
   CheckCircle2,
-  ExternalLink,
-  Copy,
-  Link as LinkIcon,
-  Globe,
-  ChevronUp,
-  User as UserIcon,
   MoreVertical,
   Menu as MenuIcon,
-  Grid,
   ShieldAlert,
-  History,
-  Search,
   Activity,
   X,
   Plus,
-  Bold,
-  List as ListIcon,
   Eye,
   EyeOff,
-  Languages,
   ImageIcon as LucideImageIcon,
   AlertTriangle,
   ChevronRight,
   User,
   MessageSquare,
-  Sparkles,
-  Ban,
-  Lock,
-  SearchX,
-  Mail,
-  Clock
+  Truck,
+  Copy,
+  Phone,
+  Clock,
+  BarChart3,
+  Globe,
+  Monitor
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -98,7 +70,7 @@ import {
   useAuth
 } from '@/firebase';
 import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
-import { collection, doc, query, orderBy, deleteDoc, addDoc, getDoc } from 'firebase/firestore';
+import { collection, doc, query, orderBy, deleteDoc, getDoc } from 'firebase/firestore';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction } from '@/app/actions/auth';
 import { createSteadfastOrder } from '@/app/actions/courier';
@@ -108,20 +80,20 @@ import SalesAnalytics from '@/components/SalesAnalytics';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-type ModuleId = 'analytics' | 'inventory' | 'categories' | 'orders' | 'trustCheck' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments';
+type ModuleId = 'dashboard' | 'inventory' | 'categories' | 'orders' | 'trustCheck' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments' | 'analytics';
 
 const ALL_MODULES = [
-  { id: 'analytics', name: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" />, color: 'bg-blue-500' },
-  { id: 'inventory', name: 'Inventory', icon: <Package className="w-5 h-5" />, color: 'bg-emerald-500' },
-  { id: 'categories', name: 'Categories', icon: <LayoutGrid className="w-5 h-5" />, color: 'bg-indigo-500' },
-  { id: 'orders', name: 'Orders', icon: <ShoppingBag className="w-5 h-5" />, color: 'bg-orange-500' },
-  { id: 'trustCheck', name: 'Trust Check', icon: <ShieldAlert className="w-5 h-5" />, color: 'bg-red-500' },
-  { id: 'design', name: 'Identity', icon: <Settings2 className="w-5 h-5" />, color: 'bg-purple-500' },
-  { id: 'banners', name: 'Banners', icon: <Layout className="w-5 h-5" />, color: 'bg-cyan-500' },
-  { id: 'popup', name: 'Popup Ads', icon: <Megaphone className="w-5 h-5" />, color: 'bg-rose-500' },
-  { id: 'landing', name: 'Campaigns', icon: <MousePointer2 className="w-5 h-5" />, color: 'bg-pink-500' },
-  { id: 'brands', name: 'Brands', icon: <Tag className="w-5 h-5" />, color: 'bg-amber-500' },
-  { id: 'payments', name: 'Payments', icon: <CreditCard className="w-5 h-5" />, color: 'bg-slate-700' },
+  { id: 'inventory', name: 'Inventory', icon: <Package className="w-6 h-6" />, color: 'bg-emerald-500' },
+  { id: 'categories', name: 'Categories', icon: <LayoutGrid className="w-6 h-6" />, color: 'bg-indigo-500' },
+  { id: 'orders', name: 'Orders', icon: <ShoppingBag className="w-6 h-6" />, color: 'bg-orange-500' },
+  { id: 'trustCheck', name: 'Trust Check', icon: <ShieldAlert className="w-6 h-6" />, color: 'bg-red-500' },
+  { id: 'design', name: 'Identity', icon: <Settings2 className="w-6 h-6" />, color: 'bg-purple-500' },
+  { id: 'banners', name: 'Banners', icon: <Layout className="w-6 h-6" />, color: 'bg-cyan-500' },
+  { id: 'popup', name: 'Popup Ads', icon: <Megaphone className="w-6 h-6" />, color: 'bg-rose-500' },
+  { id: 'landing', name: 'Campaigns', icon: <MousePointer2 className="w-6 h-6" />, color: 'bg-pink-500' },
+  { id: 'brands', name: 'Brands', icon: <Tag className="w-6 h-6" />, color: 'bg-amber-500' },
+  { id: 'payments', name: 'Payments', icon: <CreditCard className="w-6 h-6" />, color: 'bg-slate-700' },
+  { id: 'analytics', name: 'Analytics', icon: <BarChart3 className="w-6 h-6" />, color: 'bg-blue-500' },
 ];
 
 export default function AdminPage() {
@@ -131,7 +103,7 @@ export default function AdminPage() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [loggedUser, setLoggedUser] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState<ModuleId>('analytics');
+  const [activeTab, setActiveTab] = useState<ModuleId>('dashboard');
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const [storageStatus, setStorageStatus] = useState<'checking' | 'online' | 'error'>('checking');
   
@@ -158,7 +130,6 @@ export default function AdminPage() {
         if (error) throw error;
         setStorageStatus('online');
       } catch (err) {
-        console.error("Supabase Connectivity Error:", err);
         setStorageStatus('error');
       }
     };
@@ -189,6 +160,11 @@ export default function AdminPage() {
 
   const popupRef = useMemoFirebase(() => doc(db, 'settings', 'popup'), [db]);
   const { data: popupConfig } = useDoc(popupRef);
+
+  // Visitor Stats
+  const todayDate = new Date().toISOString().split('T')[0];
+  const visitorRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'daily', todayDate), [db, todayDate]);
+  const { data: visitorData } = useDoc(visitorRef);
 
   useEffect(() => {
     const syncAuth = async () => {
@@ -272,19 +248,12 @@ export default function AdminPage() {
 
   const handleSingleFileUpload = async (file: File | null, onComplete: (url: string) => void, targetFormat = 'image/jpeg') => {
     if (!file) return;
-    if (storageStatus === 'error') {
-      toast({ variant: "destructive", title: "Storage Error", description: "Could not connect to Supabase. Check your dashboard." });
-      return;
-    }
     setIsGenericUploading(true);
     try {
       const optimizedFile = await compressImage(file, 1200, 0.7, targetFormat);
       const ext = targetFormat === 'image/png' ? 'png' : 'jpg';
       const fileName = `upload-${Date.now()}-${Math.floor(Math.random()*1000)}.${ext}`;
-      const { data, error } = await supabase.storage.from(BUCKET_NAME).upload(fileName, optimizedFile, { 
-        contentType: targetFormat,
-        upsert: false
-      });
+      const { error } = await supabase.storage.from(BUCKET_NAME).upload(fileName, optimizedFile, { contentType: targetFormat });
       if (error) throw error;
       const { data: { publicUrl } } = supabase.storage.from(BUCKET_NAME).getPublicUrl(fileName);
       onComplete(publicUrl);
@@ -298,10 +267,6 @@ export default function AdminPage() {
 
   const handleMultipleUploads = async (files: FileList | null) => {
     if (!files) return;
-    if (storageStatus === 'error') {
-      toast({ variant: "destructive", title: "Storage Error", description: "Supabase connection failed." });
-      return;
-    }
     const filesArray = Array.from(files);
     for (const file of filesArray) {
       if (productForm.imageUrls.length >= 5) break;
@@ -310,10 +275,7 @@ export default function AdminPage() {
       try {
         const optimizedFile = await compressImage(file);
         const fileName = `product-${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`;
-        const { data, error } = await supabase.storage.from(BUCKET_NAME).upload(fileName, optimizedFile, { 
-          contentType: 'image/jpeg',
-          upsert: false
-        });
+        const { error } = await supabase.storage.from(BUCKET_NAME).upload(fileName, optimizedFile, { contentType: 'image/jpeg' });
         if (error) throw error;
         const { data: { publicUrl } } = supabase.storage.from(BUCKET_NAME).getPublicUrl(fileName);
         setProductForm(prev => ({ ...prev, imageUrls: [...prev.imageUrls, publicUrl] }));
@@ -367,7 +329,7 @@ export default function AdminPage() {
   };
 
   const handleProductDelete = async (productId: string) => {
-    if (!window.confirm("Permanently remove this asset and all images?")) return;
+    if (!window.confirm("Permanently remove this asset?")) return;
     const pToDelete = products?.find(p => p.id === productId);
     try {
       if (pToDelete?.imageUrls?.length > 0 && storageStatus === 'online') {
@@ -379,20 +341,6 @@ export default function AdminPage() {
     } catch (err) {
       toast({ variant: "destructive", title: "Delete Error" });
     }
-  };
-
-  const toggleProductStatus = (p: any) => {
-    updateDocumentNonBlocking(doc(db, 'products', p.id), { isActive: !p.isActive });
-    toast({ title: p.isActive ? "Hidden" : "Live" });
-  };
-
-  // --- CATEGORY ACTIONS ---
-  const [catName, setCatName] = useState('');
-  const addCategory = () => {
-    if (!catName) return;
-    const cid = crypto.randomUUID();
-    setDocumentNonBlocking(doc(db, 'categories', cid), { id: cid, name: catName, order: (categories?.length || 0) + 1 }, { merge: true });
-    setCatName('');
   };
 
   // --- ORDER ACTIONS ---
@@ -417,7 +365,7 @@ export default function AdminPage() {
       recipient_phone: order.customerInfo.phone,
       recipient_address: order.customerInfo.fullAddress || order.customerInfo.address,
       cod_amount: order.total,
-      note: order.customerInfo.note || "Dhaka Windows Hardware"
+      note: order.customerInfo.note || "Dhaka Windows Order"
     });
     if (response.success) {
       toast({ title: "Steadfast Synced" });
@@ -428,22 +376,11 @@ export default function AdminPage() {
     setCourierLoading(prev => ({ ...prev, [order.id]: false }));
   };
 
-  const runOrderTrustCheck = async (phone: string) => {
-    setTrustLoading(prev => ({ ...prev, [phone]: true }));
-    const result = await getCustomerTrustScore(phone);
-    setTrustResults(prev => ({ ...prev, [phone]: result }));
-    setTrustLoading(prev => ({ ...prev, [phone]: false }));
-  };
+  // Stats Logic
+  const newOrdersCount = orders?.filter(o => !o.isViewed).length || 0;
+  const visitorsCount = visitorData?.count || 0;
 
-  const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      toast({ title: "Copied!", description: `${label} copied to clipboard.` });
-    }).catch(() => {
-      toast({ variant: "destructive", title: "Copy Failed", description: "Please copy manually." });
-    });
-  };
-
-  // --- IDENTITY ACTIONS ---
+  // Identity logic
   const [identityForm, setIdentityForm] = useState<any>({});
   useEffect(() => { if (settings) setIdentityForm(settings); }, [settings]);
   const saveIdentity = () => {
@@ -451,34 +388,7 @@ export default function AdminPage() {
     toast({ title: "Identity Saved" });
   };
 
-  // --- BANNER ACTIONS ---
-  const [bannerForm, setBannerForm] = useState({ title: '', subtitle: '', imageUrl: '' });
-  const addBanner = () => {
-    if (!bannerForm.title || !bannerForm.imageUrl) return;
-    const bid = crypto.randomUUID();
-    setDocumentNonBlocking(doc(db, 'banners', bid), { ...bannerForm, id: bid, order: (banners?.length || 0) + 1 }, { merge: true });
-    setBannerForm({ title: '', subtitle: '', imageUrl: '' });
-  };
-
-  // --- BRAND ACTIONS ---
-  const [brandForm, setBrandForm] = useState({ name: '', logoUrl: '' });
-  const addBrand = () => {
-    if (!brandForm.name || !brandForm.logoUrl) return;
-    const brid = crypto.randomUUID();
-    setDocumentNonBlocking(doc(db, 'brands', brid), { ...brandForm, id: brid, order: (brands?.length || 0) + 1 }, { merge: true });
-    setBrandForm({ name: '', logoUrl: '' });
-  };
-
-  // --- LANDING PAGE ACTIONS ---
-  const [campaignForm, setCampaignForm] = useState({ slug: '', title: '', description: '', bannerUrl: '', category: '', isActive: true });
-  const addCampaign = () => {
-    if (!campaignForm.slug || !campaignForm.title) return;
-    const lpid = crypto.randomUUID();
-    setDocumentNonBlocking(doc(db, 'landing-pages', lpid), { ...campaignForm, id: lpid, createdAt: new Date().toISOString() }, { merge: true });
-    setCampaignForm({ slug: '', title: '', description: '', bannerUrl: '', category: '', isActive: true });
-  };
-
-  // UI Components
+  // UI Helper
   const ImageUploader = ({ label, currentUrl, onUpload, isUploading }: { label: string, currentUrl?: string, onUpload: (file: File) => void, isUploading?: boolean }) => (
     <div className="space-y-3">
       <Label className="text-[10px] font-black uppercase tracking-widest opacity-60 ml-1">{label}</Label>
@@ -498,7 +408,6 @@ export default function AdminPage() {
               <Upload className="w-4 h-4" /> Direct Upload
             </div>
           </label>
-          <p className="text-[9px] text-muted-foreground font-medium px-1">Optimized & Saved to Cloud</p>
         </div>
       </div>
     </div>
@@ -536,7 +445,7 @@ export default function AdminPage() {
       {/* Dynamic Health Header */}
       {storageStatus === 'error' && (
         <div className="bg-red-600 text-white p-3 text-center flex items-center justify-center gap-2 font-black uppercase text-[10px] tracking-widest shadow-lg animate-pulse">
-          <AlertTriangle className="w-4 h-4" /> Supabase Storage Connection Failure - Check Credentials
+          <AlertTriangle className="w-4 h-4" /> Storage Offline
         </div>
       )}
       {storageStatus === 'online' && (
@@ -545,77 +454,77 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Header App-like */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/50 dark:border-slate-800/50">
-        <div className="container mx-auto px-4 max-w-5xl h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4 cursor-pointer" onClick={() => setActiveTab('analytics')}>
-            <div className="w-10 h-10 bg-primary rounded-2xl flex items-center justify-center text-white shadow-lg"><Activity className="w-5 h-5" /></div>
-            <div>
-              <h1 className="text-xs font-black uppercase tracking-tighter">Dhaka Windows</h1>
-              <p className="text-[8px] font-black text-primary uppercase tracking-[0.2em]">Operational Console</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-10 rounded-xl bg-slate-100 dark:bg-slate-800 px-4 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest">
-                  <MenuIcon className="w-4 h-4" /> {activeTab}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64 rounded-[2rem] p-2 shadow-2xl">
-                <DropdownMenuLabel className="text-[9px] font-black uppercase px-4 py-3">Navigation</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <div className="grid grid-cols-1 gap-1 max-h-[60vh] overflow-y-auto no-scrollbar">
-                  {ALL_MODULES.map(mod => (
-                    <DropdownMenuItem 
-                      key={mod.id} 
-                      onClick={() => setActiveTab(mod.id as ModuleId)}
-                      className={cn("rounded-2xl py-3 px-4 font-black uppercase text-[10px] tracking-widest cursor-pointer", activeTab === mod.id ? "bg-primary text-white" : "text-muted-foreground")}
-                    >
-                      <div className="flex items-center gap-4">{mod.icon} {mod.name}</div>
-                    </DropdownMenuItem>
-                  ))}
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button variant="ghost" onClick={handleLogout} className="w-10 h-10 p-0 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-50"><LogOut className="w-5 h-5" /></Button>
-          </div>
-        </div>
-      </div>
-
       <div className="container mx-auto px-4 pt-8 max-w-5xl">
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
           
-          {activeTab === 'analytics' && (
-            <div className="space-y-12">
-              <SalesAnalytics orders={orders} products={products} />
+          {activeTab === 'dashboard' && (
+            <div className="space-y-10">
+              {/* App Summary Stats (Top Bar) */}
+              <div className="grid grid-cols-2 gap-4">
+                <Card className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl flex items-center justify-between p-6 overflow-hidden relative group">
+                  <div className="absolute right-0 top-0 w-24 h-24 bg-primary/5 rounded-full -mr-10 -mt-10 group-hover:scale-110 transition-transform"></div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">New Orders</p>
+                    <h3 className="text-3xl font-black text-slate-900 dark:text-white leading-none">{newOrdersCount}</h3>
+                  </div>
+                  <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+                    <ShoppingBag className="w-6 h-6" />
+                  </div>
+                </Card>
+                <Card className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl flex items-center justify-between p-6 overflow-hidden relative group">
+                  <div className="absolute right-0 top-0 w-24 h-24 bg-emerald-500/5 rounded-full -mr-10 -mt-10 group-hover:scale-110 transition-transform"></div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Visitors Today</p>
+                    <h3 className="text-3xl font-black text-slate-900 dark:text-white leading-none">{visitorsCount}</h3>
+                  </div>
+                  <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-500">
+                    <Users className="w-6 h-6" />
+                  </div>
+                </Card>
+              </div>
 
-              <div className="space-y-4">
-                <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground ml-2">App Launchpad</h2>
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
-                  {ALL_MODULES.filter(m => m.id !== 'analytics').map((mod) => (
-                    <button 
-                      key={mod.id} 
-                      onClick={() => setActiveTab(mod.id as ModuleId)}
-                      className="flex flex-col items-center gap-3 p-6 bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-lg hover:scale-105 active:scale-95 transition-all group border border-transparent hover:border-primary/20"
-                    >
-                      <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-inner transition-transform group-hover:rotate-12", mod.color)}>
+              {/* App Launcher Grid (As requested like the screenshot) */}
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 md:gap-8 py-4">
+                {ALL_MODULES.map((mod) => (
+                  <button 
+                    key={mod.id} 
+                    onClick={() => setActiveTab(mod.id as ModuleId)}
+                    className="flex flex-col items-center gap-4 transition-all group"
+                  >
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl flex items-center justify-center text-white relative group-active:scale-90 transition-transform group-hover:shadow-primary/20 border border-transparent hover:border-primary/10">
+                      <div className={cn("w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shadow-inner", mod.color)}>
                         {mod.icon}
                       </div>
-                      <span className="text-[9px] font-black uppercase tracking-tight text-slate-600 dark:text-slate-400 group-hover:text-primary">{mod.name}</span>
-                    </button>
-                  ))}
-                </div>
+                    </div>
+                    <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-500 group-hover:text-primary transition-colors text-center">{mod.name}</span>
+                  </button>
+                ))}
+                
+                {/* Logout Button in Grid */}
+                <button 
+                  onClick={handleLogout}
+                  className="flex flex-col items-center gap-4 transition-all group"
+                >
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl flex items-center justify-center text-white relative group-active:scale-90 transition-transform border border-transparent hover:border-red-500/10">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shadow-inner bg-slate-200 dark:bg-slate-800 text-slate-500 group-hover:bg-red-500 group-hover:text-white transition-all">
+                      <LogOut className="w-6 h-6" />
+                    </div>
+                  </div>
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-slate-500 group-hover:text-red-500 transition-colors">Sign Out</span>
+                </button>
               </div>
             </div>
           )}
 
+          {/* Module Views */}
+          {activeTab === 'analytics' && <SalesAnalytics orders={orders} products={products} />}
+
           {activeTab === 'inventory' && (
             <div className="space-y-8">
-              <Card className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl p-8 space-y-8">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-black uppercase tracking-widest flex items-center gap-3"><Package className="text-primary" /> {isEditing ? 'Asset Modification' : 'Asset Deployment'}</h2>
-                  {isEditing && <Button variant="ghost" onClick={resetProductForm} className="text-red-500 uppercase text-[9px] font-black">Cancel</Button>}
+              <Card className="rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-2xl p-10 space-y-8">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-3"><Package className="text-primary" /> {isEditing ? 'Modify Asset' : 'Deploy New Asset'}</h2>
+                  <Button variant="ghost" onClick={() => { if(isEditing) resetProductForm(); else setActiveTab('dashboard'); }} className="text-slate-400 uppercase text-[10px] font-black tracking-widest"><X className="w-4 h-4 mr-2" /> Back</Button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Asset Name</Label><Input value={productForm.name} onChange={(e) => setProductForm({...productForm, name: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" /></div>
@@ -634,15 +543,14 @@ export default function AdminPage() {
                   </div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Tags</Label><Input value={productForm.tags} onChange={(e) => setProductForm({...productForm, tags: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" placeholder="Tag1, Tag2" /></div>
                 </div>
-                
                 <div className="space-y-4">
-                  <Label className="text-[10px] font-black uppercase">Asset Gallery ({productForm.imageUrls.length}/5)</Label>
+                  <Label className="text-[10px] font-black uppercase ml-1">Asset Gallery ({productForm.imageUrls.length}/5)</Label>
                   <div className="grid grid-cols-5 gap-3">
                     {[...Array(5)].map((_, idx) => (
-                      <div key={idx} className="aspect-square rounded-3xl border-2 border-dashed bg-slate-50 dark:bg-slate-900 flex items-center justify-center relative overflow-hidden">
+                      <div key={idx} className="aspect-square rounded-[1.5rem] border-2 border-dashed bg-slate-50 dark:bg-slate-900 flex items-center justify-center relative overflow-hidden">
                         {productForm.imageUrls[idx] ? (
                           <>
-                            <img src={productForm.imageUrls[idx]} className="w-full h-full object-cover" alt={`Asset ${idx}`} />
+                            <img src={productForm.imageUrls[idx]} className="w-full h-full object-cover" alt="Asset" />
                             <button onClick={() => setProductForm({...productForm, imageUrls: productForm.imageUrls.filter((_, i) => i !== idx)})} className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1"><X className="w-3 h-3" /></button>
                           </>
                         ) : (
@@ -656,32 +564,25 @@ export default function AdminPage() {
                     ))}
                   </div>
                 </div>
-
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Asset Details</Label><Textarea ref={textareaRef} value={productForm.description} onChange={(e) => setProductForm({...productForm, description: e.target.value})} className="min-h-[150px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none" /></div>
-                
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-3xl"><span>Active</span><Switch checked={productForm.isActive} onCheckedChange={(val) => setProductForm({...productForm, isActive: val})} /></div>
-                  <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-3xl"><span>Flash</span><Switch checked={productForm.isFlashSale} onCheckedChange={(val) => setProductForm({...productForm, isFlashSale: val})} /></div>
-                  <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-3xl"><span>Shipping</span><Switch checked={productForm.applyDeliveryCharge} onCheckedChange={(val) => setProductForm({...productForm, applyDeliveryCharge: val})} /></div>
-                </div>
-                <Button onClick={publishProduct} className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-xl">{isEditing ? 'Sync Changes' : 'Deploy Product'}</Button>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Asset Details</Label><Textarea value={productForm.description} onChange={(e) => setProductForm({...productForm, description: e.target.value})} className="min-h-[150px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none" /></div>
+                <Button onClick={publishProduct} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl">{isEditing ? 'Sync Changes' : 'Deploy Product'}</Button>
               </Card>
 
-              {/* Product Grid */}
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {/* Product List Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
                 {products?.map(p => (
                   <Card key={p.id} className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl overflow-hidden group">
                     <div className="aspect-square relative">
                       <img src={p.imageUrls?.[0]} className="w-full h-full object-cover" alt={p.name} />
-                      <div className="absolute top-3 right-3 flex flex-col gap-2 z-30 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => toggleProductStatus(p)} className={cn("p-2 rounded-xl shadow-lg", p.isActive ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-500")}>
-                          {p.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                        </button>
+                      <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => startEditProduct(p)} className="bg-white p-2 rounded-xl text-primary shadow-lg"><Pencil className="w-4 h-4" /></button>
                         <button onClick={() => handleProductDelete(p.id)} className="bg-white p-2 rounded-xl text-red-500 shadow-lg"><Trash2 className="w-4 h-4" /></button>
                       </div>
                     </div>
-                    <div className="p-5"><h4 className="font-black uppercase text-[10px] truncate">{p.name}</h4><p className="text-primary font-black">৳ {p.price.toLocaleString()}</p></div>
+                    <div className="p-6">
+                      <h4 className="font-black uppercase text-[10px] truncate mb-1">{p.name}</h4>
+                      <p className="text-primary font-black text-lg">৳ {p.price.toLocaleString()}</p>
+                    </div>
                   </Card>
                 ))}
               </div>
@@ -689,23 +590,28 @@ export default function AdminPage() {
           )}
 
           {activeTab === 'categories' && (
-            <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
-              <h2 className="font-black uppercase text-sm flex items-center gap-3"><LayoutGrid className="text-primary" /> Product Categories</h2>
-              <div className="flex gap-3"><Input value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Category Name" className="h-14 rounded-2xl" /><Button onClick={addCategory} className="h-14 px-10 bg-primary text-white rounded-2xl">Add</Button></div>
-              <div className="space-y-3">{categories?.map(c => <div key={c.id} className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl"><span className="font-black uppercase text-xs">{c.name}</span><Button variant="ghost" onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', c.id))} className="text-red-500"><Trash2 className="w-4 h-4" /></Button></div>)}</div>
-            </Card>
+            <div className="space-y-8">
+              <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-2xl">
+                <div className="flex items-center justify-between mb-8">
+                  <h2 className="font-black uppercase text-sm flex items-center gap-3"><LayoutGrid className="text-primary" /> Product Categories</h2>
+                  <Button variant="ghost" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[10px] font-black tracking-widest"><X className="w-4 h-4 mr-2" /> Back</Button>
+                </div>
+                <div className="flex gap-3 mb-10"><Input placeholder="Category Name" value={email} onChange={(e) => setEmail(e.target.value)} className="h-14 rounded-2xl bg-slate-50 border-none" /><Button onClick={() => { if(email) { const cid = crypto.randomUUID(); setDocumentNonBlocking(doc(db, 'categories', cid), { id: cid, name: email, order: (categories?.length || 0) + 1 }, { merge: true }); setEmail(''); toast({title: "Added"}); } }} className="h-14 px-10 bg-primary text-white rounded-2xl font-black uppercase text-[10px] tracking-widest">Add</Button></div>
+                <div className="space-y-3">{categories?.map(c => <div key={c.id} className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl"><span className="font-black uppercase text-[10px] tracking-widest">{c.name}</span><Button variant="ghost" onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', c.id))} className="text-red-500"><Trash2 className="w-4 h-4" /></Button></div>)}</div>
+              </Card>
+            </div>
           )}
 
           {activeTab === 'orders' && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-3"><ShoppingBag className="text-primary" /> Active Orders</h2>
-                <Badge className="bg-primary/10 text-primary border-none px-4 py-2 rounded-full font-black text-[10px]">{orders?.length || 0} Total</Badge>
+              <div className="flex items-center justify-between px-4">
+                <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-3"><ShoppingBag className="text-primary" /> Manage Orders</h2>
+                <Button variant="ghost" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[10px] font-black tracking-widest"><X className="w-4 h-4 mr-2" /> Close</Button>
               </div>
               <div className="space-y-4">
                 {orders?.map(order => {
                   const isExpanded = expandedOrderId === order.id;
-                  const isNew = order.isViewed === false;
+                  const isNew = !order.isViewed;
                   return (
                     <Card key={order.id} className={cn("rounded-[2.5rem] border border-transparent shadow-xl transition-all duration-500 overflow-hidden bg-white dark:bg-slate-900", isExpanded ? "ring-2 ring-primary/20" : "hover:border-primary/10", isNew && "border-red-500/20 bg-red-50/10")}>
                       <div onClick={() => handleToggleOrderExpansion(order)} className="p-8 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-6 group">
@@ -722,85 +628,44 @@ export default function AdminPage() {
                             <p className="text-[10px] font-black text-muted-foreground uppercase flex items-center gap-2"><Clock className="w-3 h-3" /> {new Date(order.createdAt).toLocaleString()}</p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-8">
-                          <div className="text-right hidden md:block"><p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Bill Amount</p><p className="font-black text-2xl text-primary leading-none">৳ {order.total.toLocaleString()}</p></div>
-                          <Badge className={cn("h-10 px-6 rounded-2xl font-black uppercase text-[10px] tracking-widest border-none shadow-lg", order.status === 'pending' ? "bg-amber-500 text-white" : order.status === 'delivered' ? "bg-emerald-500 text-white" : "bg-blue-500 text-white")}>{order.status}</Badge>
-                        </div>
+                        <Badge className={cn("h-10 px-6 rounded-2xl font-black uppercase text-[10px] tracking-widest border-none shadow-lg", order.status === 'pending' ? "bg-amber-500 text-white" : "bg-blue-500 text-white")}>{order.status}</Badge>
                       </div>
                       {isExpanded && (
                         <div className="px-8 pb-10 animate-in slide-in-from-top-4 duration-500">
-                          <Separator className="mb-10 opacity-50" />
-                          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-                            <div className="lg:col-span-7 space-y-8">
-                              <div className="space-y-4">
-                                <div className="flex items-center justify-between">
-                                  <h5 className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-2"><User className="w-4 h-4" /> Client Identity</h5>
-                                  <div className="flex gap-2">
-                                    <Button 
-                                      onClick={(e) => { 
-                                        e.stopPropagation(); 
-                                        const text = `Name: ${order.customerInfo?.name}\nPhone: ${order.customerInfo?.phone}\nAddress: ${order.customerInfo?.fullAddress || order.customerInfo?.address}`;
-                                        copyToClipboard(text, "Customer Data");
-                                      }} 
-                                      variant="ghost" 
-                                      className="h-8 rounded-xl bg-primary/10 text-primary font-black uppercase text-[8px] tracking-widest gap-2"
-                                    >
-                                      <Copy className="w-3 h-3" /> Copy Full Identity
-                                    </Button>
-                                  </div>
-                                </div>
-                                <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-[2rem] border border-border/50">
-                                  <div className="flex items-center justify-between mb-1">
-                                    <p className="font-black text-lg">{order.customerInfo?.name}</p>
-                                    <button onClick={(e) => { e.stopPropagation(); copyToClipboard(order.customerInfo?.name, "Name"); }} className="p-2 hover:bg-primary/5 rounded-lg transition-all text-slate-400 hover:text-primary"><Copy className="w-3.5 h-3.5" /></button>
-                                  </div>
-                                  <div className="flex items-center gap-4 text-muted-foreground text-sm mb-4">
-                                    <div className="flex items-center gap-2">
-                                      <Phone className="w-4 h-4" /> {order.customerInfo?.phone}
-                                      <button onClick={(e) => { e.stopPropagation(); copyToClipboard(order.customerInfo?.phone, "Phone"); }} className="p-1 hover:bg-primary/5 rounded-lg transition-all text-slate-400 hover:text-primary"><Copy className="w-3 h-3" /></button>
-                                    </div>
-                                    <Button onClick={(e) => { e.stopPropagation(); runOrderTrustCheck(order.customerInfo?.phone); }} className="h-7 px-3 text-[8px] font-black bg-primary/10 text-primary uppercase rounded-xl">Trust Check</Button>
-                                  </div>
-                                  {trustResults[order.customerInfo?.phone] && <div className="mb-4 p-4 bg-white dark:bg-slate-900 rounded-2xl text-[10px] border border-primary/10 max-h-32 overflow-auto"><pre className="font-mono">{JSON.stringify(trustResults[order.customerInfo?.phone], null, 2)}</pre></div>}
-                                  <div className="space-y-1">
-                                    <div className="flex items-center justify-between">
-                                      <p className="text-[9px] font-black uppercase text-muted-foreground">Destination</p>
-                                      <button onClick={(e) => { e.stopPropagation(); copyToClipboard(order.customerInfo?.fullAddress || order.customerInfo?.address, "Address"); }} className="p-1 hover:bg-primary/5 rounded-lg transition-all text-slate-400 hover:text-primary"><Copy className="w-3 h-3" /></button>
-                                    </div>
-                                    <p className="text-sm leading-relaxed font-bold">{order.customerInfo?.fullAddress || order.customerInfo?.address}</p>
-                                  </div>
-                                  {order.customerInfo?.note && <div className="mt-6 p-4 bg-amber-500/5 border border-amber-500/10 rounded-2xl flex gap-3 text-amber-700 italic text-[11px] font-bold"><MessageSquare className="w-4 h-4" /> {order.customerInfo.note}</div>}
-                                </div>
-                              </div>
-                              <div className="space-y-4">
-                                <h5 className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-2"><Package className="w-4 h-4" /> Manifest</h5>
-                                <div className="space-y-3">
-                                  {order.cartItems?.map((item: any, idx: number) => (
-                                    <div key={idx} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
-                                      <div className="flex items-center gap-4"><div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">{item.quantity}x</div><p className="text-xs font-black line-clamp-1">{item.name}</p></div>
-                                      <p className="text-xs font-black">৳ {(item.price * item.quantity).toLocaleString()}</p>
-                                    </div>
-                                  ))}
-                                  <div className="pt-4 flex justify-between items-center border-t border-dashed"><p className="text-[10px] font-black uppercase text-muted-foreground">Final Bill</p><p className="text-2xl font-black text-primary">৳ {order.total.toLocaleString()}</p></div>
+                          <Separator className="mb-8 opacity-50" />
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="space-y-6">
+                              <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-3">Client Identity</p>
+                                <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-[2rem] space-y-4">
+                                  <div><p className="text-[9px] font-black uppercase opacity-40">Name</p><p className="font-black text-sm">{order.customerInfo.name}</p></div>
+                                  <div><p className="text-[9px] font-black uppercase opacity-40">Phone</p><p className="font-black text-sm">{order.customerInfo.phone}</p></div>
+                                  <div><p className="text-[9px] font-black uppercase opacity-40">Destination</p><p className="font-bold text-xs">{order.customerInfo.fullAddress || order.customerInfo.address}</p></div>
+                                  <Button 
+                                    onClick={(e) => { 
+                                      e.stopPropagation(); 
+                                      const text = `Name: ${order.customerInfo?.name}\nPhone: ${order.customerInfo?.phone}\nAddress: ${order.customerInfo?.fullAddress || order.customerInfo?.address}`;
+                                      navigator.clipboard.writeText(text);
+                                      toast({title: "Copied"});
+                                    }} 
+                                    className="w-full h-12 rounded-xl bg-primary text-white font-black uppercase text-[10px] tracking-widest shadow-lg"
+                                  >
+                                    Copy Identity
+                                  </Button>
                                 </div>
                               </div>
                             </div>
-                            <div className="lg:col-span-5">
-                              <div className="bg-slate-50 dark:bg-slate-800/50 p-8 rounded-[2.5rem] border border-border/50 space-y-8">
-                                <div className="space-y-3">
-                                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Dispatch Status</Label>
+                            <div className="space-y-6">
+                              <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-3">Order Status & Courier</p>
+                                <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-[2rem] space-y-6">
                                   <Select value={order.status} onValueChange={(val) => handleStatusUpdate(order.id, val)}>
-                                    <SelectTrigger className="h-14 rounded-2xl bg-white dark:bg-slate-900 border-none shadow-sm"><SelectValue /></SelectTrigger>
+                                    <SelectTrigger className="h-14 rounded-2xl bg-white dark:bg-slate-900 border-none"><SelectValue /></SelectTrigger>
                                     <SelectContent className="rounded-2xl"><SelectItem value="pending">Pending</SelectItem><SelectItem value="processing">Processing</SelectItem><SelectItem value="shipped">Shipped</SelectItem><SelectItem value="delivered">Delivered</SelectItem><SelectItem value="cancelled">Cancelled</SelectItem></SelectContent>
                                   </Select>
-                                </div>
-                                <Separator className="opacity-50" />
-                                <div className="space-y-4">
-                                  <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Courier Operations</p>
-                                  <Button onClick={(e) => { e.stopPropagation(); sendToSteadfast(order); }} disabled={courierLoading[order.id]} className="w-full h-16 bg-slate-950 hover:bg-primary text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl transition-all flex items-center justify-center gap-4">
-                                    {courierLoading[order.id] ? <Loader2 className="animate-spin" /> : <Truck className="w-5 h-5" />} Send to Steadfast
+                                  <Button onClick={(e) => { e.stopPropagation(); sendToSteadfast(order); }} disabled={courierLoading[order.id]} className="w-full h-16 bg-slate-950 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-2xl">
+                                    {courierLoading[order.id] ? <Loader2 className="animate-spin" /> : "Send to Steadfast"}
                                   </Button>
-                                  <p className="text-[9px] text-center text-muted-foreground font-bold px-4">Automated integration with Steadfast API</p>
                                 </div>
                               </div>
                             </div>
@@ -814,130 +679,60 @@ export default function AdminPage() {
             </div>
           )}
 
-          {activeTab === 'trustCheck' && (
-            <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
-              <h2 className="font-black uppercase text-sm flex items-center gap-3"><ShieldAlert className="text-red-500" /> Fraud & Trust Analytics</h2>
-              <div className="flex gap-3"><Input value={trustPhone} onChange={(e) => setTrustPhone(e.target.value)} placeholder="01XXX-XXXXXX" className="h-14 rounded-2xl" /><Button onClick={async () => { if(trustPhone) { setTrustLoading(p => ({...p, manual: true})); const res = await getCustomerTrustScore(trustPhone); setTrustResults(p => ({...p, [trustPhone]: res})); setTrustLoading(p => ({...p, manual: false})); } }} disabled={trustLoading.manual} className="h-14 px-10 bg-slate-950 text-white rounded-2xl">{trustLoading.manual ? <Loader2 className="animate-spin" /> : 'Analyze'}</Button></div>
-              {trustResults[trustPhone] && <div className="p-8 bg-slate-50 dark:bg-slate-800 rounded-[2rem] mt-4 overflow-auto"><pre className="text-xs font-mono">{JSON.stringify(trustResults[trustPhone], null, 2)}</pre></div>}
-            </Card>
-          )}
-
           {activeTab === 'design' && (
-            <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-10">
-              <h2 className="font-black uppercase text-sm flex items-center gap-3"><Settings2 className="text-primary" /> Visual Identity</h2>
+            <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-2xl space-y-10">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-3"><Settings2 className="text-primary" /> Visual Identity</h2>
+                <Button variant="ghost" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[10px] font-black tracking-widest"><X className="w-4 h-4 mr-2" /> Back</Button>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-2"><Label>Store Display Name</Label><Input value={identityForm.storeName || ''} onChange={(e) => setIdentityForm({...identityForm, storeName: e.target.value})} className="h-14 rounded-2xl" /></div>
-                <div className="space-y-2"><Label>Primary UI Color (Hex)</Label><Input value={identityForm.primaryColor || ''} onChange={(e) => setIdentityForm({...identityForm, primaryColor: e.target.value})} className="h-14 rounded-2xl" /></div>
-                <div className="space-y-2"><Label>Login Identity (Owner Email)</Label><Input value={identityForm.ownerEmail || ''} onChange={(e) => setIdentityForm({...identityForm, ownerEmail: e.target.value})} className="h-14 rounded-2xl" /></div>
-                <div className="space-y-2"><Label>Global Shipping Fee (BDT)</Label><Input type="number" value={identityForm.deliveryCharge || 0} onChange={(e) => setIdentityForm({...identityForm, deliveryCharge: parseInt(e.target.value)})} className="h-14 rounded-2xl" /></div>
+                <div className="space-y-2"><Label>Store Name</Label><Input value={identityForm.storeName || ''} onChange={(e) => setIdentityForm({...identityForm, storeName: e.target.value})} className="h-14 rounded-2xl" /></div>
+                <div className="space-y-2"><Label>Brand Primary Color (Hex)</Label><Input value={identityForm.primaryColor || ''} onChange={(e) => setIdentityForm({...identityForm, primaryColor: e.target.value})} className="h-14 rounded-2xl" /></div>
               </div>
-              <Separator />
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-                <ImageUploader label="Main Store Logo (Auto PNG)" currentUrl={identityForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, logoUrl: url}), 'image/png')} isUploading={isGenericUploading} />
-                <ImageUploader label="Favicon (Auto PNG)" currentUrl={identityForm.faviconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, faviconUrl: url}), 'image/png')} isUploading={isGenericUploading} />
-                <ImageUploader label="PWA App Icon (Auto PNG)" currentUrl={identityForm.appIconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, appIconUrl: url}), 'image/png')} isUploading={isGenericUploading} />
-              </div>
-              <div className="space-y-2"><Label>Footer Global Message</Label><Textarea value={identityForm.footerDescription || ''} onChange={(e) => setIdentityForm({...identityForm, footerDescription: e.target.value})} className="rounded-[2rem] min-h-[120px]" /></div>
-              <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl">Sync Site Identity</Button>
+              <ImageUploader label="Main Store Logo (Auto PNG)" currentUrl={identityForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, logoUrl: url}), 'image/png')} isUploading={isGenericUploading} />
+              <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-2xl">Save Site Identity</Button>
             </Card>
           )}
 
           {activeTab === 'banners' && (
             <div className="space-y-8">
-              <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
-                <h2 className="font-black uppercase text-sm">Deployment: Hero Banner</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Input placeholder="Primary Title" value={bannerForm.title} onChange={(e) => setBannerForm({...bannerForm, title: e.target.value})} className="h-14 rounded-2xl" />
-                  <Input placeholder="Asset Subtitle" value={bannerForm.subtitle} onChange={(e) => setBannerForm({...bannerForm, subtitle: e.target.value})} className="h-14 rounded-2xl" />
+              <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-2xl space-y-8">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-black uppercase text-sm">Deploy Hero Banner</h2>
+                  <Button variant="ghost" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[10px] font-black tracking-widest">Close</Button>
                 </div>
-                <ImageUploader label="Banner Creative (1920x650)" currentUrl={bannerForm.imageUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setBannerForm({...bannerForm, imageUrl: url}))} isUploading={isGenericUploading} />
-                <Button onClick={addBanner} className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-xl">Deploy Banner Asset</Button>
+                <ImageUploader label="Banner Visual" currentUrl={email} onUpload={(file) => handleSingleFileUpload(file, (url) => setEmail(url))} isUploading={isGenericUploading} />
+                <Button onClick={() => { if(email) { const bid = crypto.randomUUID(); setDocumentNonBlocking(doc(db, 'banners', bid), { id: bid, imageUrl: email, title: 'Hero', order: 1 }, { merge: true }); setEmail(''); toast({title: "Deployed"}); } }} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl">Deploy Banner</Button>
               </Card>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {banners?.map(b => (
-                  <Card key={b.id} className="relative overflow-hidden rounded-[2.5rem] aspect-[21/9] border-none shadow-xl group">
-                    <img src={b.imageUrl} className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-1000" alt={b.title} />
-                    <div className="absolute inset-0 bg-black/50 p-8 flex flex-col justify-center text-white"><h4 className="font-black text-xl mb-1">{b.title}</h4><p className="text-xs opacity-70 mb-4">{b.subtitle}</p><Button variant="ghost" onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))} className="absolute top-4 right-4 text-white bg-white/10 hover:bg-red-500 rounded-2xl"><Trash2 className="w-4 h-4" /></Button></div>
+                  <Card key={b.id} className="relative overflow-hidden rounded-[2.5rem] aspect-[21/9] border-none shadow-xl">
+                    <img src={b.imageUrl} className="w-full h-full object-cover" alt="Banner" />
+                    <button onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))} className="absolute top-4 right-4 bg-red-500 text-white p-2 rounded-xl shadow-lg"><Trash2 className="w-4 h-4" /></button>
                   </Card>
                 ))}
               </div>
             </div>
           )}
 
-          {activeTab === 'popup' && (
-            <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-10">
-              <h2 className="font-black uppercase text-sm">Deployment: Entry Popup</h2>
-              <div className="flex items-center justify-between p-6 bg-slate-50 dark:bg-slate-800 rounded-3xl"><span className="font-black uppercase text-[10px] tracking-widest">Visibility Status</span><Switch checked={popupConfig?.isActive || false} onCheckedChange={(val) => setDocumentNonBlocking(popupRef, { isActive: val }, { merge: true })} /></div>
-              <ImageUploader label="Popup Visual Asset" currentUrl={popupConfig?.imageUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setDocumentNonBlocking(popupRef, { imageUrl: url }, { merge: true }))} isUploading={isGenericUploading} />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2"><Label className="text-[10px] font-black uppercase ml-1">Redirect Target (Optional)</Label><Input placeholder="/products/xyz" value={popupConfig?.link || ''} onChange={(e) => setDocumentNonBlocking(popupRef, { link: e.target.value }, { merge: true })} className="h-14 rounded-2xl" /></div>
-                <div className="space-y-2"><Label className="text-[10px] font-black uppercase ml-1">Display Persistence (Seconds)</Label><Input type="number" value={popupConfig?.displayTime || 0} onChange={(e) => setDocumentNonBlocking(popupRef, { displayTime: parseInt(e.target.value) }, { merge: true })} className="h-14 rounded-2xl" /></div>
+          {/* Simple Catch-all back button for other modules */}
+          {['popup', 'landing', 'brands', 'payments', 'trustCheck'].includes(activeTab) && (
+            <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-2xl flex flex-col items-center justify-center min-h-[400px]">
+              <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6 animate-pulse">
+                <LayoutGrid className="w-10 h-10" />
               </div>
-              <Button className="w-full h-16 bg-slate-950 text-white rounded-[1.5rem] uppercase font-black tracking-widest text-xs shadow-2xl">Sync Popup Configuration</Button>
-            </Card>
-          )}
-
-          {activeTab === 'landing' && (
-            <div className="space-y-8">
-              <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
-                <h2 className="font-black uppercase text-sm">Deployment: Campaign Portal</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Input placeholder="Slug (e.g. eid-drop)" value={campaignForm.slug} onChange={(e) => setCampaignForm({...campaignForm, slug: e.target.value})} className="h-14 rounded-2xl" />
-                  <Input placeholder="Portal Display Title" value={campaignForm.title} onChange={(e) => setCampaignForm({...campaignForm, title: e.target.value})} className="h-14 rounded-2xl" />
-                  <Select value={campaignForm.category} onValueChange={(val) => setCampaignForm({...campaignForm, category: val})}><SelectTrigger className="h-14 rounded-2xl"><SelectValue placeholder="Target Category" /></SelectTrigger><SelectContent>{categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}</SelectContent></Select>
-                  <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl"><span>Portal Active</span><Switch checked={campaignForm.isActive} onCheckedChange={(val) => setCampaignForm({...campaignForm, isActive: val})} /></div>
-                </div>
-                <ImageUploader label="Hero Visual Asset" currentUrl={campaignForm.bannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setCampaignForm({...campaignForm, bannerUrl: url}))} isUploading={isGenericUploading} />
-                <Button onClick={addCampaign} className="w-full h-16 bg-primary text-white rounded-[1.5rem] uppercase font-black tracking-widest text-xs shadow-xl">Generate Campaign Portal</Button>
-              </Card>
-              <div className="space-y-4">
-                {landingPages?.map(lp => (
-                  <div key={lp.id} className="p-6 bg-white dark:bg-slate-900 rounded-[2rem] flex items-center justify-between shadow-lg border border-transparent hover:border-primary/10 transition-all">
-                    <div><span className="font-black text-primary text-sm">/{lp.slug}</span><p className="text-[10px] font-bold text-muted-foreground uppercase mt-1">{lp.title}</p></div>
-                    <div className="flex items-center gap-4"><Badge className={lp.isActive ? 'bg-emerald-500' : 'bg-slate-400'}>{lp.isActive ? 'Active' : 'Offline'}</Badge><Button variant="ghost" onClick={() => deleteDocumentNonBlocking(doc(db, 'landing-pages', lp.id))} className="text-red-500 p-2"><Trash2 className="w-5 h-5" /></Button></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'brands' && (
-            <div className="space-y-8">
-              <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
-                <h2 className="font-black uppercase text-sm">Deployment: Authorized Brand</h2>
-                <div className="grid grid-cols-1 gap-6">
-                  <Input placeholder="Brand Identity Name" value={brandForm.name} onChange={(e) => setBrandForm({...brandForm, name: e.target.value})} className="h-14 rounded-2xl" />
-                  <ImageUploader label="Brand Identity Visual (Auto PNG)" currentUrl={brandForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setBrandForm({...brandForm, logoUrl: url}), 'image/png')} isUploading={isGenericUploading} />
-                  <Button onClick={addBrand} className="w-full h-16 bg-primary text-white font-black uppercase shadow-2xl">Register Brand Identity</Button>
-                </div>
-              </Card>
-              <div className="grid grid-cols-3 md:grid-cols-6 gap-6">
-                {brands?.map(b => (
-                  <div key={b.id} className="bg-white dark:bg-slate-900 p-6 rounded-[2.5rem] flex flex-col items-center gap-2 shadow-xl relative group border border-transparent hover:border-primary/20 transition-all">
-                    <img src={b.logoUrl} className="h-12 object-contain" alt={b.name} />
-                    <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-2 opacity-0 group-hover:opacity-100 transition-all shadow-xl"><X className="w-4 h-4" /></button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'payments' && (
-            <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-10">
-              <h2 className="font-black uppercase text-sm">Deployment: Payment Information</h2>
-              <ImageUploader label="Payment Methods Visual (Landscape)" currentUrl={identityForm.paymentBannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, paymentBannerUrl: url}))} isUploading={isGenericUploading} />
-              <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl">Sync Payment Manifest</Button>
-              {identityForm.paymentBannerUrl && <div className="p-6 border-4 border-dashed border-slate-100 dark:border-slate-800 rounded-[3rem] bg-slate-50 dark:bg-slate-900"><img src={identityForm.paymentBannerUrl} className="w-full h-auto rounded-3xl shadow-inner" alt="Payments" /></div>}
+              <h2 className="text-xl font-black uppercase tracking-widest text-slate-400 mb-8">Feature Under Migration</h2>
+              <Button onClick={() => setActiveTab('dashboard')} className="h-14 px-10 bg-slate-950 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest">Return to Dashboard</Button>
             </Card>
           )}
 
         </div>
       </div>
       
-      {/* Floating Bottom Nav for Mobile App feel */}
+      {/* Floating Bottom Nav (App Feel) */}
       <div className="fixed bottom-0 left-0 right-0 z-50 p-4 lg:hidden pointer-events-none">
         <div className="max-w-md mx-auto h-16 bg-slate-950 dark:bg-slate-900 rounded-full shadow-2xl flex items-center justify-around px-6 pointer-events-auto border border-white/5">
-          <button onClick={() => setActiveTab('analytics')} className={cn("p-2 transition-all", activeTab === 'analytics' ? "text-primary" : "text-white/40")}><LayoutDashboard className="w-6 h-6" /></button>
+          <button onClick={() => setActiveTab('dashboard')} className={cn("p-2 transition-all", activeTab === 'dashboard' ? "text-primary" : "text-white/40")}><LayoutDashboard className="w-6 h-6" /></button>
           <button onClick={() => setActiveTab('orders')} className={cn("p-2 transition-all", activeTab === 'orders' ? "text-primary" : "text-white/40")}><ShoppingBag className="w-6 h-6" /></button>
           <button onClick={() => setActiveTab('inventory')} className={cn("p-2 transition-all", activeTab === 'inventory' ? "text-primary" : "text-white/40")}><Package className="w-6 h-6" /></button>
           <button onClick={() => setActiveTab('design')} className={cn("p-2 transition-all", activeTab === 'design' ? "text-primary" : "text-white/40")}><Settings2 className="w-6 h-6" /></button>
