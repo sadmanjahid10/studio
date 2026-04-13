@@ -329,6 +329,12 @@ export default function AdminPage() {
     toast({ title: isEditing ? "Updated" : "Deployed" }); resetProductForm();
   };
 
+  const toggleProductVisibility = (p: any) => {
+    const newStatus = p.isActive === false ? true : false;
+    updateDocumentNonBlocking(doc(db, 'products', p.id), { isActive: newStatus });
+    toast({ title: newStatus ? "Product Visible" : "Product Hidden" });
+  };
+
   const handleProductDelete = async (productId: string) => {
     if (!window.confirm("Permanently remove this asset?")) return;
     const pToDelete = products?.find(p => p.id === productId);
@@ -573,6 +579,16 @@ export default function AdminPage() {
                     ))}
                   </div>
                 </div>
+                <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl">
+                  <div className="space-y-0.5">
+                    <Label className="text-[10px] font-black uppercase tracking-widest">Visibility</Label>
+                    <p className="text-[9px] text-muted-foreground">Show or hide this product from customers</p>
+                  </div>
+                  <Switch 
+                    checked={productForm.isActive} 
+                    onCheckedChange={(val) => setProductForm({...productForm, isActive: val})} 
+                  />
+                </div>
                 <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Asset Details</Label><Textarea value={productForm.description} onChange={(e) => setProductForm({...productForm, description: e.target.value})} className="min-h-[150px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none" /></div>
                 <Button onClick={publishProduct} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl">{isEditing ? 'Sync Changes' : 'Deploy Product'}</Button>
               </Card>
@@ -580,13 +596,21 @@ export default function AdminPage() {
               {/* Product List Grid */}
               <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
                 {products?.map(p => (
-                  <Card key={p.id} className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl overflow-hidden group">
+                  <Card key={p.id} className={cn("rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl overflow-hidden group transition-all", p.isActive === false && "opacity-50 grayscale-[0.5]")}>
                     <div className="aspect-square relative">
                       <img src={p.imageUrls?.[0]} className="w-full h-full object-cover" alt={p.name} />
                       <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => startEditProduct(p)} className="bg-white p-2 rounded-xl text-primary shadow-lg"><Pencil className="w-4 h-4" /></button>
+                        <button onClick={() => toggleProductVisibility(p)} className="bg-white p-2 rounded-xl text-amber-500 shadow-lg">
+                          {p.isActive !== false ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </button>
                         <button onClick={() => handleProductDelete(p.id)} className="bg-white p-2 rounded-xl text-red-500 shadow-lg"><Trash2 className="w-4 h-4" /></button>
                       </div>
+                      {p.isActive === false && (
+                        <div className="absolute inset-0 bg-black/20 flex items-center justify-center pointer-events-none">
+                          <Badge className="bg-black/60 text-white font-black uppercase text-[8px] tracking-widest border-none">HIDDEN</Badge>
+                        </div>
+                      )}
                     </div>
                     <div className="p-6">
                       <h4 className="font-black uppercase text-[10px] truncate mb-1">{p.name}</h4>
