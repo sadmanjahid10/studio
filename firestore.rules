@@ -53,5 +53,11 @@ service cloud.firestore {
     match /stats/{allStats=**} {
       allow read, write: if true;
     }
+
+    // Security Rules for Blocked Users
+    match /blocked-users/{blockedId} {
+      allow read: if true;
+      allow write: if true;
+    }
   }
 }
