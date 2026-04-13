@@ -132,6 +132,7 @@ export default function AdminPage() {
   const [loggedUser, setLoggedUser] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<ModuleId>('analytics');
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [storageStatus, setStorageStatus] = useState<'checking' | 'online' | 'error'>('checking');
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -143,6 +144,25 @@ export default function AdminPage() {
   const [trustLoading, setTrustLoading] = useState<Record<string, boolean>>({});
   const [trustResults, setTrustResults] = useState<Record<string, any>>({});
   const [courierLoading, setCourierLoading] = useState<Record<string, boolean>>({});
+
+  // --- STORAGE HEALTH CHECK ---
+  useEffect(() => {
+    const verifyStorage = async () => {
+      if (!isSupabaseConfigured()) {
+        setStorageStatus('error');
+        return;
+      }
+      try {
+        const { error } = await supabase.storage.from('inventory-images').list('', { limit: 1 });
+        if (error) throw error;
+        setStorageStatus('online');
+      } catch (err) {
+        console.error("Supabase Connectivity Error:", err);
+        setStorageStatus('error');
+      }
+    };
+    verifyStorage();
+  }, []);
 
   // Firestore Refs
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
@@ -168,10 +188,6 @@ export default function AdminPage() {
 
   const popupRef = useMemoFirebase(() => doc(db, 'settings', 'popup'), [db]);
   const { data: popupConfig } = useDoc(popupRef);
-
-  const todayStr = new Date().toISOString().split('T')[0];
-  const dailyStatsRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'daily', todayStr), [db, todayStr]);
-  const { data: dailyVisitors } = useDoc(dailyStatsRef);
 
   useEffect(() => {
     const syncAuth = async () => {
@@ -255,8 +271,8 @@ export default function AdminPage() {
 
   const handleSingleFileUpload = async (file: File | null, onComplete: (url: string) => void, targetFormat = 'image/jpeg') => {
     if (!file) return;
-    if (!isSupabaseConfigured()) {
-      toast({ variant: "destructive", title: "Supabase Not Configured", description: "Please check your Supabase URL and Key." });
+    if (storageStatus === 'error') {
+      toast({ variant: "destructive", title: "Storage Error", description: "Could not connect to Supabase. Check your dashboard." });
       return;
     }
     setIsGenericUploading(true);
@@ -281,6 +297,10 @@ export default function AdminPage() {
 
   const handleMultipleUploads = async (files: FileList | null) => {
     if (!files) return;
+    if (storageStatus === 'error') {
+      toast({ variant: "destructive", title: "Storage Error", description: "Supabase connection failed." });
+      return;
+    }
     const filesArray = Array.from(files);
     for (const file of filesArray) {
       if (productForm.imageUrls.length >= 5) break;
@@ -349,7 +369,7 @@ export default function AdminPage() {
     if (!window.confirm("Permanently remove this asset and all images?")) return;
     const pToDelete = products?.find(p => p.id === productId);
     try {
-      if (pToDelete?.imageUrls?.length > 0 && isSupabaseConfigured()) {
+      if (pToDelete?.imageUrls?.length > 0 && storageStatus === 'online') {
         const paths = pToDelete.imageUrls.map((url: string) => url.split('/').pop()).filter(Boolean);
         await supabase.storage.from(BUCKET_NAME).remove(paths);
       }
@@ -512,9 +532,15 @@ export default function AdminPage() {
 
   return (
     <div className="bg-[#f8fafc] dark:bg-slate-950 min-h-screen pb-32">
-      {!isSupabaseConfigured() && (
-        <div className="bg-amber-500 text-white p-3 text-center flex items-center justify-center gap-2 font-black uppercase text-[10px] tracking-widest">
-          <AlertTriangle className="w-4 h-4" /> Supabase Connection Error
+      {/* Dynamic Health Header */}
+      {storageStatus === 'error' && (
+        <div className="bg-red-600 text-white p-3 text-center flex items-center justify-center gap-2 font-black uppercase text-[10px] tracking-widest shadow-lg animate-pulse">
+          <AlertTriangle className="w-4 h-4" /> Supabase Storage Connection Failure - Check Credentials
+        </div>
+      )}
+      {storageStatus === 'online' && (
+        <div className="bg-emerald-500 text-white p-1 text-center flex items-center justify-center gap-2 font-black uppercase text-[8px] tracking-[0.3em] opacity-80">
+          <CheckCircle2 className="w-3 h-3" /> Cloud Storage Active
         </div>
       )}
 
@@ -561,10 +587,8 @@ export default function AdminPage() {
           
           {activeTab === 'analytics' && (
             <div className="space-y-12">
-              {/* Modern SaaS Analytics Component */}
               <SalesAnalytics orders={orders} products={products} />
 
-              {/* Module Launchpad */}
               <div className="space-y-4">
                 <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground ml-2">App Launchpad</h2>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
