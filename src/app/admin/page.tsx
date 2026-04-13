@@ -34,7 +34,6 @@ import {
   XCircle,
   TrendingUp,
   Users,
-  Clock,
   CalendarDays,
   Bell,
   Monitor,
@@ -104,6 +103,7 @@ import { clearAdminSessionAction, getAdminSessionAction, setAdminSessionAction }
 import { createSteadfastOrder } from '@/app/actions/courier';
 import { getCustomerTrustScore } from '@/app/actions/trust';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import SalesAnalytics from '@/components/SalesAnalytics';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -172,30 +172,6 @@ export default function AdminPage() {
   const todayStr = new Date().toISOString().split('T')[0];
   const dailyStatsRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'daily', todayStr), [db, todayStr]);
   const { data: dailyVisitors } = useDoc(dailyStatsRef);
-
-  // Stats calculation
-  const stats = useMemo(() => {
-    if (!orders) return { todayRevenue: 0, todayOrders: 0, pendingOrders: 0, monthlyRevenue: 0, totalRevenue: 0 };
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-    return orders.reduce((acc, order) => {
-      const orderTime = new Date(order.createdAt).getTime();
-      const orderTotal = order.total || 0;
-      acc.totalRevenue += orderTotal;
-      if (orderTime >= startOfToday) {
-        acc.todayRevenue += orderTotal;
-        acc.todayOrders += 1;
-      }
-      if (orderTime >= startOfMonth) {
-        acc.monthlyRevenue += orderTotal;
-      }
-      if (order.status === 'pending') {
-        acc.pendingOrders += 1;
-      }
-      return acc;
-    }, { todayRevenue: 0, todayOrders: 0, pendingOrders: 0, monthlyRevenue: 0, totalRevenue: 0 });
-  }, [orders]);
 
   useEffect(() => {
     const syncAuth = async () => {
@@ -575,7 +551,7 @@ export default function AdminPage() {
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="ghost" onClick={handleLogout} className="w-10 h-10 p-0 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500"><LogOut className="w-5 h-5" /></Button>
+            <Button variant="ghost" onClick={handleLogout} className="w-10 h-10 p-0 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-50"><LogOut className="w-5 h-5" /></Button>
           </div>
         </div>
       </div>
@@ -584,14 +560,9 @@ export default function AdminPage() {
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
           
           {activeTab === 'analytics' && (
-            <div className="space-y-8">
-              {/* Stats Overview */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Card className="p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl"><h3 className="text-[9px] font-black uppercase text-emerald-600 mb-2 tracking-widest flex items-center gap-2"><TrendingUp className="w-3 h-3" /> Today</h3><p className="text-2xl font-black tracking-tighter">৳ {stats.todayRevenue.toLocaleString()}</p></Card>
-                <Card className="p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl"><h3 className="text-[9px] font-black uppercase text-red-600 mb-2 tracking-widest flex items-center gap-2"><Clock className="w-3 h-3" /> Pending</h3><p className="text-2xl font-black tracking-tighter">{stats.pendingOrders}</p></Card>
-                <Card className="p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl"><h3 className="text-[9px] font-black uppercase text-blue-600 mb-2 tracking-widest flex items-center gap-2"><Users className="w-3 h-3" /> Traffic</h3><p className="text-2xl font-black tracking-tighter">{dailyVisitors?.count || 0}</p></Card>
-                <Card className="p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl"><h3 className="text-[9px] font-black uppercase text-purple-600 mb-2 tracking-widest flex items-center gap-2"><CalendarDays className="w-3 h-3" /> Monthly</h3><p className="text-2xl font-black tracking-tighter">৳ {stats.monthlyRevenue.toLocaleString()}</p></Card>
-              </div>
+            <div className="space-y-12">
+              {/* Modern SaaS Analytics Component */}
+              <SalesAnalytics orders={orders} products={products} />
 
               {/* Module Launchpad */}
               <div className="space-y-4">
@@ -611,15 +582,6 @@ export default function AdminPage() {
                   ))}
                 </div>
               </div>
-
-              <Card className="p-10 rounded-[3rem] bg-slate-950 border-none shadow-2xl text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl"></div>
-                <div className="relative z-10">
-                  <div className="w-16 h-16 rounded-3xl bg-white/10 flex items-center justify-center text-primary mx-auto mb-4"><Coins className="w-8 h-8" /></div>
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-1">Total Lifetime Revenue</h3>
-                  <p className="text-4xl font-black text-white tracking-tighter">৳ {stats.totalRevenue.toLocaleString()}</p>
-                </div>
-              </Card>
             </div>
           )}
 
