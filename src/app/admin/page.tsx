@@ -60,7 +60,10 @@ import {
   EyeOff,
   Languages,
   ImageIcon as LucideImageIcon,
-  AlertTriangle
+  AlertTriangle,
+  ChevronRight,
+  User,
+  MessageSquare
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -133,6 +136,7 @@ export default function AdminPage() {
   
   const [trustLoading, setTrustLoading] = useState<Record<string, boolean>>({});
   const [trustResults, setTrustResults] = useState<Record<string, any>>({});
+  const [courierLoading, setCourierLoading] = useState<Record<string, boolean>>({});
 
   // Firestore Refs
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
@@ -374,7 +378,6 @@ export default function AdminPage() {
     
     const productToDelete = products?.find(p => p.id === productId);
     try {
-      // 1. Delete images from Supabase Storage
       if (productToDelete?.imageUrls && productToDelete.imageUrls.length > 0) {
         const pathsToDelete = productToDelete.imageUrls.map((url: string) => {
           try { 
@@ -390,8 +393,6 @@ export default function AdminPage() {
           }
         }
       }
-
-      // 2. Delete document from Firestore
       await deleteDoc(doc(db, 'products', productId));
       toast({ title: "Deleted Successfully", description: "Record and assets cleared." });
     } catch (err: any) {
@@ -407,6 +408,45 @@ export default function AdminPage() {
     const cid = crypto.randomUUID();
     setDocumentNonBlocking(doc(db, 'categories', cid), { id: cid, name: catName, order: (categories?.length || 0) + 1 }, { merge: true });
     setCatName(''); toast({ title: "Category Added" });
+  };
+
+  // --- ORDER ACTIONS ---
+  const handleStatusUpdate = (orderId: string, newStatus: string) => {
+    updateDocumentNonBlocking(doc(db, 'orders', orderId), { status: newStatus });
+    toast({ title: "Status Updated", description: `Order is now ${newStatus.toUpperCase()}` });
+  };
+
+  const sendToSteadfast = async (order: any) => {
+    setCourierLoading(prev => ({ ...prev, [order.id]: true }));
+    try {
+      const response = await createSteadfastOrder({
+        invoice: order.id.slice(0, 8).toUpperCase(),
+        recipient_name: order.customerInfo.name,
+        recipient_phone: order.customerInfo.phone,
+        recipient_address: order.customerInfo.fullAddress || order.customerInfo.address,
+        cod_amount: order.total,
+        note: order.customerInfo.note || "Dhaka Windows Hardware"
+      });
+
+      if (response.success) {
+        toast({ title: "Steadfast Success", description: "Order created in courier panel." });
+        handleStatusUpdate(order.id, 'processing');
+      } else {
+        toast({ variant: "destructive", title: "Courier Failed", description: response.message });
+      }
+    } catch (err) {
+      toast({ variant: "destructive", title: "System Error", description: "Could not connect to courier API." });
+    } finally {
+      setCourierLoading(prev => ({ ...prev, [order.id]: false }));
+    }
+  };
+
+  const runOrderTrustCheck = async (phone: string) => {
+    if (!phone) return;
+    setTrustLoading(prev => ({ ...prev, [phone]: true }));
+    const result = await getCustomerTrustScore(phone);
+    setTrustResults(prev => ({ ...prev, [phone]: result }));
+    setTrustLoading(prev => ({ ...prev, [phone]: false }));
   };
 
   // --- IDENTITY ACTIONS ---
@@ -518,7 +558,6 @@ export default function AdminPage() {
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950 min-h-screen pb-32">
-      {/* Configuration Status Banner */}
       {!isSupabaseConfigured() && (
         <div className="bg-amber-500 text-white p-3 text-center flex items-center justify-center gap-2 font-black uppercase text-[10px] tracking-widest animate-pulse">
           <AlertTriangle className="w-4 h-4" /> 
@@ -545,7 +584,7 @@ export default function AdminPage() {
                     <DropdownMenuItem 
                       key={mod.id} 
                       onClick={() => setActiveTab(mod.id as ModuleId)}
-                      className={cn("rounded-2xl py-3 px-4 font-black uppercase text-[10px] tracking-widest", activeTab === mod.id ? "bg-primary text-white" : "text-muted-foreground")}
+                      className={cn("rounded-2xl py-3 px-4 font-black uppercase text-[10px] tracking-widest cursor-pointer", activeTab === mod.id ? "bg-primary text-white" : "text-muted-foreground")}
                     >
                       <div className="flex items-center gap-4">{mod.icon} {mod.name}</div>
                     </DropdownMenuItem>
@@ -621,46 +660,7 @@ export default function AdminPage() {
 
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black uppercase ml-1 opacity-60">Specs / Details</Label>
-                  <div className="flex items-center gap-2 mb-2 p-2 bg-slate-100 dark:bg-slate-800 rounded-xl w-fit">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="h-8 w-8 p-0" 
-                      onClick={() => {
-                        const textarea = textareaRef.current;
-                        if (!textarea) return;
-                        const start = textarea.selectionStart;
-                        const end = textarea.selectionEnd;
-                        const text = productForm.description;
-                        const selected = text.substring(start, end);
-                        const newText = text.substring(0, start) + `**${selected}**` + text.substring(end);
-                        setProductForm({...productForm, description: newText});
-                      }}
-                    >
-                      <Bold className="w-4 h-4" />
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="h-8 w-8 p-0"
-                      onClick={() => {
-                        const textarea = textareaRef.current;
-                        if (!textarea) return;
-                        const start = textarea.selectionStart;
-                        const text = productForm.description;
-                        const newText = text.substring(0, start) + "\n- " + text.substring(start);
-                        setProductForm({...productForm, description: newText});
-                      }}
-                    >
-                      <ListIcon className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  <Textarea 
-                    ref={textareaRef}
-                    value={productForm.description} 
-                    onChange={(e) => setProductForm({...productForm, description: e.target.value})} 
-                    className="min-h-[150px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none" 
-                  />
+                  <Textarea ref={textareaRef} value={productForm.description} onChange={(e) => setProductForm({...productForm, description: e.target.value})} className="min-h-[150px] rounded-[2rem] bg-slate-50 dark:bg-slate-800 border-none" />
                 </div>
                 <div className="grid grid-cols-3 gap-4">
                   <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl"><span>Active</span><Switch checked={productForm.isActive} onCheckedChange={(val) => setProductForm({...productForm, isActive: val})} /></div>
@@ -672,21 +672,11 @@ export default function AdminPage() {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {products?.map(p => (
                   <Card key={p.id} className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl overflow-hidden group">
-                    <div className="aspect-square relative"><img src={p.imageUrls?.[0]} className="w-full h-full object-cover" alt={p.name} />
+                    <div className="aspect-square relative">
+                      <img src={p.imageUrls?.[0]} className="w-full h-full object-cover" alt={p.name} />
                       <div className="absolute top-3 right-3 flex flex-col gap-2 z-30 pointer-events-auto">
                         <button onClick={() => startEditProduct(p)} className="bg-white p-2 rounded-xl text-primary shadow-lg hover:scale-110 transition-transform"><Pencil className="w-4 h-4" /></button>
                         <button onClick={(e) => handleProductDelete(e, p.id)} className="bg-white p-2 rounded-xl text-red-500 shadow-lg hover:scale-110 transition-transform"><Trash2 className="w-4 h-4" /></button>
-                      </div>
-                      <div className="absolute top-3 left-3 z-30 pointer-events-auto">
-                        <button 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            updateDocumentNonBlocking(doc(db, 'products', p.id), { isActive: !p.isActive });
-                          }}
-                          className={cn("p-2 rounded-xl shadow-lg transition-all", p.isActive ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-500")}
-                        >
-                          {p.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                        </button>
                       </div>
                     </div>
                     <div className="p-5 space-y-2"><h4 className="font-black uppercase text-[10px] truncate">{p.name}</h4><p className="text-primary font-black">৳ {p.price.toLocaleString()}</p></div>
@@ -705,23 +695,176 @@ export default function AdminPage() {
           )}
 
           {activeTab === 'orders' && (
-            <div className="space-y-4">
-              {orders?.map(order => (
-                <Card key={order.id} className="p-6 rounded-3xl bg-white dark:bg-slate-900 border-none shadow-lg">
-                  <div className="flex items-center justify-between mb-4">
-                    <div><h4 className="font-black text-lg">#{order.id.slice(0,8).toUpperCase()}</h4><p className="text-[10px] uppercase font-bold text-muted-foreground">{new Date(order.createdAt).toLocaleDateString()}</p></div>
-                    <Badge className={order.status === 'pending' ? 'bg-red-500' : 'bg-emerald-500'}>{order.status}</Badge>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 text-xs">
-                    <div><p className="font-black uppercase text-primary mb-1">Customer</p><p>{order.customerInfo?.name}</p><p>{order.customerInfo?.phone}</p></div>
-                    <div><p className="font-black uppercase text-primary mb-1">Shipping</p><p>{order.customerInfo?.fullAddress || order.customerInfo?.address}</p></div>
-                  </div>
-                  <Separator className="my-4" />
-                  <div className="space-y-2">{order.cartItems?.map((item: any, i: number) => <div key={i} className="flex justify-between"><span>{item.name} x{item.quantity}</span><span>৳ {item.price * item.quantity}</span></div>)}</div>
-                  <Separator className="my-4" />
-                  <div className="flex justify-between font-black"><span>Total</span><span>৳ {order.total}</span></div>
-                </Card>
-              ))}
+            <div className="space-y-6">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-3">
+                  <ShoppingBag className="text-primary" /> Order <span className="text-primary">Management</span>
+                </h2>
+                <Badge className="bg-primary/10 text-primary border-none px-4 py-1.5 rounded-full font-black uppercase text-[10px] tracking-widest">
+                  {orders?.length || 0} Records
+                </Badge>
+              </div>
+
+              <div className="space-y-4">
+                {orders?.map(order => {
+                  const isExpanded = expandedOrderId === order.id;
+                  return (
+                    <Card key={order.id} className={cn(
+                      "rounded-[2rem] border border-border shadow-md transition-all duration-500 overflow-hidden bg-white dark:bg-slate-900",
+                      isExpanded ? "ring-2 ring-primary/20" : "hover:border-primary/20"
+                    )}>
+                      {/* Header - Click to toggle */}
+                      <div 
+                        onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
+                        className="p-6 md:p-8 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 select-none group"
+                      >
+                        <div className="flex items-center gap-5">
+                          <div className={cn(
+                            "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500",
+                            order.status === 'pending' ? "bg-amber-500/10 text-amber-600" : 
+                            order.status === 'delivered' ? "bg-emerald-500/10 text-emerald-600" : "bg-primary/10 text-primary"
+                          )}>
+                            <Package className="w-6 h-6" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <h4 className="font-black text-lg tracking-tight">#{order.id.slice(0, 8).toUpperCase()}</h4>
+                              <ChevronRight className={cn("w-4 h-4 text-muted-foreground transition-transform duration-500", isExpanded && "rotate-90")} />
+                            </div>
+                            <p className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-2">
+                              <Clock className="w-3 h-3" /> {new Date(order.createdAt).toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-6">
+                          <div className="text-right hidden md:block">
+                            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">Value</p>
+                            <p className="font-black text-lg text-primary leading-none">৳ {order.total.toLocaleString()}</p>
+                          </div>
+                          <Badge className={cn(
+                            "h-9 px-5 rounded-full font-black uppercase text-[9px] tracking-widest border-none shadow-sm",
+                            order.status === 'pending' ? "bg-amber-500 text-white" : 
+                            order.status === 'delivered' ? "bg-emerald-500 text-white" : "bg-blue-500 text-white"
+                          )}>
+                            {order.status}
+                          </Badge>
+                        </div>
+                      </div>
+
+                      {/* Expanded Section */}
+                      {isExpanded && (
+                        <div className="px-6 md:px-8 pb-8 animate-in slide-in-from-top-4 duration-500">
+                          <Separator className="mb-8 opacity-50" />
+                          
+                          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                            {/* Left: Customer & Items */}
+                            <div className="lg:col-span-7 space-y-8">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div className="space-y-4">
+                                  <h5 className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-2">
+                                    <User className="w-3.5 h-3.5" /> Customer Info
+                                  </h5>
+                                  <div className="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-border/50">
+                                    <p className="font-black text-sm mb-1">{order.customerInfo?.name}</p>
+                                    <div className="flex items-center gap-3 text-muted-foreground text-xs mb-3">
+                                      <Phone className="w-3 h-3" /> {order.customerInfo?.phone}
+                                      <Button 
+                                        variant="ghost" 
+                                        size="sm" 
+                                        onClick={(e) => { e.stopPropagation(); runOrderTrustCheck(order.customerInfo?.phone); }}
+                                        className="h-6 px-2 text-[8px] font-black bg-primary/10 text-primary uppercase rounded-md"
+                                      >
+                                        Trust Check
+                                      </Button>
+                                    </div>
+                                    {trustResults[order.customerInfo?.phone] && (
+                                      <div className="mb-3 p-3 bg-white dark:bg-slate-900 rounded-xl text-[9px] border border-primary/10 overflow-auto max-h-32">
+                                        <pre className="font-mono">{JSON.stringify(trustResults[order.customerInfo?.phone], null, 2)}</pre>
+                                      </div>
+                                    )}
+                                    <div className="space-y-1">
+                                      <p className="text-[9px] font-black uppercase text-muted-foreground">Shipping Address</p>
+                                      <p className="text-xs leading-relaxed font-bold">{order.customerInfo?.fullAddress || order.customerInfo?.address}</p>
+                                    </div>
+                                    {order.customerInfo?.note && (
+                                      <div className="mt-4 p-3 bg-amber-500/5 border border-amber-500/10 rounded-xl flex gap-3">
+                                        <MessageSquare className="w-4 h-4 text-amber-600 shrink-0" />
+                                        <p className="text-[10px] font-bold italic text-amber-700">{order.customerInfo.note}</p>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                  <h5 className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-2">
+                                    <Package className="w-3.5 h-3.5" /> Order Items
+                                  </h5>
+                                  <div className="space-y-3">
+                                    {order.cartItems?.map((item: any, idx: number) => (
+                                      <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-border/50">
+                                        <div className="flex items-center gap-3">
+                                          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-black text-[10px]">
+                                            {item.quantity}x
+                                          </div>
+                                          <p className="text-xs font-bold line-clamp-1">{item.name}</p>
+                                        </div>
+                                        <p className="text-xs font-black">৳ {(item.price * item.quantity).toLocaleString()}</p>
+                                      </div>
+                                    ))}
+                                    <div className="pt-3 flex justify-between items-center border-t border-dashed">
+                                      <p className="text-[10px] font-black uppercase text-muted-foreground">Total Paid</p>
+                                      <p className="text-lg font-black text-primary">৳ {order.total.toLocaleString()}</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Right: Actions */}
+                            <div className="lg:col-span-5 space-y-6">
+                              <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-3xl border border-border/50 space-y-6">
+                                <div className="space-y-3">
+                                  <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Modify Status</Label>
+                                  <Select value={order.status} onValueChange={(val) => handleStatusUpdate(order.id, val)}>
+                                    <SelectTrigger className="h-12 rounded-xl bg-white dark:bg-slate-900 border-border">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent className="rounded-xl">
+                                      <SelectItem value="pending">Pending</SelectItem>
+                                      <SelectItem value="processing">Processing</SelectItem>
+                                      <SelectItem value="shipped">Shipped</SelectItem>
+                                      <SelectItem value="delivered">Delivered</SelectItem>
+                                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                <Separator className="opacity-50" />
+
+                                <div className="space-y-4">
+                                  <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Courier Integration</p>
+                                  <Button 
+                                    onClick={(e) => { e.stopPropagation(); sendToSteadfast(order); }}
+                                    disabled={courierLoading[order.id]}
+                                    className="w-full h-14 bg-slate-950 hover:bg-primary text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl transition-all flex items-center justify-center gap-3"
+                                  >
+                                    {courierLoading[order.id] ? <Loader2 className="animate-spin" /> : <Truck className="w-4 h-4" />}
+                                    Send to Steadfast
+                                  </Button>
+                                  <p className="text-[8px] text-center text-muted-foreground font-bold px-4 leading-relaxed">
+                                    Clicking will automatically push order data to Steadfast API and update status to "Processing".
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -742,15 +885,12 @@ export default function AdminPage() {
                 <div className="space-y-2"><Label>Owner Email (Login)</Label><Input value={identityForm.ownerEmail || ''} onChange={(e) => setIdentityForm({...identityForm, ownerEmail: e.target.value})} className="h-12 rounded-xl" /></div>
                 <div className="space-y-2"><Label>Delivery Charge (BDT)</Label><Input type="number" value={identityForm.deliveryCharge || 0} onChange={(e) => setIdentityForm({...identityForm, deliveryCharge: parseInt(e.target.value)})} className="h-12 rounded-xl" /></div>
               </div>
-              
               <Separator className="my-4" />
-              
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <ImageUploader label="Store Logo" currentUrl={identityForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, logoUrl: url}))} isUploading={isGenericUploading} />
                 <ImageUploader label="Favicon (Tab Icon)" currentUrl={identityForm.faviconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, faviconUrl: url}))} isUploading={isGenericUploading} />
                 <ImageUploader label="PWA App Icon" currentUrl={identityForm.appIconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, appIconUrl: url}))} isUploading={isGenericUploading} />
               </div>
-
               <div className="space-y-2"><Label>Footer Description</Label><Textarea value={identityForm.footerDescription || ''} onChange={(e) => setIdentityForm({...identityForm, footerDescription: e.target.value})} className="rounded-2xl min-h-[100px]" /></div>
               <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl">Update Site Settings</Button>
             </Card>
