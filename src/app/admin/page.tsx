@@ -434,6 +434,14 @@ export default function AdminPage() {
     setTrustLoading(prev => ({ ...prev, [phone]: false }));
   };
 
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      toast({ title: "Copied!", description: `${label} copied to clipboard.` });
+    }).catch(() => {
+      toast({ variant: "destructive", title: "Copy Failed", description: "Please copy manually." });
+    });
+  };
+
   // --- IDENTITY ACTIONS ---
   const [identityForm, setIdentityForm] = useState<any>({});
   useEffect(() => { if (settings) setIdentityForm(settings); }, [settings]);
@@ -622,7 +630,7 @@ export default function AdminPage() {
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Asset Name</Label><Input value={productForm.name} onChange={(e) => setProductForm({...productForm, name: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" /></div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Sale Price</Label><Input value={productForm.price} onChange={(e) => setProductForm({...productForm, price: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-black" /></div>
-                    <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Original Price</Label><Input value={productForm.originalPrice} onChange={(e) => setProductForm({...productForm, originalPrice: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none opacity-50" /></div>
+                    <div className="space-y-2"><Label className="text-[9px) font-black uppercase ml-1 opacity-60">Original Price</Label><Input value={productForm.originalPrice} onChange={(e) => setProductForm({...productForm, originalPrice: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none opacity-50" /></div>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -734,15 +742,40 @@ export default function AdminPage() {
                           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
                             <div className="lg:col-span-7 space-y-8">
                               <div className="space-y-4">
-                                <h5 className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-2"><User className="w-4 h-4" /> Client Identity</h5>
+                                <div className="flex items-center justify-between">
+                                  <h5 className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-2"><User className="w-4 h-4" /> Client Identity</h5>
+                                  <Button 
+                                    onClick={(e) => { 
+                                      e.stopPropagation(); 
+                                      const text = `Name: ${order.customerInfo?.name}\nPhone: ${order.customerInfo?.phone}\nAddress: ${order.customerInfo?.fullAddress || order.customerInfo?.address}`;
+                                      copyToClipboard(text, "Customer Data");
+                                    }} 
+                                    variant="ghost" 
+                                    className="h-8 rounded-xl bg-primary/10 text-primary font-black uppercase text-[8px] tracking-widest gap-2"
+                                  >
+                                    <Copy className="w-3 h-3" /> Copy Full Identity
+                                  </Button>
+                                </div>
                                 <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-[2rem] border border-border/50">
-                                  <p className="font-black text-lg mb-1">{order.customerInfo?.name}</p>
+                                  <div className="flex items-center justify-between mb-1">
+                                    <p className="font-black text-lg">{order.customerInfo?.name}</p>
+                                    <button onClick={(e) => { e.stopPropagation(); copyToClipboard(order.customerInfo?.name, "Name"); }} className="p-2 hover:bg-primary/5 rounded-lg transition-all text-slate-400 hover:text-primary"><Copy className="w-3.5 h-3.5" /></button>
+                                  </div>
                                   <div className="flex items-center gap-4 text-muted-foreground text-sm mb-4">
-                                    <Phone className="w-4 h-4" /> {order.customerInfo?.phone}
+                                    <div className="flex items-center gap-2">
+                                      <Phone className="w-4 h-4" /> {order.customerInfo?.phone}
+                                      <button onClick={(e) => { e.stopPropagation(); copyToClipboard(order.customerInfo?.phone, "Phone"); }} className="p-1 hover:bg-primary/5 rounded-lg transition-all text-slate-400 hover:text-primary"><Copy className="w-3 h-3" /></button>
+                                    </div>
                                     <Button onClick={(e) => { e.stopPropagation(); runOrderTrustCheck(order.customerInfo?.phone); }} className="h-7 px-3 text-[8px] font-black bg-primary/10 text-primary uppercase rounded-xl">Trust Check</Button>
                                   </div>
                                   {trustResults[order.customerInfo?.phone] && <div className="mb-4 p-4 bg-white dark:bg-slate-900 rounded-2xl text-[10px] border border-primary/10 max-h-32 overflow-auto"><pre className="font-mono">{JSON.stringify(trustResults[order.customerInfo?.phone], null, 2)}</pre></div>}
-                                  <div className="space-y-1"><p className="text-[9px] font-black uppercase text-muted-foreground">Destination</p><p className="text-sm leading-relaxed font-bold">{order.customerInfo?.fullAddress || order.customerInfo?.address}</p></div>
+                                  <div className="space-y-1">
+                                    <div className="flex items-center justify-between">
+                                      <p className="text-[9px] font-black uppercase text-muted-foreground">Destination</p>
+                                      <button onClick={(e) => { e.stopPropagation(); copyToClipboard(order.customerInfo?.fullAddress || order.customerInfo?.address, "Address"); }} className="p-1 hover:bg-primary/5 rounded-lg transition-all text-slate-400 hover:text-primary"><Copy className="w-3 h-3" /></button>
+                                    </div>
+                                    <p className="text-sm leading-relaxed font-bold">{order.customerInfo?.fullAddress || order.customerInfo?.address}</p>
+                                  </div>
                                   {order.customerInfo?.note && <div className="mt-6 p-4 bg-amber-500/5 border border-amber-500/10 rounded-2xl flex gap-3 text-amber-700 italic text-[11px] font-bold"><MessageSquare className="w-4 h-4" /> {order.customerInfo.note}</div>}
                                 </div>
                               </div>
@@ -861,7 +894,7 @@ export default function AdminPage() {
                   <Select value={campaignForm.category} onValueChange={(val) => setCampaignForm({...campaignForm, category: val})}><SelectTrigger className="h-14 rounded-2xl"><SelectValue placeholder="Target Category" /></SelectTrigger><SelectContent>{categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}</SelectContent></Select>
                   <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl"><span>Portal Active</span><Switch checked={campaignForm.isActive} onCheckedChange={(val) => setCampaignForm({...campaignForm, isActive: val})} /></div>
                 </div>
-                <ImageUploader label="Hero Visual Asset" currentUrl={campaignForm.bannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setCampaignForm({...campaignForm, bannerUrl: url}))} isUploading={isGenericUploading} />
+                <ImageUploader label="Hero Visual Asset" currentUrl={campaignForm.bannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setBannerForm({...campaignForm, bannerUrl: url}))} isUploading={isGenericUploading} />
                 <Button onClick={addCampaign} className="w-full h-16 bg-primary text-white rounded-[1.5rem] uppercase font-black tracking-widest text-xs shadow-xl">Generate Campaign Portal</Button>
               </Card>
               <div className="space-y-4">
