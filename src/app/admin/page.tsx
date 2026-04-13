@@ -242,7 +242,7 @@ export default function AdminPage() {
   const [isGenericUploading, setIsGenericUploading] = useState(false);
   const BUCKET_NAME = 'inventory-images';
   
-  const compressImage = (file: File, maxWidth = 1200, quality = 0.7): Promise<Blob> => {
+  const compressImage = (file: File, maxWidth = 1200, quality = 0.7, format = 'image/jpeg'): Promise<Blob> => {
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
@@ -265,13 +265,13 @@ export default function AdminPage() {
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, width, height);
           }
-          canvas.toBlob((blob) => resolve(blob as Blob), 'image/jpeg', quality);
+          canvas.toBlob((blob) => resolve(blob as Blob), format, format === 'image/png' ? undefined : quality);
         };
       };
     });
   };
 
-  const handleSingleFileUpload = async (file: File | null, onComplete: (url: string) => void) => {
+  const handleSingleFileUpload = async (file: File | null, onComplete: (url: string) => void, targetFormat = 'image/jpeg') => {
     if (!file) return;
     if (!isSupabaseConfigured()) {
       toast({ variant: "destructive", title: "Supabase Not Configured", description: "Please check your Supabase URL and Key in environment settings." });
@@ -279,10 +279,11 @@ export default function AdminPage() {
     }
     setIsGenericUploading(true);
     try {
-      const optimizedFile = await compressImage(file);
-      const fileName = `upload-${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`;
+      const optimizedFile = await compressImage(file, 1200, 0.7, targetFormat);
+      const ext = targetFormat === 'image/png' ? 'png' : 'jpg';
+      const fileName = `upload-${Date.now()}-${Math.floor(Math.random()*1000)}.${ext}`;
       const { data, error } = await supabase.storage.from(BUCKET_NAME).upload(fileName, optimizedFile, { 
-        contentType: 'image/jpeg',
+        contentType: targetFormat,
         upsert: false
       });
       if (error) throw error;
@@ -291,7 +292,7 @@ export default function AdminPage() {
       toast({ title: "Image Uploaded Successfully" });
     } catch (error: any) {
       console.error("Upload Error:", error);
-      toast({ variant: "destructive", title: "Connection Error", description: error.message || "Failed to reach Supabase storage. Ensure the 'inventory-images' bucket exists and has public access." });
+      toast({ variant: "destructive", title: "Connection Error", description: error.message || "Failed to reach Supabase storage." });
     } finally {
       setIsGenericUploading(false);
     }
@@ -399,6 +400,12 @@ export default function AdminPage() {
       console.error("Delete Failed:", err);
       toast({ variant: "destructive", title: "Deletion Failed", description: err.message || "Failed to delete product." });
     }
+  };
+
+  const toggleProductStatus = (e: React.MouseEvent, p: any) => {
+    e.stopPropagation();
+    updateDocumentNonBlocking(doc(db, 'products', p.id), { isActive: !p.isActive });
+    toast({ title: p.isActive ? "Deactivated" : "Activated", description: `${p.name} status updated.` });
   };
 
   // --- CATEGORY ACTIONS ---
@@ -527,7 +534,7 @@ export default function AdminPage() {
               <Upload className="w-4 h-4" /> Direct Upload
             </div>
           </label>
-          <p className="text-[9px] text-muted-foreground font-medium px-1">Selected file will be compressed and uploaded instantly to Supabase.</p>
+          <p className="text-[9px] text-muted-foreground font-medium px-1">Selected file will be processed and uploaded instantly to Supabase.</p>
         </div>
       </div>
     </div>
@@ -685,6 +692,9 @@ export default function AdminPage() {
                     <div className="aspect-square relative">
                       <img src={p.imageUrls?.[0]} className="w-full h-full object-cover" alt={p.name} />
                       <div className="absolute top-3 right-3 flex flex-col gap-2 z-30 pointer-events-auto">
+                        <button onClick={(e) => toggleProductStatus(e, p)} className={cn("p-2 rounded-xl shadow-lg hover:scale-110 transition-transform", p.isActive ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-500")}>
+                          {p.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </button>
                         <button onClick={() => startEditProduct(p)} className="bg-white p-2 rounded-xl text-primary shadow-lg hover:scale-110 transition-transform"><Pencil className="w-4 h-4" /></button>
                         <button onClick={(e) => handleProductDelete(e, p.id)} className="bg-white p-2 rounded-xl text-red-500 shadow-lg hover:scale-110 transition-transform"><Trash2 className="w-4 h-4" /></button>
                       </div>
@@ -905,9 +915,9 @@ export default function AdminPage() {
               </div>
               <Separator className="my-4" />
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <ImageUploader label="Store Logo" currentUrl={identityForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, logoUrl: url}))} isUploading={isGenericUploading} />
-                <ImageUploader label="Favicon (Tab Icon)" currentUrl={identityForm.faviconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, faviconUrl: url}))} isUploading={isGenericUploading} />
-                <ImageUploader label="PWA App Icon" currentUrl={identityForm.appIconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, appIconUrl: url}))} isUploading={isGenericUploading} />
+                <ImageUploader label="Store Logo (Auto PNG)" currentUrl={identityForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, logoUrl: url}), 'image/png')} isUploading={isGenericUploading} />
+                <ImageUploader label="Favicon (Auto PNG)" currentUrl={identityForm.faviconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, faviconUrl: url}), 'image/png')} isUploading={isGenericUploading} />
+                <ImageUploader label="PWA Icon (Auto PNG)" currentUrl={identityForm.appIconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, appIconUrl: url}), 'image/png')} isUploading={isGenericUploading} />
               </div>
               <div className="space-y-2"><Label>Footer Description</Label><Textarea value={identityForm.footerDescription || ''} onChange={(e) => setIdentityForm({...identityForm, footerDescription: e.target.value})} className="rounded-2xl min-h-[100px]" /></div>
               <Button onClick={saveIdentity} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl">Update Site Settings</Button>
@@ -1008,7 +1018,7 @@ export default function AdminPage() {
                 <h2 className="font-black uppercase text-sm">Authorised Brands</h2>
                 <div className="grid grid-cols-1 gap-6">
                   <Input placeholder="Brand Name" value={brandForm.name} onChange={(e) => setBrandForm({...brandForm, name: e.target.value})} className="h-12 rounded-xl" />
-                  <ImageUploader label="Brand Logo (PNG recommended)" currentUrl={brandForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setBrandForm({...brandForm, logoUrl: url}))} isUploading={isGenericUploading} />
+                  <ImageUploader label="Brand Logo (Auto PNG)" currentUrl={brandForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setBrandForm({...brandForm, logoUrl: url}), 'image/png')} isUploading={isGenericUploading} />
                   <Button onClick={addBrand} className="w-full bg-primary text-white rounded-2xl h-14 uppercase font-black tracking-widest text-[10px]">Add Brand Identity</Button>
                 </div>
               </Card>
