@@ -32,10 +32,6 @@ service cloud.firestore {
       allow read: if true;
       allow write: if true;
     }
-    match /payment-methods/{paymentMethodId} {
-      allow read: if true;
-      allow write: if true;
-    }
     match /settings/{settingId} {
       allow read: if true;
       allow write: if true;
@@ -52,12 +48,6 @@ service cloud.firestore {
     // Stats rules - Recursive match to ensure all sub-paths are covered
     match /stats/{allStats=**} {
       allow read, write: if true;
-    }
-
-    // Security Rules for Blocked Users
-    match /blocked-users/{blockedId} {
-      allow read: if true;
-      allow write: if true;
     }
   }
 }

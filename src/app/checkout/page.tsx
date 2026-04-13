@@ -27,8 +27,7 @@ import {
   AlertCircle, 
   Package, 
   Zap,
-  ChevronDown,
-  Ban
+  ChevronDown
 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
@@ -53,7 +52,7 @@ const BD_GEOGRAPHY: { [key: string]: string[] } = {
   "Barisal": ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Gaurnadi", "Hizla", "Barisal Sadar", "Mehendiganj", "Muladi", "Wazirpur"],
   "Comilla": ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Daudkandi", "Debidwar", "Homna", "Laksam", "Muradnagar", "Nangalkot", "Comilla Sadar", "Titas"],
   "Mymensingh": ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Mymensingh Sadar", "Muktagacha", "Nandail", "Phulpur", "Trishal"],
-  "Bogura": ["Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatola"],
+  "Bogura": ["Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibgang", "Sonatola"],
   "Rangpur": ["Badarganj", "Gangachara", "Kaunia", "Rangpur Sadar", "Mithapukur", "Pirgachha", "Pirganj", "Taraganj"]
 };
 
@@ -72,9 +71,6 @@ export default function CheckoutPage() {
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
-
-  const blockedRef = useMemoFirebase(() => collection(db, 'blocked-users'), [db]);
-  const { data: blockedList } = useCollection(blockedRef);
   
   const [deliveryCharge, setDeliveryCharge] = useState(0);
 
@@ -126,17 +122,6 @@ export default function CheckoutPage() {
         variant: "destructive", 
         title: "Cart Empty", 
         description: "Add some items to your bag before checking out." 
-      });
-      return;
-    }
-
-    // Security Check: Blocked Phone Number
-    const isBlocked = blockedList?.some(b => b.type === 'phone' && b.value === formData.phone.trim());
-    if (isBlocked) {
-      toast({
-        variant: "destructive",
-        title: "Access Restricted",
-        description: "Your terminal access has been suspended due to policy violations."
       });
       return;
     }

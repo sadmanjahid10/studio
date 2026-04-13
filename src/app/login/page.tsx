@@ -36,25 +36,14 @@ export default function LoginPage() {
   const [name, setName] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const blockedRef = useMemoFirebase(() => collection(db, 'blocked-users'), [db]);
-  const { data: blockedList } = useCollection(blockedRef);
-
   useEffect(() => {
     if (!isUserLoading && user) {
       router.push('/account');
     }
   }, [user, isUserLoading, router]);
 
-  const checkBlocking = (val: string) => {
-    return blockedList?.some(b => b.type === 'email' && b.value === val.trim());
-  };
-
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (checkBlocking(email)) {
-      toast({ variant: "destructive", title: "Access Suspended", description: "This identity has been restricted from the terminal." });
-      return;
-    }
     setIsProcessing(true);
     try {
       await initiateEmailSignIn(auth, email, password);
@@ -68,10 +57,6 @@ export default function LoginPage() {
 
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (checkBlocking(email)) {
-      toast({ variant: "destructive", title: "Access Suspended", description: "Registration not allowed for this identity." });
-      return;
-    }
     setIsProcessing(true);
     try {
       await initiateEmailSignUp(auth, email, password);
