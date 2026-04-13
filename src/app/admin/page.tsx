@@ -64,7 +64,10 @@ import {
   ChevronRight,
   User,
   MessageSquare,
-  Sparkles
+  Sparkles,
+  Ban,
+  Lock,
+  SearchX
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -103,7 +106,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-type ModuleId = 'analytics' | 'inventory' | 'categories' | 'orders' | 'trustCheck' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments';
+type ModuleId = 'analytics' | 'inventory' | 'categories' | 'orders' | 'trustCheck' | 'security' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments';
 
 const ALL_MODULES = [
   { id: 'analytics', name: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" />, color: 'bg-blue-500' },
@@ -111,6 +114,7 @@ const ALL_MODULES = [
   { id: 'categories', name: 'Categories', icon: <LayoutGrid className="w-5 h-5" />, color: 'bg-indigo-500' },
   { id: 'orders', name: 'Orders', icon: <ShoppingBag className="w-5 h-5" />, color: 'bg-orange-500' },
   { id: 'trustCheck', name: 'Trust Check', icon: <ShieldAlert className="w-5 h-5" />, color: 'bg-red-500' },
+  { id: 'security', name: 'Security', icon: <Lock className="w-5 h-5" />, color: 'bg-slate-900' },
   { id: 'design', name: 'Identity', icon: <Settings2 className="w-5 h-5" />, color: 'bg-purple-500' },
   { id: 'banners', name: 'Banners', icon: <Layout className="w-5 h-5" />, color: 'bg-cyan-500' },
   { id: 'popup', name: 'Popup Ads', icon: <Megaphone className="w-5 h-5" />, color: 'bg-rose-500' },
@@ -140,6 +144,10 @@ export default function AdminPage() {
   const [trustResults, setTrustResults] = useState<Record<string, any>>({});
   const [courierLoading, setCourierLoading] = useState<Record<string, boolean>>({});
 
+  const [securityValue, setSecurityValue] = useState('');
+  const [securityType, setSecurityType] = useState<'phone' | 'email'>('phone');
+  const [securityReason, setSecurityReason] = useState('');
+
   // Firestore Refs
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
@@ -164,6 +172,9 @@ export default function AdminPage() {
 
   const popupRef = useMemoFirebase(() => doc(db, 'settings', 'popup'), [db]);
   const { data: popupConfig } = useDoc(popupRef);
+
+  const blockedRef = useMemoFirebase(() => query(collection(db, 'blocked-users'), orderBy('createdAt', 'desc')), [db]);
+  const { data: blockedUsers } = useCollection(blockedRef);
 
   const todayStr = new Date().toISOString().split('T')[0];
   const dailyStatsRef = useMemoFirebase(() => doc(db, 'stats', 'visitors', 'daily', todayStr), [db, todayStr]);
@@ -442,6 +453,27 @@ export default function AdminPage() {
     });
   };
 
+  // --- SECURITY / BLOCKING ---
+  const handleBlockUser = (type: 'phone' | 'email', value: string, reason: string = 'Manual Block') => {
+    if (!value) return;
+    const bid = crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'blocked-users', bid), {
+      id: bid,
+      type,
+      value: value.trim(),
+      reason,
+      createdAt: new Date().toISOString()
+    }, { merge: true });
+    toast({ title: "Target Blocked", description: `${value} added to blacklist.` });
+    setSecurityValue('');
+    setSecurityReason('');
+  };
+
+  const unblockUser = (id: string) => {
+    deleteDocumentNonBlocking(doc(db, 'blocked-users', id));
+    toast({ title: "Access Restored", description: "User removed from blacklist." });
+  };
+
   // --- IDENTITY ACTIONS ---
   const [identityForm, setIdentityForm] = useState<any>({});
   useEffect(() => { if (settings) setIdentityForm(settings); }, [settings]);
@@ -586,7 +618,7 @@ export default function AdminPage() {
                 <Card className="p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl"><h3 className="text-[9px] font-black uppercase text-emerald-600 mb-2 tracking-widest flex items-center gap-2"><TrendingUp className="w-3 h-3" /> Today</h3><p className="text-2xl font-black tracking-tighter">৳ {stats.todayRevenue.toLocaleString()}</p></Card>
                 <Card className="p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl"><h3 className="text-[9px] font-black uppercase text-red-600 mb-2 tracking-widest flex items-center gap-2"><Clock className="w-3 h-3" /> Pending</h3><p className="text-2xl font-black tracking-tighter">{stats.pendingOrders}</p></Card>
                 <Card className="p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl"><h3 className="text-[9px] font-black uppercase text-blue-600 mb-2 tracking-widest flex items-center gap-2"><Users className="w-3 h-3" /> Traffic</h3><p className="text-2xl font-black tracking-tighter">{dailyVisitors?.count || 0}</p></Card>
-                <Card className="p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl"><h3 className="text-[9px] font-black uppercase text-purple-600 mb-2 tracking-widest flex items-center gap-2"><CalendarDays className="w-3 h-3" /> Monthly</h3><p className="text-2xl font-black tracking-tighter">৳ {stats.monthlyRevenue.toLocaleString()}</p></Card>
+                <Card className="p-6 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl"><h3 className="text-[9px) font-black uppercase text-purple-600 mb-2 tracking-widest flex items-center gap-2"><CalendarDays className="w-3 h-3" /> Monthly</h3><p className="text-2xl font-black tracking-tighter">৳ {stats.monthlyRevenue.toLocaleString()}</p></Card>
               </div>
 
               {/* Module Launchpad */}
@@ -621,7 +653,7 @@ export default function AdminPage() {
 
           {activeTab === 'inventory' && (
             <div className="space-y-8">
-              <Card className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-2xl p-8 space-y-8">
+              <Card className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl p-8 space-y-8">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-black uppercase tracking-widest flex items-center gap-3"><Package className="text-primary" /> {isEditing ? 'Asset Modification' : 'Asset Deployment'}</h2>
                   {isEditing && <Button variant="ghost" onClick={resetProductForm} className="text-red-500 uppercase text-[9px] font-black">Cancel</Button>}
@@ -630,7 +662,7 @@ export default function AdminPage() {
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Asset Name</Label><Input value={productForm.name} onChange={(e) => setProductForm({...productForm, name: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none" /></div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Sale Price</Label><Input value={productForm.price} onChange={(e) => setProductForm({...productForm, price: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-black" /></div>
-                    <div className="space-y-2"><Label className="text-[9px) font-black uppercase ml-1 opacity-60">Original Price</Label><Input value={productForm.originalPrice} onChange={(e) => setProductForm({...productForm, originalPrice: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none opacity-50" /></div>
+                    <div className="space-y-2"><Label className="text-[9px] font-black uppercase ml-1 opacity-60">Original Price</Label><Input value={productForm.originalPrice} onChange={(e) => setProductForm({...productForm, originalPrice: e.target.value})} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none opacity-50" /></div>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -744,17 +776,28 @@ export default function AdminPage() {
                               <div className="space-y-4">
                                 <div className="flex items-center justify-between">
                                   <h5 className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-2"><User className="w-4 h-4" /> Client Identity</h5>
-                                  <Button 
-                                    onClick={(e) => { 
-                                      e.stopPropagation(); 
-                                      const text = `Name: ${order.customerInfo?.name}\nPhone: ${order.customerInfo?.phone}\nAddress: ${order.customerInfo?.fullAddress || order.customerInfo?.address}`;
-                                      copyToClipboard(text, "Customer Data");
-                                    }} 
-                                    variant="ghost" 
-                                    className="h-8 rounded-xl bg-primary/10 text-primary font-black uppercase text-[8px] tracking-widest gap-2"
-                                  >
-                                    <Copy className="w-3 h-3" /> Copy Full Identity
-                                  </Button>
+                                  <div className="flex gap-2">
+                                    <Button 
+                                      onClick={(e) => { 
+                                        e.stopPropagation(); 
+                                        const text = `Name: ${order.customerInfo?.name}\nPhone: ${order.customerInfo?.phone}\nAddress: ${order.customerInfo?.fullAddress || order.customerInfo?.address}`;
+                                        copyToClipboard(text, "Customer Data");
+                                      }} 
+                                      variant="ghost" 
+                                      className="h-8 rounded-xl bg-primary/10 text-primary font-black uppercase text-[8px] tracking-widest gap-2"
+                                    >
+                                      <Copy className="w-3 h-3" /> Copy Full Identity
+                                    </Button>
+                                    <Button 
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleBlockUser('phone', order.customerInfo.phone, `Blocked from order #${order.id}`);
+                                      }}
+                                      className="h-8 rounded-xl bg-red-500/10 text-red-600 hover:bg-red-500 hover:text-white font-black uppercase text-[8px] tracking-widest gap-2 border-none"
+                                    >
+                                      <Ban className="w-3 h-3" /> Block User
+                                    </Button>
+                                  </div>
                                 </div>
                                 <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-[2rem] border border-border/50">
                                   <div className="flex items-center justify-between mb-1">
@@ -827,6 +870,65 @@ export default function AdminPage() {
               <div className="flex gap-3"><Input value={trustPhone} onChange={(e) => setTrustPhone(e.target.value)} placeholder="01XXX-XXXXXX" className="h-14 rounded-2xl" /><Button onClick={async () => { if(trustPhone) { setTrustLoading(p => ({...p, manual: true})); const res = await getCustomerTrustScore(trustPhone); setTrustResults(p => ({...p, [trustPhone]: res})); setTrustLoading(p => ({...p, manual: false})); } }} disabled={trustLoading.manual} className="h-14 px-10 bg-slate-950 text-white rounded-2xl">{trustLoading.manual ? <Loader2 className="animate-spin" /> : 'Analyze'}</Button></div>
               {trustResults[trustPhone] && <div className="p-8 bg-slate-50 dark:bg-slate-800 rounded-[2rem] mt-4 overflow-auto"><pre className="text-xs font-mono">{JSON.stringify(trustResults[trustPhone], null, 2)}</pre></div>}
             </Card>
+          )}
+
+          {activeTab === 'security' && (
+            <div className="space-y-8">
+              <Card className="p-10 rounded-[3rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
+                <h2 className="font-black uppercase text-sm flex items-center gap-3"><Ban className="text-red-500" /> Blacklist Management</h2>
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                  <div className="md:col-span-3">
+                    <Select value={securityType} onValueChange={(val: any) => setSecurityType(val)}>
+                      <SelectTrigger className="h-14 rounded-2xl"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="phone">Phone Number</SelectItem>
+                        <SelectItem value="email">Email Address</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="md:col-span-6">
+                    <Input 
+                      value={securityValue} 
+                      onChange={(e) => setSecurityValue(e.target.value)} 
+                      placeholder={securityType === 'phone' ? "01XXX-XXXXXX" : "name@example.com"} 
+                      className="h-14 rounded-2xl" 
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <Button onClick={() => handleBlockUser(securityType, securityValue, securityReason)} className="w-full h-14 bg-red-600 text-white rounded-2xl font-black uppercase tracking-widest text-[10px]">Add to Blacklist</Button>
+                  </div>
+                </div>
+                <Input value={securityReason} onChange={(e) => setSecurityReason(e.target.value)} placeholder="Reason for blocking (optional)" className="h-12 rounded-2xl opacity-70" />
+              </Card>
+
+              <div className="space-y-4">
+                <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground ml-2">Currently Restricted ({blockedUsers?.length || 0})</h3>
+                <div className="grid grid-cols-1 gap-3">
+                  {blockedUsers && blockedUsers.length > 0 ? blockedUsers.map(u => (
+                    <div key={u.id} className="p-6 bg-white dark:bg-slate-900 rounded-[2rem] flex items-center justify-between shadow-lg border border-red-500/5">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-600">
+                          {u.type === 'phone' ? <Phone className="w-5 h-5" /> : <Mail className="w-5 h-5" />}
+                        </div>
+                        <div>
+                          <p className="font-black text-sm">{u.value}</p>
+                          <p className="text-[9px] font-bold text-muted-foreground uppercase mt-0.5 tracking-wider">{u.reason || 'No reason provided'}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <span className="text-[8px] font-black text-muted-foreground/40 uppercase hidden sm:block">{new Date(u.createdAt).toLocaleDateString()}</span>
+                        <Button variant="ghost" onClick={() => unblockUser(u.id)} className="text-emerald-600 hover:bg-emerald-50 rounded-xl h-10 px-4 font-black uppercase text-[10px]">Restore Access</Button>
+                      </div>
+                    </div>
+                  )) : (
+                    <div className="py-20 text-center bg-white dark:bg-slate-900 rounded-[3rem] border border-dashed border-slate-200">
+                      <Shield className="w-12 h-12 text-slate-200 mx-auto mb-4" />
+                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">No active restrictions</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           )}
 
           {activeTab === 'design' && (

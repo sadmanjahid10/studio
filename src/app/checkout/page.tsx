@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCart } from '@/hooks/use-cart';
 import { useFirestore, useDoc, useMemoFirebase, useCollection, useUser } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
+import { collection, doc, query, where } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -27,7 +27,8 @@ import {
   AlertCircle, 
   Package, 
   Zap,
-  ChevronDown
+  ChevronDown,
+  Ban
 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
@@ -71,6 +72,9 @@ export default function CheckoutPage() {
 
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
+
+  const blockedRef = useMemoFirebase(() => collection(db, 'blocked-users'), [db]);
+  const { data: blockedList } = useCollection(blockedRef);
   
   const [deliveryCharge, setDeliveryCharge] = useState(0);
 
@@ -126,6 +130,17 @@ export default function CheckoutPage() {
       return;
     }
 
+    // Security Check: Blocked Phone Number
+    const isBlocked = blockedList?.some(b => b.type === 'phone' && b.value === formData.phone.trim());
+    if (isBlocked) {
+      toast({
+        variant: "destructive",
+        title: "Access Restricted",
+        description: "Your terminal access has been suspended due to policy violations."
+      });
+      return;
+    }
+
     setIsProcessing(true);
     const orderId = crypto.randomUUID();
     const orderRef = doc(db, 'orders', orderId);
@@ -135,7 +150,7 @@ export default function CheckoutPage() {
     const orderData = {
       id: orderId,
       userId: user?.uid || null,
-      isViewed: false, // New orders start as unviewed
+      isViewed: false, 
       customerInfo: {
         name: formData.name,
         phone: formData.phone,
@@ -423,7 +438,7 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        {/* Payment & Action Area - Moved to bottom for better flow */}
+        {/* Payment & Action Area */}
         <div className="mt-12 md:mt-16 w-full">
           <div className="p-6 md:p-12 bg-slate-950 dark:bg-slate-900 rounded-[3rem] text-white flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl border border-white/5 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2"></div>

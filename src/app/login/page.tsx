@@ -8,14 +8,18 @@ import {
   useUser, 
   initiateEmailSignIn, 
   initiateEmailSignUp, 
-  initiateGoogleSignIn 
+  initiateGoogleSignIn,
+  useFirestore,
+  useCollection,
+  useMemoFirebase
 } from '@/firebase';
+import { collection } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Cpu, Mail, Lock, User, ArrowRight, Loader2 } from 'lucide-react';
+import { Cpu, Mail, Lock, User, ArrowRight, Loader2, Ban } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/components/LanguageContext';
 
@@ -25,11 +29,15 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const db = useFirestore();
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+
+  const blockedRef = useMemoFirebase(() => collection(db, 'blocked-users'), [db]);
+  const { data: blockedList } = useCollection(blockedRef);
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -37,8 +45,16 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
+  const checkBlocking = (val: string) => {
+    return blockedList?.some(b => b.type === 'email' && b.value === val.trim());
+  };
+
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (checkBlocking(email)) {
+      toast({ variant: "destructive", title: "Access Suspended", description: "This identity has been restricted from the terminal." });
+      return;
+    }
     setIsProcessing(true);
     try {
       await initiateEmailSignIn(auth, email, password);
@@ -52,6 +68,10 @@ export default function LoginPage() {
 
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (checkBlocking(email)) {
+      toast({ variant: "destructive", title: "Access Suspended", description: "Registration not allowed for this identity." });
+      return;
+    }
     setIsProcessing(true);
     try {
       await initiateEmailSignUp(auth, email, password);

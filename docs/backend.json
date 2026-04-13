@@ -231,6 +231,18 @@
       "properties": {
         "count": { "type": "number" }
       }
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["phone", "email"] },
+        "value": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "value", "createdAt"]
     }
   },
   "auth": {
@@ -284,6 +296,10 @@
     "/stats/visitors/monthly/{month}": {
       "schema": { "$ref": "#/backend/entities/VisitorStats" },
       "description": "Stores monthly visitor counts."
+    },
+    "/blocked-users/{blockedId}": {
+      "schema": { "$ref": "#/backend/entities/BlockedUser" },
+      "description": "Stores information about blocked users (phone or email)."
     }
   }
 }
