@@ -161,8 +161,8 @@ function toast(props: Toast) {
     },
   })
 
-  // Auto-dismiss after 3 seconds for better UX
-  setTimeout(dismiss, 3000)
+  // Auto-dismiss after 1.5 seconds for snappy UX
+  setTimeout(dismiss, 1500)
 
   return {
     id: id,
