@@ -416,6 +416,16 @@ export default function AdminPage() {
     toast({ title: "Status Updated", description: `Order is now ${newStatus.toUpperCase()}` });
   };
 
+  const handleToggleOrderExpansion = (order: any) => {
+    const isCurrentlyExpanded = expandedOrderId === order.id;
+    setExpandedOrderId(isCurrentlyExpanded ? null : order.id);
+    
+    // Mark as viewed if it's being opened and not already viewed
+    if (!isCurrentlyExpanded && !order.isViewed) {
+      updateDocumentNonBlocking(doc(db, 'orders', order.id), { isViewed: true });
+    }
+  };
+
   const sendToSteadfast = async (order: any) => {
     setCourierLoading(prev => ({ ...prev, [order.id]: true }));
     try {
@@ -708,14 +718,17 @@ export default function AdminPage() {
               <div className="space-y-4">
                 {orders?.map(order => {
                   const isExpanded = expandedOrderId === order.id;
+                  const isNew = order.isViewed === false;
+
                   return (
                     <Card key={order.id} className={cn(
                       "rounded-[2rem] border border-border shadow-md transition-all duration-500 overflow-hidden bg-white dark:bg-slate-900",
-                      isExpanded ? "ring-2 ring-primary/20" : "hover:border-primary/20"
+                      isExpanded ? "ring-2 ring-primary/20" : "hover:border-primary/20",
+                      isNew && "border-red-200 dark:border-red-900/30"
                     )}>
                       {/* Header - Click to toggle */}
                       <div 
-                        onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
+                        onClick={() => handleToggleOrderExpansion(order)}
                         className="p-6 md:p-8 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 select-none group"
                       >
                         <div className="flex items-center gap-5">
@@ -729,6 +742,11 @@ export default function AdminPage() {
                           <div>
                             <div className="flex items-center gap-2 mb-1">
                               <h4 className="font-black text-lg tracking-tight">#{order.id.slice(0, 8).toUpperCase()}</h4>
+                              {isNew && (
+                                <Badge className="bg-red-500 text-white border-none text-[8px] h-5 px-2 font-black uppercase animate-pulse">
+                                  New
+                                </Badge>
+                              )}
                               <ChevronRight className={cn("w-4 h-4 text-muted-foreground transition-transform duration-500", isExpanded && "rotate-90")} />
                             </div>
                             <p className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-2">

@@ -192,6 +192,7 @@
       "properties": {
         "id": { "type": "string" },
         "userId": { "type": "string" },
+        "isViewed": { "type": "boolean", "description": "Whether the admin has viewed this order." },
         "customerInfo": {
           "type": "object",
           "properties": {

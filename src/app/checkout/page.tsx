@@ -135,6 +135,7 @@ export default function CheckoutPage() {
     const orderData = {
       id: orderId,
       userId: user?.uid || null,
+      isViewed: false, // New orders start as unviewed
       customerInfo: {
         name: formData.name,
         phone: formData.phone,
