@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Secure Administrative Terminal for Dhaka Windows Operations",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "DW Admin",
   },
   formatDetection: {
@@ -21,6 +21,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: "cover",
 };
 
 export default function AdminLayout({
