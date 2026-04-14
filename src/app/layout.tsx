@@ -13,14 +13,28 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: new URL('https://dhakawindows.com'),
   title: {
-    default: "Dhaka Windows | Premium Gadgets & High-Performance Hardware in Bangladesh",
+    default: "Dhaka Windows | Premium Vape & High-Performance Gadgets in Bangladesh",
     template: "%s | Dhaka Windows"
   },
-  description: "Experience the future of tech with Dhaka Windows. We provide authentic, high-end gadgets, tech accessories, and precision hardware delivered across Bangladesh.",
-  keywords: ["vape dhaka", "gadgets bangladesh", "tech accessories dhaka", "dhaka windows", "premium hardware bangladesh"],
+  description: "Experience the future of tech with Dhaka Windows. We provide authentic, high-end gadgets, tech accessories, and premium vape products delivered across Bangladesh.",
+  keywords: ["vape dhaka", "vape bangladesh", "premium hardware dhaka", "dhaka windows", "original tech accessories", "mechanical keyboard bangladesh"],
   authors: [{ name: "Dhaka Windows" }],
   creator: "Dhaka Windows",
   publisher: "Dhaka Windows",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  alternates: {
+    canonical: '/',
+  },
 };
 
 export default function RootLayout({

@@ -27,6 +27,7 @@ import { useCart } from '@/hooks/use-cart';
 import ReviewSection from '@/components/ReviewSection';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLanguage } from './LanguageContext';
+import Image from 'next/image';
 import {
   Carousel,
   CarouselContent,
@@ -39,24 +40,14 @@ interface ProductDetailsClientProps {
   id: string;
 }
 
-/**
- * Helper component to render formatted text.
- * Supports: 
- * - **bold**
- * - - Bullet points
- * - \n line breaks
- */
 function FormattedDescription({ text }: { text: string }) {
   if (!text) return null;
 
   return (
     <div className="space-y-1">
       {text.split('\n').map((line, i) => {
-        // Handle Bullet Points
         const isBullet = line.trim().startsWith('- ');
         const cleanLine = isBullet ? line.trim().substring(2) : line;
-
-        // Parse bold within the line
         const boldParts = cleanLine.split(/(\*\*.*?\*\*)/g);
 
         const content = boldParts.map((part, index) => {
@@ -107,22 +98,16 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    if (product?.name) {
-      document.title = `${product.name} | Dhaka Windows`;
-    }
-
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 400);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [product]);
+  }, []);
 
   useEffect(() => {
     if (!api) return;
-    
     setCurrent(api.selectedScrollSnap());
-    
     api.on("select", () => {
       setCurrent(api.selectedScrollSnap());
     });
@@ -183,6 +168,27 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
     );
   }
 
+  // Schema.org Structured Data for SEO
+  const structuredData = {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": product.name,
+    "image": product.imageUrls,
+    "description": product.description,
+    "brand": {
+      "@type": "Brand",
+      "name": "Dhaka Windows"
+    },
+    "offers": {
+      "@type": "Offer",
+      "url": typeof window !== 'undefined' ? window.location.href : '',
+      "priceCurrency": "BDT",
+      "price": product.price,
+      "availability": product.stockStatus === 'In Stock' ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      "itemCondition": "https://schema.org/NewCondition"
+    }
+  };
+
   const stockText = product.stockStatus === 'In Stock' 
     ? (isBN ? 'স্টক আছে' : 'In Stock')
     : (isBN ? 'স্টক শেষ' : 'Out of Stock');
@@ -191,6 +197,10 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
 
   return (
     <div className="bg-background min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <div className="container mx-auto px-4 py-4 md:py-8">
         <div className="flex items-center justify-between mb-6">
           <button 
@@ -221,10 +231,13 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
                   {product.imageUrls?.map((url, index) => (
                     <CarouselItem key={index}>
                       <div className="relative aspect-square rounded-xl md:rounded-3xl overflow-hidden bg-muted/20 border border-border shadow-xl group cursor-zoom-in">
-                        <img 
+                        <Image 
                           src={url} 
                           alt={`${product.name} ${index + 1}`} 
-                          className="object-cover w-full h-full transition-transform duration-1000 group-hover:scale-105" 
+                          fill
+                          priority={index === 0}
+                          className="object-cover transition-transform duration-1000 group-hover:scale-105" 
+                          sizes="(max-width: 768px) 100vw, 50vw"
                         />
                       </div>
                     </CarouselItem>
@@ -268,7 +281,9 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
               <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
                 {product.imageUrls.map((url, index) => (
                   <button key={index} onClick={() => api?.scrollTo(index)} className={cn("shrink-0 w-16 h-16 md:w-24 md:h-24 rounded-2xl overflow-hidden border-2 transition-all duration-300", current === index ? "border-primary shadow-xl scale-95 ring-4 ring-primary/10" : "border-border opacity-50 hover:opacity-100")}>
-                    <img src={url} alt={`${product.name} thumb ${index}`} className="object-cover w-full h-full" />
+                    <div className="relative w-full h-full">
+                      <Image src={url} alt={`${product.name} thumb ${index}`} fill className="object-cover" sizes="100px" />
+                    </div>
                   </button>
                 ))}
               </div>
@@ -285,7 +300,6 @@ export default function ProductDetailsClient({ id }: ProductDetailsClientProps) 
                   </div>
                   {product.subCategory && <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">/ {product.subCategory}</span>}
                   
-                  {/* Tags Display */}
                   {Array.isArray(product.tags) && product.tags.map((tag: string, i: number) => (
                     <Badge key={i} variant="outline" className="text-[7px] font-black uppercase border-none px-2 rounded-lg bg-primary/5 text-primary flex items-center gap-1">
                       <Tag className="w-2.5 h-2.5" /> {tag}
