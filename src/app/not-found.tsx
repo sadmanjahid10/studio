@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import { Cpu, ArrowLeft, MessageSquare, Zap } from 'lucide-react';
@@ -13,7 +11,7 @@ export default function NotFound() {
       <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-primary/5 rounded-full blur-[120px] animate-pulse delay-1000"></div>
 
       <div className="relative z-10 text-center space-y-6 max-w-xl mx-auto">
-        {/* Animated Icon Container - Scaled Down */}
+        {/* Animated Icon Container */}
         <div className="relative inline-block mb-4">
           <div className="absolute inset-0 bg-primary/10 rounded-full blur-2xl scale-125 animate-pulse"></div>
           <div className="relative w-20 h-20 md:w-24 md:h-24 rounded-[2rem] bg-slate-950 dark:bg-slate-900 border border-white/10 flex items-center justify-center text-primary shadow-2xl rotate-6 hover:rotate-0 transition-transform duration-500">
