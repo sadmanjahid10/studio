@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Package, 
   ShoppingBag, 
@@ -21,10 +21,7 @@ import {
   Pencil,
   Users,
   CheckCircle2,
-  MoreVertical,
-  Menu as MenuIcon,
   ShieldAlert,
-  Activity,
   X,
   Plus,
   Eye,
@@ -32,16 +29,16 @@ import {
   ImageIcon as LucideImageIcon,
   AlertTriangle,
   ChevronRight,
-  User,
-  MessageSquare,
-  Truck,
   Copy,
-  Phone,
   Clock,
   BarChart3,
-  Globe,
   Monitor,
-  Cpu,
+  Facebook,
+  Instagram,
+  Mail,
+  Phone,
+  MapPin,
+  Globe,
   Link as LinkIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -77,17 +74,17 @@ import { cn } from '@/lib/utils';
 type ModuleId = 'dashboard' | 'inventory' | 'categories' | 'orders' | 'trustCheck' | 'design' | 'banners' | 'popup' | 'landing' | 'brands' | 'payments' | 'analytics';
 
 const ALL_MODULES = [
-  { id: 'inventory', name: 'Inventory', icon: <Package className="w-5 h-5" />, color: 'bg-emerald-500' },
-  { id: 'categories', name: 'Categories', icon: <LayoutGrid className="w-5 h-5" />, color: 'bg-indigo-500' },
-  { id: 'orders', name: 'Orders', icon: <ShoppingBag className="w-5 h-5" />, color: 'bg-orange-500' },
-  { id: 'trustCheck', name: 'Trust Check', icon: <ShieldAlert className="w-5 h-5" />, color: 'bg-red-500' },
-  { id: 'design', name: 'Identity', icon: <Settings2 className="w-5 h-5" />, color: 'bg-purple-500' },
-  { id: 'banners', name: 'Banners', icon: <Layout className="w-5 h-5" />, color: 'bg-cyan-500' },
-  { id: 'popup', name: 'Popup Ads', icon: <Megaphone className="w-5 h-5" />, color: 'bg-rose-500' },
-  { id: 'landing', name: 'Campaigns', icon: <MousePointer2 className="w-5 h-5" />, color: 'bg-pink-500' },
-  { id: 'brands', name: 'Brands', icon: <Tag className="w-5 h-5" />, color: 'bg-amber-500' },
-  { id: 'payments', name: 'Payments', icon: <CreditCard className="w-5 h-5" />, color: 'bg-slate-700' },
-  { id: 'analytics', name: 'Analytics', icon: <BarChart3 className="w-5 h-5" />, color: 'bg-blue-500' },
+  { id: 'inventory', name: 'Inventory', icon: <Package className="w-4 h-4" />, color: 'bg-emerald-500' },
+  { id: 'categories', name: 'Categories', icon: <LayoutGrid className="w-4 h-4" />, color: 'bg-indigo-500' },
+  { id: 'orders', name: 'Orders', icon: <ShoppingBag className="w-4 h-4" />, color: 'bg-orange-500' },
+  { id: 'trustCheck', name: 'Trust Check', icon: <ShieldAlert className="w-4 h-4" />, color: 'bg-red-500' },
+  { id: 'design', name: 'Identity', icon: <Settings2 className="w-4 h-4" />, color: 'bg-purple-500' },
+  { id: 'banners', name: 'Banners', icon: <Layout className="w-4 h-4" />, color: 'bg-cyan-500' },
+  { id: 'popup', name: 'Popup Ads', icon: <Megaphone className="w-4 h-4" />, color: 'bg-rose-500' },
+  { id: 'landing', name: 'Campaigns', icon: <MousePointer2 className="w-4 h-4" />, color: 'bg-pink-500' },
+  { id: 'brands', name: 'Brands', icon: <Tag className="w-4 h-4" />, color: 'bg-amber-500' },
+  { id: 'payments', name: 'Payments', icon: <CreditCard className="w-4 h-4" />, color: 'bg-slate-700' },
+  { id: 'analytics', name: 'Analytics', icon: <BarChart3 className="w-4 h-4" />, color: 'bg-blue-500' },
 ];
 
 export default function AdminPage() {
@@ -433,19 +430,19 @@ export default function AdminPage() {
     <div className="space-y-2">
       <Label className="text-[9px] font-black uppercase tracking-widest opacity-60 ml-1">{label}</Label>
       <div className="flex flex-col sm:flex-row gap-3">
-        <div className="w-full sm:w-24 aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center bg-slate-50 dark:bg-slate-900 relative overflow-hidden group">
+        <div className="w-full sm:w-20 aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center bg-slate-50 dark:bg-slate-900 relative overflow-hidden group">
           {currentUrl ? (
             <img src={currentUrl} className="w-full h-full object-cover" alt="Preview" />
           ) : (
-            <LucideImageIcon className="w-5 h-5 text-slate-300" />
+            <LucideImageIcon className="w-4 h-4 text-slate-300" />
           )}
-          {isUploading && <div className="absolute inset-0 bg-white/60 dark:bg-black/60 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>}
+          {isUploading && <div className="absolute inset-0 bg-white/60 dark:bg-black/60 flex items-center justify-center"><Loader2 className="w-4 h-4 animate-spin text-primary" /></div>}
         </div>
         <div className="flex-1 flex flex-col justify-center gap-2">
           <label className="inline-flex">
             <input type="file" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} accept="image/*" />
-            <div className="flex items-center gap-2 px-4 h-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:bg-slate-50 transition-all font-black uppercase text-[9px] tracking-widest shadow-sm">
-              <Upload className="w-3.5 h-3.5" /> Upload
+            <div className="flex items-center gap-2 px-4 h-9 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:bg-slate-50 transition-all font-black uppercase text-[8px] tracking-widest shadow-sm">
+              <Upload className="w-3 h-3" /> Upload
             </div>
           </label>
         </div>
@@ -552,7 +549,7 @@ export default function AdminPage() {
                 >
                   <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white dark:bg-slate-900 rounded-[1.75rem] shadow-xl flex items-center justify-center text-white relative group-active:scale-90 transition-transform border border-transparent hover:border-red-500/5">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shadow-inner bg-slate-100 dark:bg-slate-800 text-slate-500 group-hover:bg-red-500 group-hover:text-white transition-all">
-                      <LogOut className="w-5 h-5" />
+                      <LogOut className="w-4 h-4" />
                     </div>
                   </div>
                   <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-slate-500 group-hover:text-red-500 transition-colors text-center">Sign Out</span>
@@ -626,11 +623,11 @@ export default function AdminPage() {
                     <div className="aspect-square relative">
                       <img src={p.imageUrls?.[0]} className="w-full h-full object-cover" alt={p.name} />
                       <div className="absolute top-2 right-2 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => startEditProduct(p)} className="bg-white p-1.5 rounded-lg text-primary shadow-lg"><Pencil className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => startEditProduct(p)} className="bg-white p-1.5 rounded-lg text-primary shadow-lg"><Pencil className="w-3 h-3" /></button>
                         <button onClick={() => toggleProductVisibility(p)} className={cn("bg-white p-1.5 rounded-lg shadow-lg", p.isActive === false ? "text-amber-500" : "text-emerald-500")}>
-                          {p.isActive !== false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                          {p.isActive !== false ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
                         </button>
-                        <button onClick={() => handleProductDelete(p.id)} className="bg-white p-1.5 rounded-lg text-red-500 shadow-lg"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => handleProductDelete(p.id)} className="bg-white p-1.5 rounded-lg text-red-500 shadow-lg"><Trash2 className="w-3 h-3" /></button>
                       </div>
                       {p.isActive === false && (
                         <div className="absolute inset-0 bg-black/20 flex items-center justify-center pointer-events-none">
@@ -780,39 +777,80 @@ export default function AdminPage() {
 
           {activeTab === 'analytics' && <SalesAnalytics orders={orders} products={products} />}
 
+          {/* Module: Visual Identity (Design) */}
           {activeTab === 'design' && (
-            <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><Settings2 className="text-primary w-5 h-5" /> Visual Identity</h2>
-                <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Store Name</Label><Input value={identityForm.storeName || ''} onChange={(e) => setIdentityForm({...identityForm, storeName: e.target.value})} className="h-12 rounded-xl" /></div>
-                <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Brand Color (Hex)</Label><Input value={identityForm.primaryColor || ''} onChange={(e) => setIdentityForm({...identityForm, primaryColor: e.target.value})} className="h-12 rounded-xl" /></div>
-              </div>
-              <ImageUploader label="Main Logo (Auto PNG)" currentUrl={identityForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, logoUrl: url}), 'image/png')} isUploading={isGenericUploading} />
-              <Button onClick={saveIdentity} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Save Site Identity</Button>
-            </Card>
+            <div className="space-y-6">
+              <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><Settings2 className="text-primary w-5 h-5" /> Visual Identity</h2>
+                  <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-primary">Branding</p>
+                    <div className="space-y-3">
+                      <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Store Name</Label><Input value={identityForm.storeName || ''} onChange={(e) => setIdentityForm({...identityForm, storeName: e.target.value})} className="h-11 rounded-xl" /></div>
+                      <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Brand Color (Hex)</Label><Input value={identityForm.primaryColor || ''} onChange={(e) => setIdentityForm({...identityForm, primaryColor: e.target.value})} className="h-11 rounded-xl" /></div>
+                      <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Logo Width (px)</Label><Input type="number" value={identityForm.logoWidth || 180} onChange={(e) => setIdentityForm({...identityForm, logoWidth: parseInt(e.target.value)})} className="h-11 rounded-xl" /></div>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-primary">Asset Management</p>
+                    <div className="space-y-4">
+                      <ImageUploader label="Main Logo (Auto PNG)" currentUrl={identityForm.logoUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, logoUrl: url}), 'image/png')} isUploading={isGenericUploading} />
+                      <ImageUploader label="Site Favicon (Auto ICO/PNG)" currentUrl={identityForm.faviconUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, faviconUrl: url}), 'image/png')} isUploading={isGenericUploading} />
+                    </div>
+                  </div>
+                </div>
+
+                <Separator className="opacity-50" />
+
+                <div className="space-y-4">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-primary">Content & Metadata</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Footer Description</Label><Textarea value={identityForm.footerDescription || ''} onChange={(e) => setIdentityForm({...identityForm, footerDescription: e.target.value})} className="min-h-[100px] rounded-xl text-xs" /></div>
+                      <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Office Address</Label><Input value={identityForm.address || ''} onChange={(e) => setIdentityForm({...identityForm, address: e.target.value})} className="h-11 rounded-xl" /></div>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Contact Email</Label><Input value={identityForm.email || ''} onChange={(e) => setIdentityForm({...identityForm, email: e.target.value})} className="h-11 rounded-xl" /></div>
+                      <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Hotline Number</Label><Input value={identityForm.phone || ''} onChange={(e) => setIdentityForm({...identityForm, phone: e.target.value})} className="h-11 rounded-xl" /></div>
+                      <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Facebook URL</Label><Input value={identityForm.facebookUrl || ''} onChange={(e) => setIdentityForm({...identityForm, facebookUrl: e.target.value})} className="h-11 rounded-xl" /></div>
+                    </div>
+                  </div>
+                </div>
+
+                <Button onClick={saveIdentity} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Save Terminal Configuration</Button>
+              </Card>
+            </div>
           )}
 
           {activeTab === 'banners' && (
             <div className="space-y-6">
               <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-black uppercase tracking-tight">Deploy Hero Banner</h2>
+                  <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><Layout className="text-cyan-500 w-5 h-5" /> Deploy Hero Banner</h2>
                   <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
                 </div>
                 <div className="space-y-4">
                   <ImageUploader label="Banner Visual" currentUrl={email} onUpload={(file) => handleSingleFileUpload(file, (url) => setEmail(url))} isUploading={isGenericUploading} />
-                  <Input placeholder="Banner Title (Optional)" value={brandName} onChange={(e) => setBrandName(e.target.value)} className="h-12 rounded-xl" />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Banner Title</Label><Input placeholder="Exclusive Collection" value={brandName} onChange={(e) => setBrandName(e.target.value)} className="h-11 rounded-xl" /></div>
+                    <div className="space-y-1"><Label className="text-[8px] font-black uppercase opacity-60">Banner Subtitle</Label><Input placeholder="Limited stock available" value={trustPhone} onChange={(e) => setTrustPhone(e.target.value)} className="h-11 rounded-xl" /></div>
+                  </div>
                 </div>
-                <Button onClick={() => { if(email) { const bid = crypto.randomUUID(); setDocumentNonBlocking(doc(db, 'banners', bid), { id: bid, imageUrl: email, title: brandName || 'Hero', order: 1 }, { merge: true }); setEmail(''); setBrandName(''); toast({title: "Deployed"}); } }} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Deploy Banner</Button>
+                <Button onClick={() => { if(email) { const bid = crypto.randomUUID(); setDocumentNonBlocking(doc(db, 'banners', bid), { id: bid, imageUrl: email, title: brandName || 'Hero', subtitle: trustPhone || '', order: (banners?.length || 0) + 1 }, { merge: true }); setEmail(''); setBrandName(''); setTrustPhone(''); toast({title: "Deployed"}); } }} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Deploy Banner</Button>
               </Card>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {banners?.map(b => (
-                  <Card key={b.id} className="relative overflow-hidden rounded-2xl aspect-[21/9] border-none shadow-lg group">
-                    <img src={b.imageUrl} className="w-full h-full object-cover" alt="Banner" />
-                    <button onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))} className="absolute top-3 right-3 bg-red-500 text-white p-1.5 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <Card key={b.id} className="relative overflow-hidden rounded-[2rem] aspect-[21/9] border-none shadow-lg group bg-slate-900">
+                    <img src={b.imageUrl} className="w-full h-full object-cover opacity-60" alt="Banner" />
+                    <div className="absolute inset-0 p-6 flex flex-col justify-center">
+                      <h4 className="text-white font-black uppercase text-xs truncate">{b.title}</h4>
+                      <p className="text-white/60 text-[8px] font-bold uppercase truncate">{b.subtitle}</p>
+                    </div>
+                    <button onClick={() => deleteDocumentNonBlocking(doc(db, 'banners', b.id))} className="absolute top-3 right-3 bg-red-500 text-white p-2 rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-3.5 h-3.5" /></button>
                   </Card>
                 ))}
               </div>
@@ -844,7 +882,7 @@ export default function AdminPage() {
             <div className="space-y-6">
               <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-black uppercase tracking-tight">Register Brand</h2>
+                  <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><Tag className="text-amber-500 w-5 h-5" /> Register Brand</h2>
                   <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -855,8 +893,8 @@ export default function AdminPage() {
               </Card>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {brands?.map(b => (
-                  <Card key={b.id} className="p-4 relative rounded-2xl bg-white dark:bg-slate-900 shadow-md flex items-center justify-center group">
-                    <img src={b.logoUrl} className="max-h-12 object-contain" alt={b.name} />
+                  <Card key={b.id} className="p-4 relative rounded-2xl bg-white dark:bg-slate-900 shadow-md flex items-center justify-center group border border-slate-100 dark:border-slate-800">
+                    <img src={b.logoUrl} className="max-h-10 object-contain" alt={b.name} />
                     <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-3 h-3" /></button>
                   </Card>
                 ))}
@@ -869,7 +907,7 @@ export default function AdminPage() {
             <div className="space-y-6">
               <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-black uppercase tracking-tight">Create Campaign</h2>
+                  <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><MousePointer2 className="text-pink-500 w-5 h-5" /> Create Campaign</h2>
                   <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -888,7 +926,7 @@ export default function AdminPage() {
               </Card>
               <div className="space-y-3">
                 {landingPages?.map(lp => (
-                  <Card key={lp.id} className="p-4 flex items-center justify-between rounded-2xl bg-white dark:bg-slate-900 shadow-lg">
+                  <Card key={lp.id} className="p-4 flex items-center justify-between rounded-2xl bg-white dark:bg-slate-900 shadow-lg border border-slate-100 dark:border-slate-800">
                     <div className="flex items-center gap-4">
                       <div className="w-10 h-10 bg-pink-500/10 rounded-xl flex items-center justify-center text-pink-500"><MousePointer2 className="w-5 h-5" /></div>
                       <div>
@@ -907,11 +945,14 @@ export default function AdminPage() {
           {activeTab === 'payments' && (
             <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><CreditCard className="text-slate-700 w-5 h-5" /> Payment Gateway</h2>
+                <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><CreditCard className="text-slate-700 w-5 h-5" /> Payment Configuration</h2>
                 <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
               </div>
-              <ImageUploader label="Payment Methods Banner (Portrait)" currentUrl={identityForm.paymentBannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, paymentBannerUrl: url}))} isUploading={isGenericUploading} />
-              <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Payment Instruction Link</Label><Input value={identityForm.paymentLink || ''} onChange={(e) => setIdentityForm({...identityForm, paymentLink: e.target.value})} placeholder="https://..." className="h-12 rounded-xl" /></div>
+              <div className="space-y-6">
+                <ImageUploader label="Payment Methods Banner (Portrait)" currentUrl={identityForm.paymentBannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, paymentBannerUrl: url}))} isUploading={isGenericUploading} />
+                <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Instruction Link (Optional)</Label><Input value={identityForm.paymentLink || ''} onChange={(e) => setIdentityForm({...identityForm, paymentLink: e.target.value})} placeholder="https://..." className="h-12 rounded-xl" /></div>
+                <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Default Delivery Charge (BDT)</Label><Input type="number" value={identityForm.deliveryCharge || 0} onChange={(e) => setIdentityForm({...identityForm, deliveryCharge: parseInt(e.target.value)})} className="h-12 rounded-xl" /></div>
+              </div>
               <Button onClick={saveIdentity} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Save Payment Config</Button>
             </Card>
           )}
