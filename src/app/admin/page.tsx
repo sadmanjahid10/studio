@@ -41,7 +41,8 @@ import {
   BarChart3,
   Globe,
   Monitor,
-  Cpu
+  Cpu,
+  Link as LinkIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -132,6 +133,9 @@ export default function AdminPage() {
   const settingsRef = useMemoFirebase(() => doc(db, 'settings', 'general'), [db]);
   const { data: settings } = useDoc(settingsRef);
 
+  const popupRef = useMemoFirebase(() => doc(db, 'settings', 'popup'), [db]);
+  const { data: popupSettings } = useDoc(popupRef);
+
   const ordersRef = useMemoFirebase(() => query(collection(db, 'orders'), orderBy('createdAt', 'desc')), [db]);
   const { data: orders } = useCollection(ordersRef);
 
@@ -140,6 +144,12 @@ export default function AdminPage() {
 
   const catsRef = useMemoFirebase(() => collection(db, 'categories'), [db]);
   const { data: categories } = useCollection(catsRef);
+
+  const brandsRef = useMemoFirebase(() => collection(db, 'brands'), [db]);
+  const { data: brands } = useCollection(brandsRef);
+
+  const landingsRef = useMemoFirebase(() => collection(db, 'landing-pages'), [db]);
+  const { data: landingPages } = useCollection(landingsRef);
 
   const bannersRef = useMemoFirebase(() => collection(db, 'banners'), [db]);
   const { data: banners } = useCollection(bannersRef);
@@ -379,6 +389,45 @@ export default function AdminPage() {
     toast({ title: "Identity Saved" });
   };
 
+  // Category Logic
+  const [newCatName, setNewCatName] = useState('');
+  const addCategory = () => {
+    if (!newCatName) return;
+    const cid = crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'categories', cid), { id: cid, name: newCatName, order: (categories?.length || 0) + 1 }, { merge: true });
+    setNewCatName('');
+    toast({ title: "Category Added" });
+  };
+
+  // Popup Logic
+  const [popForm, setPopForm] = useState<any>({});
+  useEffect(() => { if (popupSettings) setPopForm(popupSettings); }, [popupSettings]);
+  const savePopup = () => {
+    setDocumentNonBlocking(popupRef, popForm, { merge: true });
+    toast({ title: "Popup Config Saved" });
+  };
+
+  // Brand Logic
+  const [brandName, setBrandName] = useState('');
+  const [brandLogo, setBrandLogo] = useState('');
+  const addBrand = () => {
+    if (!brandName || !brandLogo) return;
+    const bid = crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'brands', bid), { id: bid, name: brandName, logoUrl: brandLogo, order: (brands?.length || 0) + 1 }, { merge: true });
+    setBrandName(''); setBrandLogo('');
+    toast({ title: "Brand Deployed" });
+  };
+
+  // Campaign Logic
+  const [campForm, setCampForm] = useState({ id: '', title: '', slug: '', description: '', bannerUrl: '', category: '', isActive: true });
+  const saveCampaign = () => {
+    if (!campForm.title || !campForm.slug) return;
+    const cid = campForm.id || crypto.randomUUID();
+    setDocumentNonBlocking(doc(db, 'landing-pages', cid), { ...campForm, id: cid, createdAt: new Date().toISOString() }, { merge: true });
+    setCampForm({ id: '', title: '', slug: '', description: '', bannerUrl: '', category: '', isActive: true });
+    toast({ title: "Campaign Saved" });
+  };
+
   // UI Helper
   const ImageUploader = ({ label, currentUrl, onUpload, isUploading }: { label: string, currentUrl?: string, onUpload: (file: File) => void, isUploading?: boolean }) => (
     <div className="space-y-2">
@@ -599,6 +648,33 @@ export default function AdminPage() {
             </div>
           )}
 
+          {/* Module: Categories */}
+          {activeTab === 'categories' && (
+            <div className="space-y-6">
+              <Card className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl p-8 space-y-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-black uppercase tracking-tight">Add New Category</h2>
+                  <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
+                </div>
+                <div className="flex gap-3">
+                  <Input value={newCatName} onChange={(e) => setNewCatName(e.target.value)} placeholder="e.g. Mechanical Keyboards" className="h-14 rounded-xl border-none bg-slate-50 dark:bg-slate-800" />
+                  <Button onClick={addCategory} className="h-14 px-8 bg-primary text-white rounded-xl font-black uppercase text-[9px] tracking-widest shadow-lg">Add</Button>
+                </div>
+              </Card>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {categories?.map(c => (
+                  <Card key={c.id} className="p-5 flex items-center justify-between rounded-2xl border-none shadow-lg bg-white dark:bg-slate-900">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-indigo-500/10 rounded-lg flex items-center justify-center text-indigo-500"><LayoutGrid className="w-4 h-4" /></div>
+                      <span className="font-black uppercase text-[10px] tracking-widest">{c.name}</span>
+                    </div>
+                    <button onClick={() => deleteDocumentNonBlocking(doc(db, 'categories', c.id))} className="text-slate-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Module: Orders */}
           {activeTab === 'orders' && (
             <div className="space-y-4">
@@ -680,6 +756,28 @@ export default function AdminPage() {
             </div>
           )}
 
+          {/* Module: Trust Check */}
+          {activeTab === 'trustCheck' && (
+            <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><ShieldAlert className="text-red-500 w-5 h-5" /> Fraud Analytics</h2>
+                <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
+              </div>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">Check order history and trust scores for any Bangladeshi phone number.</p>
+              <div className="flex gap-3">
+                <Input value={trustPhone} onChange={(e) => setTrustPhone(e.target.value)} placeholder="01XXX-XXXXXX" className="h-14 rounded-xl border-none bg-slate-50 dark:bg-slate-800 font-bold" />
+                <Button onClick={async () => { if(trustPhone) { setTrustLoading(p => ({...p, manual: true})); const res = await getCustomerTrustScore(trustPhone); setTrustResults(p => ({...p, [trustPhone]: res})); setTrustLoading(p => ({...p, manual: false})); } }} disabled={trustLoading.manual} className="h-14 px-10 bg-slate-950 text-white rounded-xl font-black uppercase text-[9px] tracking-widest">
+                  {trustLoading.manual ? <Loader2 className="animate-spin" /> : 'Analyze'}
+                </Button>
+              </div>
+              {trustResults[trustPhone] && (
+                <div className="p-6 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 animate-in fade-in duration-500">
+                  <pre className="text-[10px] font-mono whitespace-pre-wrap">{JSON.stringify(trustResults[trustPhone], null, 2)}</pre>
+                </div>
+              )}
+            </Card>
+          )}
+
           {activeTab === 'analytics' && <SalesAnalytics orders={orders} products={products} />}
 
           {activeTab === 'design' && (
@@ -704,8 +802,11 @@ export default function AdminPage() {
                   <h2 className="text-lg font-black uppercase tracking-tight">Deploy Hero Banner</h2>
                   <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
                 </div>
-                <ImageUploader label="Banner Visual" currentUrl={email} onUpload={(file) => handleSingleFileUpload(file, (url) => setEmail(url))} isUploading={isGenericUploading} />
-                <Button onClick={() => { if(email) { const bid = crypto.randomUUID(); setDocumentNonBlocking(doc(db, 'banners', bid), { id: bid, imageUrl: email, title: 'Hero', order: 1 }, { merge: true }); setEmail(''); toast({title: "Deployed"}); } }} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Deploy Banner</Button>
+                <div className="space-y-4">
+                  <ImageUploader label="Banner Visual" currentUrl={email} onUpload={(file) => handleSingleFileUpload(file, (url) => setEmail(url))} isUploading={isGenericUploading} />
+                  <Input placeholder="Banner Title (Optional)" value={brandName} onChange={(e) => setBrandName(e.target.value)} className="h-12 rounded-xl" />
+                </div>
+                <Button onClick={() => { if(email) { const bid = crypto.randomUUID(); setDocumentNonBlocking(doc(db, 'banners', bid), { id: bid, imageUrl: email, title: brandName || 'Hero', order: 1 }, { merge: true }); setEmail(''); setBrandName(''); toast({title: "Deployed"}); } }} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Deploy Banner</Button>
               </Card>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {banners?.map(b => (
@@ -718,14 +819,100 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* Feature Under Migration Placeholder */}
-          {['categories', 'trustCheck', 'popup', 'landing', 'brands', 'payments'].includes(activeTab) && (
-            <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl flex flex-col items-center justify-center min-h-[300px] text-center">
-              <div className="w-16 h-16 bg-primary/5 rounded-full flex items-center justify-center text-primary mb-4">
-                <LayoutGrid className="w-8 h-8" />
+          {/* Module: Popup Ads */}
+          {activeTab === 'popup' && (
+            <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><Megaphone className="text-rose-500 w-5 h-5" /> Entry Popup</h2>
+                <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
               </div>
-              <h2 className="text-lg font-black uppercase tracking-widest text-slate-400 mb-6">Module Under Migration</h2>
-              <Button size="sm" onClick={() => setActiveTab('dashboard')} className="h-11 px-8 bg-slate-950 text-white rounded-xl font-black uppercase text-[9px] tracking-widest">Return to Dashboard</Button>
+              <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl">
+                <div><Label className="text-[10px] font-black uppercase">Enable Popup</Label><p className="text-[8px] text-muted-foreground">Show when user enters site</p></div>
+                <Switch checked={popForm.isActive} onCheckedChange={(v) => setPopForm({...popForm, isActive: v})} />
+              </div>
+              <ImageUploader label="Ad Visual" currentUrl={popForm.imageUrl} onUpload={(f) => handleSingleFileUpload(f, (url) => setPopForm({...popForm, imageUrl: url}))} isUploading={isGenericUploading} />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Display Time (Sec)</Label><Input type="number" value={popForm.displayTime || 0} onChange={(e) => setPopForm({...popForm, displayTime: parseInt(e.target.value)})} className="h-12 rounded-xl" /></div>
+                <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Action Link</Label><Input value={popForm.link || ''} onChange={(e) => setPopForm({...popForm, link: e.target.value})} placeholder="/" className="h-12 rounded-xl" /></div>
+              </div>
+              <Button onClick={savePopup} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Save Popup Config</Button>
+            </Card>
+          )}
+
+          {/* Module: Brands */}
+          {activeTab === 'brands' && (
+            <div className="space-y-6">
+              <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-black uppercase tracking-tight">Register Brand</h2>
+                  <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Brand Name</Label><Input value={brandName} onChange={(e) => setBrandName(e.target.value)} className="h-12 rounded-xl" /></div>
+                  <ImageUploader label="Logo" currentUrl={brandLogo} onUpload={(f) => handleSingleFileUpload(f, (url) => setBrandLogo(url))} isUploading={isGenericUploading} />
+                </div>
+                <Button onClick={addBrand} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Deploy Brand</Button>
+              </Card>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {brands?.map(b => (
+                  <Card key={b.id} className="p-4 relative rounded-2xl bg-white dark:bg-slate-900 shadow-md flex items-center justify-center group">
+                    <img src={b.logoUrl} className="max-h-12 object-contain" alt={b.name} />
+                    <button onClick={() => deleteDocumentNonBlocking(doc(db, 'brands', b.id))} className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-3 h-3" /></button>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Module: Campaigns */}
+          {activeTab === 'landing' && (
+            <div className="space-y-6">
+              <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-black uppercase tracking-tight">Create Campaign</h2>
+                  <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Title</Label><Input value={campForm.title} onChange={(e) => setCampForm({...campForm, title: e.target.value})} className="h-12 rounded-xl" /></div>
+                  <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Slug (URL)</Label><Input value={campForm.slug} onChange={(e) => setCampForm({...campForm, slug: e.target.value})} placeholder="ramadan-deals" className="h-12 rounded-xl" /></div>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[9px] font-black uppercase opacity-60">Link to Category</Label>
+                  <Select value={campForm.category} onValueChange={(v) => setCampForm({...campForm, category: v})}>
+                    <SelectTrigger className="h-12 rounded-xl"><SelectValue placeholder="Pick a segment" /></SelectTrigger>
+                    <SelectContent>{categories?.map(c => <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <ImageUploader label="Campaign Banner" currentUrl={campForm.bannerUrl} onUpload={(f) => handleSingleFileUpload(f, (url) => setCampForm({...campForm, bannerUrl: url}))} isUploading={isGenericUploading} />
+                <Button onClick={saveCampaign} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Save Campaign</Button>
+              </Card>
+              <div className="space-y-3">
+                {landingPages?.map(lp => (
+                  <Card key={lp.id} className="p-4 flex items-center justify-between rounded-2xl bg-white dark:bg-slate-900 shadow-lg">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 bg-pink-500/10 rounded-xl flex items-center justify-center text-pink-500"><MousePointer2 className="w-5 h-5" /></div>
+                      <div>
+                        <h4 className="font-black text-[10px] uppercase">{lp.title}</h4>
+                        <p className="text-[8px] text-muted-foreground font-mono">/p/{lp.slug}</p>
+                      </div>
+                    </div>
+                    <button onClick={() => deleteDocumentNonBlocking(doc(db, 'landing-pages', lp.id))} className="text-slate-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Module: Payments */}
+          {activeTab === 'payments' && (
+            <Card className="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border-none shadow-xl space-y-8">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-black uppercase tracking-tight flex items-center gap-2"><CreditCard className="text-slate-700 w-5 h-5" /> Payment Gateway</h2>
+                <Button variant="ghost" size="sm" onClick={() => setActiveTab('dashboard')} className="text-slate-400 uppercase text-[9px] font-black tracking-widest">Back</Button>
+              </div>
+              <ImageUploader label="Payment Methods Banner (Portrait)" currentUrl={identityForm.paymentBannerUrl} onUpload={(file) => handleSingleFileUpload(file, (url) => setIdentityForm({...identityForm, paymentBannerUrl: url}))} isUploading={isGenericUploading} />
+              <div className="space-y-1"><Label className="text-[9px] font-black uppercase opacity-60">Payment Instruction Link</Label><Input value={identityForm.paymentLink || ''} onChange={(e) => setIdentityForm({...identityForm, paymentLink: e.target.value})} placeholder="https://..." className="h-12 rounded-xl" /></div>
+              <Button onClick={saveIdentity} className="w-full h-14 bg-primary text-white font-black uppercase rounded-xl shadow-lg">Save Payment Config</Button>
             </Card>
           )}
 
